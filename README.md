@@ -58,7 +58,8 @@ is relative, so it also works from a repository subpath.
 - Builds each **wasen** from solved sections — beam falling off along the keel, gunwale lifting at the ends,
   a raked transom aft so she is not a canoe — then fits her out with thwarts, frames, a keelson, a woven toma
   canopy on its hoops, a sculling oar, a stern chōchin and a mooring line hanging in its own catenary. She
-  floats on a real freeboard, and her planking carries a wet band and a tide stain solved in the shader.
+  floats on a real freeboard with floorboards laid above her waterline, so the sea never shows inside her,
+  and her outer planking carries a wet band and a tide stain solved in the shader.
 - Draws every chōchin in the port as **one instanced mesh**, swayed and guttered in its own vertex shader off a
   per-instance phase, and lights the paper from the inside — brightest across the belly, dying into the lacquer
   collars, and dimmer at the silhouette than face on, which is what a diffuser lit from within actually does.
@@ -72,9 +73,11 @@ is relative, so it also works from a repository subpath.
 - Lights the whole harbour off a prefiltered radiance map generated at load, so stone, tile, lacquer and water
   all have a sky to reflect rather than being lit only where a lamp reaches — and lays a soft contact shadow
   into the water under every mass that stands in it.
-- Keeps the image steady: the resolution governor waits for a sustained trend before changing resolution,
-  distant sea highlights are filtered, bloom ignores single-pixel fireflies, and grain is added after the gamma
-  encode so it does not swell in the shadows.
+- Keeps the image steady: when the frame runs slow the governor gives up multisampling before resolution,
+  and the composite's own edge filter (FXAA) takes over so a weak GPU still gets anti-aliased edges; it then
+  resizes in one measured jump and waits for a sustained trend before changing again. Distant sea highlights
+  are filtered, bloom ignores single-pixel fireflies, grain is added after the gamma encode so it does not
+  swell in the shadows, and the hero's framed view refreshes every third frame instead of ticking.
 - Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
 - Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
 - Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.

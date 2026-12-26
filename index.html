@@ -3261,7 +3261,7 @@ const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);
    fill-bound (an animated water plane, several alpha-blended veils and a
    bloom chain), so pixels are the only knob worth turning on unknown
    hardware */
-const PERF = { scale: 1, acc: 0, n: 0, good: 0, dir: 0, locked: qs('adapt', '1') === '0' };
+const PERF = { scale: 1, acc: 0, n: 0, good: 0, dir: 0, aaOff: false, locked: qs('adapt', '1') === '0' };
 
 /* A context that only exists in software (SwiftShader, llvmpipe, a blocklisted
    GPU) would grind the whole page to a few frames a second for a harbour
@@ -4891,6 +4891,33 @@ function hullGeo(len, beam, depth, stern) {
   return g;
 }
 
+/* The boards across her at height y, cut to the inside of the shell: the
+   section hullGeo() builds is y = sheer − D·(1 − |s|^1.9), so the width at y
+   is solved straight from it, and held a little inside so no edge shows
+   through her side. */
+function soleGeo(len, beam, depth, stern, y) {
+  const NS = 30, ST = stern;
+  const widthAt = t => (t >= 0 ? Math.pow(Math.cos(t * Math.PI / 2), .55)
+                               : Math.max(ST, Math.pow(Math.cos(t * Math.PI / 2), .70)));
+  const pos = [], nrm = [], uv = [], idx = [];
+  for (let i = 0; i <= NS; i++) {
+    const t = -.985 + i / NS * 1.955;
+    const sheer = .34 * Math.pow(Math.abs(t), 2.1) * depth * (t < 0 ? .72 : 1);
+    const f = Math.max(0, 1 - (sheer - y) / depth);
+    const hw = Math.max(0, Math.pow(f, 1 / 1.9) * beam * .5 * widthAt(t) * .95 - .02);
+    pos.push(-hw, y, t * len * .5, hw, y, t * len * .5);
+    nrm.push(0, 1, 0, 0, 1, 0);
+    uv.push(.5 - hw / beam, (t + 1) * .5, .5 + hw / beam, (t + 1) * .5);
+  }
+  for (let i = 0; i < NS; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+
 const BOATS = [];
 function buildBoat(x, z, head, scale, seed, o) {
   o = o || {};
@@ -4909,9 +4936,13 @@ function buildBoat(x, z, head, scale, seed, o) {
     m.onBeforeCompile = sh => {
       sh.vertexShader = 'varying float vHy;\n' + sh.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHy = position.y;\n');
+      /* the outside of her only: hullGeo() winds the shell to face outward,
+         so a back face is the inside of the boat, and the inside is dry —
+         a gloss band down there is what made her read as half full */
       const band =
-        '  float wet  = smoothstep(-0.33, -0.52, vHy);\n' +
-        '  float line = exp(-pow((vHy + 0.42)/0.055, 2.0));\n';
+        '  float dry  = gl_FrontFacing ? 1.0 : 0.0;\n' +
+        '  float wet  = smoothstep(-0.36, -0.56, vHy) * dry;\n' +
+        '  float line = exp(-pow((vHy + 0.50)/0.050, 2.0)) * dry;\n';
       sh.fragmentShader = 'varying float vHy;\n' + sh.fragmentShader
         .replace('#include <map_fragment>',
           '#include <map_fragment>\n' + band +
@@ -4963,6 +4994,15 @@ function buildBoat(x, z, head, scale, seed, o) {
   }
   /* the keelson and the two bilge stringers she is actually built around */
   fit.push(new THREE.BoxGeometry(.16, .12, L * .86).translate(0, -D + .05, 0));
+  /* Floorboards. She floats with her waterline 0.52 below the rail and her
+     keel 1.05 below it, so an open shell has the sea standing inside her at
+     half depth, and from the quay every one of them looked swamped. A wasen
+     is decked with loose boards laid on her frames, and they sit above the
+     water: the sea under them is hidden by them, the way it is in a real one. */
+  const sole = new THREE.Mesh(lib('soleGeo', () => soleGeo(L, B, D, .46, -.40)),
+    lib('soleMat', () => surface(lib('hullWood', () => texWood(59, { boards: 5, base: [34, 27, 22] })),
+      [1.4, 2.2], { color: 0x8f8070, normal: 1.0, roughness: .92 })));
+  sole.receiveShadow = true; g.add(sole);
   /* the stem post, standing proud at the bow the way a working boat's does */
   fit.push(new THREE.BoxGeometry(.16, .74, .34).translate(0, .18, L * .47));
   g.add(new THREE.Mesh(mergeGeos(fit), post));
@@ -5993,24 +6033,52 @@ function initPost() {
       tDof: { value: null }, tDepth: { value: null }, uZ: { value: 0 },
       uFocus: { value: 40 }, uRange: { value: 34 }, uDof: { value: WANT_DOF ? 1 : 0 },
       uCamN: { value: .35 }, uCamF: { value: 320 },
-      uT: { value: 0 }, uBloom: { value: .38 }, uCA: { value: .32 }, uGrain: { value: .011 },
+      uT: { value: 0 }, uBloom: { value: .38 }, uCA: { value: .32 }, uGrain: { value: .011 }, uAA: { value: 1 },
       uVig: { value: .58 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 }
     },
     vertexShader: QUAD_VS,
     fragmentShader:
       'uniform sampler2D tS; uniform sampler2D tB; uniform vec2 uRes;\n' +
-      'uniform float uT, uBloom, uCA, uGrain, uVig, uExp, uFade, uSat;\n' +
+      'uniform float uT, uBloom, uCA, uGrain, uVig, uExp, uFade, uSat, uAA;\n' +
       (WANT_DOF ? 'uniform sampler2D tDof; uniform sampler2D tDepth;\n' +
                   'uniform float uFocus, uRange, uDof, uCamN, uCamF;\n' : '') +
       'varying vec2 vUv;\n' +
       'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }\n' +
+      /* An edge filter (FXAA) for when there is no multisampling. Edges are
+         found on a perceptual luma — the frame is HDR, and a lamp at 4.0 next
+         to a wall at 0.02 has to read as one edge, not as a cliff the filter
+         gives up on — and blended along the edge in linear light, which is
+         where a real resolve would blend them. A few taps, and only on pixels
+         that actually sit on an edge. */
+      'float fxl(vec3 c){ float l = dot(c, vec3(0.299,0.587,0.114)) * uExp; return sqrt(l / (1.0 + l)); }\n' +
+      'vec3 fxaa(vec2 uv, vec3 rgbM){\n' +
+      '  vec2 px = 1.0 / uRes;\n' +
+      '  vec3 rgbNW = texture2D(tS, uv + vec2(-1.0,-1.0)*px).rgb;\n' +
+      '  vec3 rgbNE = texture2D(tS, uv + vec2( 1.0,-1.0)*px).rgb;\n' +
+      '  vec3 rgbSW = texture2D(tS, uv + vec2(-1.0, 1.0)*px).rgb;\n' +
+      '  vec3 rgbSE = texture2D(tS, uv + vec2( 1.0, 1.0)*px).rgb;\n' +
+      '  float lNW = fxl(rgbNW), lNE = fxl(rgbNE), lSW = fxl(rgbSW), lSE = fxl(rgbSE), lM = fxl(rgbM);\n' +
+      '  float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));\n' +
+      '  float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));\n' +
+      '  if (lMax - lMin < max(0.0312, lMax * 0.125)) return rgbM;\n' +
+      '  vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));\n' +
+      '  float red = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);\n' +
+      '  float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);\n' +
+      '  dir = clamp(dir * rcp, -8.0, 8.0) * px;\n' +
+      '  vec3 a = 0.5 * (texture2D(tS, uv + dir * (1.0/3.0 - 0.5)).rgb + texture2D(tS, uv + dir * (2.0/3.0 - 0.5)).rgb);\n' +
+      '  vec3 b = a * 0.5 + 0.25 * (texture2D(tS, uv - dir * 0.5).rgb + texture2D(tS, uv + dir * 0.5).rgb);\n' +
+      '  float lB = fxl(b);\n' +
+      '  return (lB < lMin || lB > lMax) ? a : b;\n' +
+      '}\n' +
       'void main(){\n' +
       ' vec2 d = vUv - 0.5; float r2 = dot(d,d);\n' +
       ' float ca = uCA * (0.30 + r2*2.6) * 0.0013;\n' +
-      ' vec3 c;\n' +
-      ' c.r = texture2D(tS, vUv + d*ca).r;\n' +
-      ' c.g = texture2D(tS, vUv).g;\n' +
-      ' c.b = texture2D(tS, vUv - d*ca).b;\n' +
+      ' vec3 c = texture2D(tS, vUv).rgb;\n' +
+      /* the fringe is under a pixel everywhere but the corners, so with the
+         edge filter on it is left out rather than fetched around the filter
+         and used to put the aliasing back in two channels */
+      ' if (uAA > 0.5) c = fxaa(vUv, c);\n' +
+      ' else { c.r = texture2D(tS, vUv + d*ca).r; c.b = texture2D(tS, vUv - d*ca).b; }\n' +
       /* Defocus first, then bloom. A lens blurs the image and the glow
          happens in the glass afterwards — bloom the sharp frame and then
          defocus it and every highlight comes back as a hard-edged disc of
@@ -6789,8 +6857,9 @@ function aimCard(C, aspect) {
   c.lookAt(u.look);
 }
 /* Each viewport keeps its own buffer and only re-renders when it is moving
-   or when its slot in the refresh rota comes round — the views are static,
-   so paying for four scene traversals every frame buys nothing. */
+   or when its slot in the refresh rota comes round — a third of the frames,
+   which keeps the water in it moving without paying for a second full scene
+   traversal on every one. */
 /* The blit lands in the composite at the element's screen rect, and the canvas
    knows nothing about the DOM stacked over it — so a card the page has faded
    goes on painting a live view into the frame with no card around it, which is
@@ -6829,7 +6898,10 @@ function renderCards(rt) {
     }
     const buf = cardBuffer(C, r.width, r.height);
     const u = C.cam.userData;
-    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % 24 === 0) {
+    /* refreshed on every third frame. Once every twenty-four, the water in a
+       framed view stood still and then jumped two or three times a second,
+       which is a tick the eye finds at once and reads as flicker */
+    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i) % 3 === 0) {
       aimCard(C, r.width / r.height);
       renderer.setRenderTarget(buf);
       renderer.clear(true, true, false);
@@ -6888,10 +6960,15 @@ function resize() {
       POST.dofB.setSize(Math.max(2, pw >> 1), Math.max(2, ph >> 1));
     }
   }
-  /* multisampling is the first thing to go when the budget tightens */
+  /* multisampling is the first thing to go when the budget tightens. Above
+     that line it keeps the count the target was built with: this used to say
+     2 outright, so the first resize quietly took a normal-density screen down
+     from four samples to two, and every rope and roof edge crawled again */
   if (POST.scene) {
-    const want = (!LOW && !WANT_DOF && PERF.scale > .78) ? 2 : 0;
+    const want = (LOW || WANT_DOF || PERF.aaOff) ? 0 : ((devicePixelRatio || 1) > 1.5 ? 2 : 4);
     if (POST.scene.samples !== want) { POST.scene.samples = want; POST.scene.dispose(); }
+    /* four samples are left alone; anything less gets the edge filter too */
+    if (POST.comp) POST.comp.uniforms.uAA.value = want >= 4 ? 0 : 1;
   }
   CARDS.forEach(C => { C.dirty = true; });
   MOTION.dirty = true;
@@ -7065,8 +7142,18 @@ function frame(now) {
          ends the search where it is. Without that it hunted between two sizes
          on any machine near the line, and the whole frame pumped from sharp to
          soft every second or so — flicker, of the worst kind. */
-      if (avg > .0230 && PERF.scale > .55) {
-        PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .70 : .88));
+      /* What goes first is multisampling, not pixels. On an integrated GPU four
+         samples into a half-float target cost a third of the frame, and the
+         old order — shrink twice, then drop the samples — left those machines
+         at half resolution with no anti-aliasing at all: a soft image whose
+         every edge crawled. The composite's own edge filter takes over when
+         the samples go, at the same resolution. Past that, one jump sized to
+         the measured frame rather than five small steps, each of which was a
+         visible change of focus in the first seconds on the page. */
+      const msaa = POST.scene && POST.scene.samples > 0;
+      if (avg > .0230 && (msaa || PERF.scale > .55)) {
+        if (msaa) PERF.aaOff = true;
+        else PERF.scale = Math.max(.55, PERF.scale * clamp(Math.sqrt(.0175 / avg), .62, .92));
         if (PERF.dir > 0) PERF.locked = true;
         PERF.dir = -1; PERF.good = 0; resize();
       } else if (avg < .0125 && PERF.scale < 1) {
