@@ -60,6 +60,13 @@ is relative, so it also works from a repository subpath.
   canopy on its hoops, a sculling oar, a stern chōchin and a mooring line hanging in its own catenary. She
   floats on a real freeboard with floorboards laid above her waterline, so the sea never shows inside her,
   and her outer planking carries a wet band and a tide stain solved in the shader.
+- Raises the street as **timber-framed machiya and plastered storehouses**, each a different width, height,
+  front and state of repair. The shopfronts have sliding screens, koshi lattice, noren, benches, water butts
+  and signboards; the upper floors have balconies and mushiko windows; the roofs are kawara tile with round
+  eave caps, ridge courses and onigawara. The windows are painted with the lattice *in* the light, and some
+  show a figure or a shelf behind the paper. Eave shade, splash-back grime and the warm spill round each
+  window are worked out once at load and stored per vertex, so they cost nothing per frame, and the whole
+  town is one mesh per material per side.
 - Draws every chōchin in the port as **one instanced mesh**, swayed and guttered in its own vertex shader off a
   per-instance phase, and lights the paper from the inside — brightest across the belly, dying into the lacquer
   collars, and dimmer at the silhouette than face on, which is what a diffuser lit from within actually does.
@@ -73,11 +80,16 @@ is relative, so it also works from a repository subpath.
 - Lights the whole harbour off a prefiltered radiance map generated at load, so stone, tile, lacquer and water
   all have a sky to reflect rather than being lit only where a lamp reaches — and lays a soft contact shadow
   into the water under every mass that stands in it.
-- Keeps the image steady: when the frame runs slow the governor gives up multisampling before resolution,
-  and the composite's own edge filter (FXAA) takes over so a weak GPU still gets anti-aliased edges; it then
-  resizes in one measured jump and waits for a sustained trend before changing again. Distant sea highlights
-  are filtered, bloom ignores single-pixel fireflies, grain is added after the gamma encode so it does not
-  swell in the shadows, and the hero's framed view refreshes every third frame instead of ticking.
+- Keeps the image steady while the camera drifts with the cursor:
+  - The scene has a **24-bit depth buffer**. Three's default for a render target is 16 bits, too coarse at
+    street distance to tell a window from the wall behind it, so lit windows broke up as the camera moved.
+  - Each frame is **blended with the previous ones**, reprojected through the depth buffer to where that
+    surface was, so lattice, tile ends and cords do not crawl. There is no jitter, so a camera at rest gives a
+    still picture. The low-detail path skips this.
+  - Nothing solid stands within 60 cm of the camera's path, with the cursor at any edge of the screen.
+  - When the frame runs slow, the governor gives up multisampling before resolution and an edge filter (FXAA)
+    takes over. It then resizes in one measured jump and waits for a sustained trend before changing again.
+  - Bloom is capped per pixel, distant sea highlights are filtered, and grain is added after the gamma encode.
 - Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
 - Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
 - Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.
@@ -89,7 +101,7 @@ is relative, so it also works from a repository subpath.
 
 Minato is a deliberately small static site. `index.html` contains the document structure, CSS, procedural scene construction, scroll choreography, and interaction logic. A vendored Three.js r149 build provides WebGL rendering without a package manager or build step.
 
-Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, cedar boards, weathered vermilion lacquer, roof tile, harbour plaster, washi lantern paper, indigo noren, the moon's own disc, the dusk sky, the island ranks, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
+Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, weathered boards and beams, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the island ranks, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
 
 ## Run locally
 
@@ -110,11 +122,12 @@ Useful while working on the scene:
 | Parameter | Effect |
 | --- | --- |
 | `?shot=0…5` | Park the camera on one chapter's waypoint, fully revealed, for review. |
-| `?q=low` | Force the low-detail path (fewer particles and stars, smaller water mesh, no MSAA, no shadows). |
+| `?q=low` | Force the low-detail path (fewer particles and stars, smaller water mesh, no MSAA, no frame blending, no shadows). |
 | `?post=0` | Bypass the bloom/grade chain and render straight to the frame. |
 | `?shadow=0` | Turn off the shadow map. |
 | `?nogl=1` | Simulate a machine with no WebGL and exercise the fallback. |
 | `?gl=force` | Skip the software-renderer check and run WebGL anyway. |
+| `?hist=0` | Turn off the frame blending, to compare the image with and without it. |
 | `?adapt=0` | Pin the resolution governor so it stops trading pixels for frame rate. |
 
 `window.__minato` exposes the rig, world handles, camera and renderer once the harbour is up.

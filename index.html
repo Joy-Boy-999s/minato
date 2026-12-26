@@ -2115,55 +2115,6 @@ function texPetal() {
   return c;
 }
 
-/* pale harbour plaster over a charred plinth — the walls of the storehouses.
-   Salt does two things to a rendered wall and both of them are here: it lifts
-   the finish off in flakes near the ground, and it leaves a tide-coloured
-   band exactly as high as the spray reaches. */
-function texPlaster() {
-  const W = 512, H = 512;
-  const c = cvs(W, H), x = c.getContext('2d');
-  const h = cvs(W, H), hx = h.getContext('2d');
-  const rnd = mulberry32(233);
-  x.fillStyle = '#b9b7ad'; x.fillRect(0, 0, W, H);
-  hx.fillStyle = '#808080'; hx.fillRect(0, 0, W, H);
-  x.globalAlpha = .55; x.globalCompositeOperation = 'overlay';
-  x.drawImage(fbmCanvas(W, H, 233, 6, 3, .9), 0, 0);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-
-  /* the spray line */
-  const tg = x.createLinearGradient(0, H * .58, 0, H);
-  tg.addColorStop(0, 'rgba(74,80,78,0)'); tg.addColorStop(.55, 'rgba(66,74,74,.30)');
-  tg.addColorStop(1, 'rgba(38,44,46,.58)');
-  x.fillStyle = tg; x.fillRect(0, 0, W, H);
-
-  /* flaking, thickest low down */
-  for (let i = 0; i < 260; i++) {
-    const py = H * (.45 + Math.pow(rnd(), .6) * .55), px = rnd() * W;
-    const r = 2 + rnd() * rnd() * 16;
-    x.beginPath();
-    for (let k = 0; k <= 8; k++) {
-      const a = k / 8 * TAU, rr = r * (.55 + rnd() * .7);
-      k ? x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr)
-        : x.moveTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr);
-    }
-    x.closePath();
-    x.fillStyle = 'rgba(58,52,46,' + (.16 + rnd() * .34) + ')'; x.fill();
-    hx.fillStyle = 'rgba(0,0,0,.30)'; hx.beginPath(); hx.arc(px, py, r * .8, 0, TAU); hx.fill();
-  }
-  /* crazing */
-  for (let i = 0; i < 90; i++) {
-    let px = rnd() * W, py = rnd() * H, a = rnd() * TAU;
-    x.strokeStyle = 'rgba(52,50,46,' + (.14 + rnd() * .26) + ')'; x.lineWidth = .5 + rnd() * .7;
-    x.beginPath(); x.moveTo(px, py);
-    for (let k = 0; k < 6 + rnd() * 8; k++) {
-      a += (rnd() - .5) * 1.4; px += Math.cos(a) * (6 + rnd() * 11); py += Math.sin(a) * (6 + rnd() * 11);
-      x.lineTo(px, py);
-    }
-    x.stroke();
-  }
-  return { map: c, normal: normalFromHeight(h, 1.6) };
-}
-
 /* a chōchin: washi over a bamboo spiral, a lacquer band top and bottom, and a
    crest brushed on the side. It is drawn bright because the lamp is inside it
    — the material carries no light of its own beyond this. */
@@ -2340,29 +2291,6 @@ function texBird() {
   return c;
 }
 
-/* the indigo shop curtain hung across a doorway */
-function texNoren(seed) {
-  const W = 256, H = 256, c = cvs(W, H), x = c.getContext('2d');
-  const rnd = mulberry32(seed || 3);
-  x.fillStyle = '#14203c'; x.fillRect(0, 0, W, H);
-  x.globalAlpha = .5; x.globalCompositeOperation = 'overlay';
-  x.drawImage(fbmCanvas(W, H, (seed || 3) * 17, 5, 6, 1), 0, 0);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-  /* the slits a noren is cut into */
-  x.fillStyle = 'rgba(0,0,0,.85)';
-  for (let i = 1; i < 3; i++) x.fillRect(W / 3 * i - 2, H * .18, 4, H);
-  /* the shop's mark */
-  x.strokeStyle = 'rgba(226,230,240,.82)'; x.lineWidth = 9; x.lineCap = 'round';
-  x.beginPath(); x.arc(W / 2, H * .46, 34, 0, TAU); x.stroke();
-  x.lineWidth = 11;
-  x.beginPath(); x.moveTo(W / 2 - 20, H * .46); x.lineTo(W / 2 + 20, H * .46); x.stroke();
-  for (let i = 0; i < 40; i++) {
-    x.fillStyle = 'rgba(200,212,236,' + (.02 + rnd() * .06) + ')';
-    x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 30, 1 + rnd() * 2);
-  }
-  return c;
-}
-
 function texWood(seed, opt) {
   const o = opt || {}, W = 512, H = 512;
   const c = cvs(W, H), x = c.getContext('2d');
@@ -2476,7 +2404,7 @@ function texWood(seed, opt) {
     g.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = g; x.fillRect(sx, top, .8 + rnd() * 3.4, ln);
   }
-  return { map: c, normal: normalFromHeight(h, o.relief || 2.4), rough: r };
+  return { map: c, normal: normalFromHeight(h, o.relief || 1.2), rough: r };
 }
 
 function texStone(seed, opt) {
@@ -2637,21 +2565,6 @@ function texLacquer() {
   return { map: c, normal: normalFromHeight(h, 2.2), rough: r };
 }
 
-function texShoji() {
-  const W = 1024, H = 768, c = cvs(W, H), x = c.getContext('2d');
-  x.clearRect(0, 0, W, H);
-  x.fillStyle = 'rgba(228,222,206,.055)'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(10,8,7,.88)';
-  const cols = 12, rows = 9;
-  x.lineWidth = 5;
-  for (let i = 1; i < cols; i++) { x.beginPath(); x.moveTo(W / cols * i, 0); x.lineTo(W / cols * i, H); x.stroke(); }
-  for (let j = 1; j < rows; j++) { x.beginPath(); x.moveTo(0, H / rows * j); x.lineTo(W, H / rows * j); x.stroke(); }
-  x.lineWidth = 13; x.strokeStyle = 'rgba(8,6,5,.95)';
-  x.strokeRect(0, 0, W, H);
-  x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.stroke();
-  return c;
-}
-
 /* One island in the strait, painted as a value map that its material tints.
    The crest is cut against the sky; slopes that face the moon (up and to the
    right) carry a cold rim of light just under the edge; the forest on the
@@ -2806,47 +2719,256 @@ function texClouds() {
   return c;
 }
 
-/* Kawara: glazed half-round tile, and it is *dark*. This ran far too pale —
-   the rib highlights were near-white and the finishing overlay lifted the
-   whole field, so under a hard moon key every roof in the port came back
-   looking snow-covered. What a glazed tile actually does at night is stay
-   black and hold one thin specular line along the crown of each rib. */
-function texRoof() {
-  const W = 512, H = 512, c = cvs(W, H), x = c.getContext('2d');
-  const h = cvs(W, H), hx = h.getContext('2d');
-  x.fillStyle = '#0d1216'; x.fillRect(0, 0, W, H);
-  hx.fillStyle = '#606060'; hx.fillRect(0, 0, W, H);
-  const ribs = 14, s = W / ribs;
-  for (let i = 0; i < ribs; i++) {
-    const g = x.createLinearGradient(i * s, 0, (i + 1) * s, 0);
-    g.addColorStop(0, 'rgba(0,0,0,.72)');  g.addColorStop(.30, 'rgba(120,146,158,.055)');
-    g.addColorStop(.66, 'rgba(64,84,96,.020)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
-    x.fillStyle = g; x.fillRect(i * s, 0, s, H);
-    x.fillStyle = 'rgba(0,0,0,.50)'; x.fillRect(i * s - 3, 0, 6, H);
-    x.fillStyle = 'rgba(150,176,190,.045)'; x.fillRect(i * s - 1.2, 0, 1.6, H);
-    /* the half-round cap itself, as height: the valley between two tiles is
-       the only reason a tiled roof reads as tiled at this distance */
-    const hg = hx.createLinearGradient(i * s, 0, (i + 1) * s, 0);
-    hg.addColorStop(0, '#2c2c2c'); hg.addColorStop(.5, '#eaeaea'); hg.addColorStop(1, '#2c2c2c');
-    hx.fillStyle = hg; hx.fillRect(i * s, 0, s, H);
+/* ------------------------------------------------------ the town's surfaces
+   Painted a pixel at a time rather than stroked. Timber, render and tile are
+   read by the eye through very small, very even variation, and a canvas line
+   is neither: drawn growth rings came back as embossed fingerprints the size
+   of a door. Each of these returns a colour and a height field, and the normal
+   is taken from the floats, so it carries no eight-bit stepping. */
+function noiseT(seed, px, py) {               /* value noise that wraps on 0…1 */
+  const r = mulberry32(seed), g = new Float32Array(px * py);
+  for (let i = 0; i < g.length; i++) g[i] = r();
+  return (u, v) => {
+    const x = (u - Math.floor(u)) * px, y = (v - Math.floor(v)) * py;
+    const xi = x | 0, yi = y | 0;
+    let fx = x - xi, fy = y - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const x0 = xi % px, x1 = (xi + 1) % px, y0 = (yi % py) * px, y1 = ((yi + 1) % py) * px;
+    const a = g[y0 + x0], b = g[y0 + x1], c = g[y1 + x0], d = g[y1 + x1];
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+}
+function paintSurf(W, H, strength, fn) {
+  const c = cvs(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
+  const h = new Float32Array(W * H), o = [0, 0, 0, 0];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    fn((i + .5) / W, 1 - (j + .5) / H, o);              /* v runs up, as the uvs do */
+    const k = (j * W + i) * 4;
+    d[k] = o[0]; d[k + 1] = o[1]; d[k + 2] = o[2]; d[k + 3] = 255; h[j * W + i] = o[3];
   }
-  /* the courses running down the slope — each tile overlaps the one below */
-  const rnd = mulberry32(211);
-  for (let y = 0; y < H; y += H / 9) {
-    x.fillStyle = 'rgba(0,0,0,.34)'; x.fillRect(0, y, W, 3.5);
-    hx.fillStyle = 'rgba(0,0,0,.55)'; hx.fillRect(0, y, W, 3.5);
-    hx.fillStyle = 'rgba(255,255,255,.28)'; hx.fillRect(0, y + 3.5, W, 2);
-    for (let i = 0; i < 26; i++) {                     /* chipped, mossed edges */
-      x.fillStyle = rnd() > .5 ? 'rgba(0,0,0,.30)' : 'rgba(96,116,92,.10)';
-      x.fillRect(rnd() * W, y + 1, 2 + rnd() * 9, 2 + rnd() * 3);
-    }
+  x.putImageData(im, 0, 0);
+  const n = cvs(W, H), nx = n.getContext('2d'), nm = nx.createImageData(W, H), e = nm.data;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const l = h[j * W + (i + W - 1) % W], r = h[j * W + (i + 1) % W];
+    const u = h[((j + H - 1) % H) * W + i], b = h[((j + 1) % H) * W + i];
+    const gx = (r - l) * strength, gy = (b - u) * strength, q = 127.5 / Math.hypot(gx, gy, 1);
+    const k = (j * W + i) * 4;
+    e[k] = 127.5 - gx * q; e[k + 1] = 127.5 + gy * q; e[k + 2] = 127.5 + q; e[k + 3] = 255;
   }
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .22;
-  x.drawImage(fbmCanvas(256, 256, 211, 5, 3, 1), 0, 0, W, H);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-  hx.globalAlpha = .3; hx.drawImage(fbmCanvas(256, 256, 213, 4, 16, 1.2), 0, 0, W, H);
-  hx.globalAlpha = 1;
-  return { map: c, normal: normalFromHeight(h, 2.2) };
+  nx.putImageData(nm, 0, 0);
+  return { map: c, normal: n };
+}
+
+/* Weathered cedar, ten boards to the tile, grain along u. The boards lap a
+   little, so the same map laid sideways is clapboard and stood up is a plank
+   wall. What makes it old: every board came to a different grey, the joints
+   hold soot, and the soft wood between the rings has worn back. */
+function texBoards() {
+  const NB = 10, rnd = mulberry32(61), tone = [], warm = [], off = [];
+  for (let i = 0; i < NB; i++) { tone.push(.74 + rnd() * .46); warm.push(rnd()); off.push(rnd()); }
+  const f1 = noiseT(11, 5, 150), f2 = noiseT(12, 11, 256), big = noiseT(13, 4, 5), wob = noiseT(14, 3, 10),
+        spot = noiseT(15, 40, 60);
+  return paintSurf(512, 512, 3.2, (u, v, o) => {
+    const b = Math.min(NB - 1, v * NB | 0), f = v * NB - b, uu = u + off[b];
+    const vv = v + (wob(uu, v) - .5) * .014;
+    const g = f1(uu, vv) * .62 + f2(uu, vv) * .38;
+    const edge = smooth(0, .055, f) * (1 - smooth(.965, 1, f));
+    const silver = sat(big(uu, v) * 1.5 - .35);
+    let l = tone[b] * (.66 + g * .56) * (.52 + .48 * edge);
+    if (spot(u, v) > .93) l *= .74;
+    /* the nail at each batten, and the rust it has let down the board */
+    const nu = Math.abs(((u * 3 + .5) % 1) - .5) / 3, nv = Math.abs(f - .20) / NB;
+    const nail = 1 - smooth(.0016, .0040, Math.hypot(nu, nv));
+    l *= 1 - nail * .75;
+    o[0] = (lerp(108, 124, silver) + warm[b] * 16) * l;
+    o[1] = (lerp(91, 119, silver) + warm[b] * 6) * l;
+    o[2] = lerp(76, 113, silver) * l;
+    o[3] = f * .55 + edge * .55 + g * .30 - nail * .3;
+  });
+}
+/* One stick: a post, a sill, a rail. No joints; long checks along the grain. */
+function texBeam(o) {
+  const V = o && o.upright, K = (o && o.tone) || 1, f1 = noiseT(21, 4, 74), f2 = noiseT(22, 9, 190), big = noiseT(23, 5, 3), ck = noiseT(24, 3, 34), wob = noiseT(25, 3, 6);
+  return paintSurf(V ? 256 : 512, V ? 512 : 256, 2.4, (a, b, o) => {
+    const u = V ? b : a, v = V ? a : b, vv = v + (wob(u, v) - .5) * .03, g = f1(u, vv) * .6 + f2(u, vv) * .4;
+    const split = smooth(.86, .93, ck(u, vv));
+    const l = (.70 + g * .46) * (.84 + big(u, v) * .30) * (1 - split * .58);
+    o[0] = 112 * l * K; o[1] = 93 * l * K; o[2] = 77 * l * K; o[3] = g * .42 - split * .9;
+  });
+}
+/* Lime render, floated by hand: a surface that is nearly flat and nowhere
+   quite. The stains belong to the building, not to the tile — rain under the
+   eave, splash at the foot — so those are laid on per vertex and what is here
+   is only the float, the mottling and the hairlines. */
+function texLime() {
+  const a = noiseT(31, 5, 5), b = noiseT(32, 13, 11), c = noiseT(33, 40, 44), e = noiseT(34, 170, 170), tr = noiseT(35, 9, 28);
+  const s = paintSurf(512, 512, 1.7, (u, v, o) => {
+    const m = a(u, v) * .5 + b(u, v) * .3 + c(u, v) * .2, w = .84 + m * .30 + (e(u, v) - .5) * .05;
+    const patch = smooth(.70, .74, a(u + .37, v + .11)) * .07;          /* made good, once */
+    o[0] = 199 * (w - patch); o[1] = 193 * (w - patch * .9); o[2] = 181 * (w - patch * .6);
+    o[3] = b(u, v) * .9 + tr(u, v) * .7 + c(u, v) * .35 + e(u, v) * .12 - patch * 3;
+  });
+  const x = s.map.getContext('2d'), rnd = mulberry32(36);
+  for (let i = 0; i < 15; i++) {
+    let px = rnd() * 512, py = rnd() * 512, an = Math.PI / 2 + (rnd() - .5) * 1.6;
+    x.strokeStyle = 'rgba(74,68,60,' + (.16 + rnd() * .22) + ')'; x.lineWidth = .6 + rnd() * .5;
+    x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 9 + rnd() * 14; k++) { an += (rnd() - .5) * .9; px += Math.cos(an) * 7; py += Math.sin(an) * 7; x.lineTo(px, py); }
+    x.stroke();
+  }
+  return s;
+}
+/* Sangawara: the S-shaped pantile, eight by eight. Each one is a shallow pan
+   and a roll, its butt lifted on the tile below, so a course casts a scalloped
+   shadow rather than a ruled one. Smoked grey, no two fired alike, with lichen
+   on the ones that have been up there longest. */
+function texKawara() {
+  const N = 8, rnd = mulberry32(71), tn = [], tw = [];
+  for (let i = 0; i < N * N; i++) { tn.push(.78 + rnd() * .40); tw.push(rnd() > .90 ? 1 : 0); }
+  const g = noiseT(72, 60, 60), li = noiseT(73, 23, 23), big = noiseT(74, 4, 4);
+  return paintSurf(512, 512, 3.4, (u, v, o) => {
+    const c = u * N, ci = Math.min(N - 1, c | 0), x = c - ci;
+    const wave = x < .66 ? -.42 * Math.sin(Math.PI * x / .66) : .92 * Math.sin(Math.PI * (x - .66) / .34);
+    let r = v * N + .10 * wave + .04; r = (r + N) % N;
+    const ri = r | 0, t = r - ri, k = ri * N + ci;            /* t: 0 at the butt, 1 at the next one */
+    const under = smooth(.80, 1, t), lip = 1 - smooth(0, .07, t);
+    const moss = smooth(.70, .84, li(u, v)) * (.35 + .65 * sat(-wave * 2.4));
+    const l = tn[k] * (.80 + g(u, v) * .26) * (.86 + big(u, v) * .26) * (.86 + wave * .20) * (1 - under * .62) * (1 + lip * .18);
+    o[0] = lerp((96 + tw[k] * 22) * l, 84, moss * .5);
+    o[1] = lerp((102 + tw[k] * 6) * l, 94, moss * .5);
+    o[2] = lerp((112 - tw[k] * 14) * l, 74, moss * .5);
+    o[3] = wave * 1.15 + (1 - t) * .75 + g(u, v) * .10 + moss * .12;
+  });
+}
+/* The row that shows at the eave: a round cap to every roll and the apron
+   between them. Painted, not modelled — a thousand discs three pixels across
+   is a thousand things to sparkle, and a strip of texture simply blurs. */
+function texEave() {
+  const W = 1024, H = 64, N = 16, c = cvs(W, H), x = c.getContext('2d'), s = W / N, rnd = mulberry32(77);
+  x.fillStyle = '#191b20'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < N; i++) {
+    const cx = i * s + s * .80, t = .8 + rnd() * .35, q = v => 'rgb(' + (v * t | 0) + ',' + (v * t * 1.05 | 0) + ',' + (v * t * 1.14 | 0) + ')';
+    x.fillStyle = q(64); x.beginPath(); x.moveTo(i * s - s * .2, 4); x.quadraticCurveTo(i * s + s * .3, H * .92, i * s + s * .8, 4); x.fill();
+    x.fillStyle = q(38); x.beginPath(); x.arc(cx, 30, 23, 0, TAU); x.arc(cx - s * N, 30, 23, 0, TAU); x.fill();
+    x.fillStyle = q(94); x.beginPath(); x.arc(cx, 29, 20, 0, TAU); x.fill();
+    x.fillStyle = q(56); x.beginPath(); x.arc(cx, 30, 14, 0, TAU); x.fill();
+    x.fillStyle = q(88); x.beginPath(); x.arc(cx, 29, 6, 0, TAU); x.fill();
+  }
+  const f = cvs(4, 4), y = f.getContext('2d'); y.fillStyle = 'rgb(128,128,255)'; y.fillRect(0, 0, 4, 4);
+  return { map: c, normal: f };
+}
+/* Namako: black tile hung on the diagonal, the joints built up proud in white
+   plaster. It is on the lower half of a storehouse because that is the half
+   the sea and the carts get at. */
+function texNamako() {
+  const g = noiseT(81, 40, 40), b = noiseT(82, 6, 6), P = 4, rnd = mulberry32(83), tn = [];
+  for (let i = 0; i < 64; i++) tn.push(.75 + rnd() * .5);
+  return paintSurf(512, 512, 3.0, (u, v, o) => {
+    const p = (u + v) * P, q = (u - v + 1) * P, fp = Math.abs(p - Math.round(p)), fq = Math.abs(q - Math.round(q));
+    const e = Math.min(fp, fq), j = 1 - smooth(.085, .115, e), rd = Math.sqrt(Math.max(0, 1 - Math.pow(e / .11, 2)));
+    const t = tn[((Math.floor(p) & 3) * 4 + (Math.floor(q) & 3)) % 64], n = .86 + g(u, v) * .2 + b(u, v) * .1;
+    o[0] = lerp(58 * t, 190, j) * n; o[1] = lerp(62 * t, 186, j) * n; o[2] = lerp(70 * t, 176, j) * n;
+    o[3] = j * rd * 1.5 + g(u, v) * .12;
+  });
+}
+
+/* Every opening on the street, on one sheet. The lattice is painted *into* the
+   light instead of hung on a second plane in front of it: two layers three
+   centimetres apart is what the depth buffer was arguing over, and one layer
+   has nothing to argue with. It also mips as one thing, so from across the
+   water a lattice settles into a softer glow instead of into sparkle.
+
+     0 shoji, someone home     1 shoji, a shelf      2 koshi lattice    3 the open door
+     4 shoji, lamp far back    5 shoji, nobody in    6 storm shutters   7 mushiko slots */
+function texOpenings() {
+  const S = LOW ? 256 : 512, c = cvs(S * 4, S * 2), x = c.getContext('2d'), k = S / 512, rnd = mulberry32(91);
+  const cell = (i, f) => { x.save(); x.translate((i % 4) * S, (i / 4 | 0) * S); x.scale(k, k);
+    x.beginPath(); x.rect(0, 0, 512, 512); x.clip(); f(); x.restore(); };
+  const fib = fbmCanvas(256, 256, 92, 5, 5, .8);
+  /* paper with a lamp somewhere behind it: hottest where the lamp is, never
+     flat, and going to amber rather than to orange as it falls away */
+  const glow = (lx, ly, r, a) => {
+    const g = x.createRadialGradient(lx, ly, 8, lx, ly, r);
+    [[0, 255, 234, 190], [.22, 250, 212, 152], [.50, 220, 164, 98], [.78, 164, 108, 58], [1, 112, 68, 36]]
+      .forEach(s => g.addColorStop(s[0], hex(s[1] * a, s[2] * a, s[3] * a)));
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  };
+  const paper = () => { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .34; x.drawImage(fib, 0, 0, 512, 512); x.restore(); };
+  const soft = (col, b, f) => { x.save(); x.filter = 'blur(' + b * k + 'px)'; x.fillStyle = col; f(); x.restore(); };
+  /* sheets are replaced one at a time, so no two panes are the same age */
+  const sheets = (x0, y0, w, h, nx, ny) => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const v = rnd(); x.fillStyle = v > .5 ? 'rgba(255,240,214,' + (v - .5) * .16 + ')' : 'rgba(46,24,10,' + (.5 - v) * .26 + ')';
+    x.fillRect(x0 + w * i / nx, y0 + h * j / ny, w / nx, h / ny); } };
+  const bars = (x0, y0, w, h, nx, ny, t) => {
+    for (const p of [[4, 'rgba(40,20,8,.20)', t * 2.4], [0, 'rgba(26,17,12,.94)', t]]) {
+      x.fillStyle = p[1];
+      for (let i = 1; i < nx; i++) x.fillRect(x0 + w * i / nx - p[2] / 2 + p[0], y0, p[2], h);
+      for (let j = 1; j < ny; j++) x.fillRect(x0, y0 + h * j / ny - p[2] / 2 + p[0], w, p[2]);
+    } };
+  const frame = (x0, y0, w, h, t) => { x.strokeStyle = 'rgb(27,19,14)'; x.lineWidth = t; x.strokeRect(x0 + t / 2, y0 + t / 2, w - t, h - t); };
+  const inner = () => { const g = x.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, 'rgba(24,10,4,.62)'); g.addColorStop(.20, 'rgba(24,10,4,.10)'); g.addColorStop(.86, 'rgba(24,10,4,0)'); g.addColorStop(1, 'rgba(24,10,4,.34)');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512); };
+  const pair = () => { [0, 256].forEach(o => { sheets(o, 0, 256, 512, 3, 6); bars(o + 9, 9, 238, 494, 3, 6, 5.5); frame(o, 0, 256, 512, 17); }); };
+
+  cell(0, () => { glow(330, 250, 430, 1); paper();
+    soft('rgba(66,32,14,.60)', 8, () => { x.beginPath(); x.ellipse(152, 330, 27, 32, 0, 0, TAU); x.fill();
+      x.beginPath(); x.moveTo(84, 520); x.quadraticCurveTo(86, 378, 152, 368); x.quadraticCurveTo(218, 378, 228, 520); x.fill(); });
+    inner(); pair(); });
+  cell(1, () => { glow(170, 210, 410, .94); paper();
+    soft('rgba(66,32,14,.50)', 7, () => { x.fillRect(290, 268, 190, 11); x.fillRect(290, 392, 190, 11);
+      [[312, 218, 30, 50], [356, 236, 38, 32], [416, 206, 24, 62], [318, 346, 44, 46], [392, 334, 30, 58]].forEach(r => x.fillRect(r[0], r[1], r[2], r[3])); });
+    inner(); pair(); });
+  cell(2, () => { glow(256, 270, 420, .80); paper(); inner();
+    x.fillStyle = 'rgba(40,20,8,.24)'; for (let i = 0; i < 21; i++) x.fillRect(i * 25.6 + 6, 0, 19, 512);
+    for (let i = 0; i < 21; i++) { x.fillStyle = i % 5 === 0 ? 'rgb(24,17,13)' : 'rgb(33,23,17)'; x.fillRect(i * 25.6 - (i % 5 === 0 ? 8 : 6), 0, i % 5 === 0 ? 16 : 12, 512); }
+    x.fillStyle = 'rgb(28,20,15)'; [0, 158, 330, 494].forEach(y => x.fillRect(0, y, 512, 18)); });
+  cell(3, () => {                                 /* the shop, looking in */
+    x.fillStyle = 'rgb(58,34,18)'; x.fillRect(0, 0, 512, 512);
+    const g = x.createRadialGradient(352, 190, 6, 352, 220, 270);
+    g.addColorStop(0, 'rgb(255,226,172)'); g.addColorStop(.25, 'rgb(214,156,92)'); g.addColorStop(.65, 'rgb(126,80,44)'); g.addColorStop(1, 'rgb(58,34,18)');
+    x.fillStyle = g; x.fillRect(230, 60, 260, 300);
+    x.fillStyle = 'rgba(30,17,10,.55)'; x.beginPath(); x.moveTo(512, 0); x.lineTo(478, 60); x.lineTo(478, 366); x.lineTo(512, 470); x.fill();
+    x.fillStyle = 'rgb(118,76,42)'; x.beginPath(); x.moveTo(230, 366); x.lineTo(478, 366); x.lineTo(512, 430); x.lineTo(230, 430); x.fill();
+    x.fillStyle = 'rgb(48,29,17)'; x.fillRect(230, 430, 282, 82); x.fillStyle = 'rgb(150,98,54)'; x.fillRect(230, 428, 282, 5);
+    soft('rgba(40,21,11,.86)', 2.5, () => { x.fillRect(412, 230, 58, 136); x.fillRect(404, 226, 74, 7); x.fillRect(404, 272, 74, 5); x.fillRect(404, 318, 74, 5);
+      x.fillRect(264, 312, 62, 54); x.fillRect(272, 276, 46, 36); });
+    x.fillStyle = 'rgb(255,238,200)'; x.beginPath(); x.ellipse(352, 176, 17, 24, 0, 0, TAU); x.fill();
+    x.save(); x.beginPath(); x.rect(0, 0, 252, 512); x.clip(); glow(300, 240, 400, .92); paper(); inner(); x.restore();
+    sheets(0, 0, 252, 512, 3, 6); bars(9, 9, 234, 494, 3, 6, 5.5); frame(0, 0, 252, 512, 17); frame(0, 0, 512, 512, 13); });
+  cell(4, () => { glow(420, 380, 360, .36); paper(); inner(); pair(); });
+  cell(5, () => { const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgb(20,21,30)'); g.addColorStop(1, 'rgb(38,39,50)');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512); paper(); pair(); });
+  cell(6, () => { for (let i = 0; i < 8; i++) { const t = .8 + rnd() * .5; x.fillStyle = hex(27 * t, 23 * t, 23 * t); x.fillRect(i * 64, 0, 64, 512);
+      for (let j = 0; j < 20; j++) { x.fillStyle = 'rgba(0,0,0,' + rnd() * .22 + ')'; x.fillRect(i * 64 + rnd() * 62, 0, 1.6, 512); } }
+    x.fillStyle = 'rgb(9,8,9)'; for (let i = 1; i < 8; i++) x.fillRect(i * 64 - 2, 0, 4, 512);
+    x.fillStyle = 'rgb(160,100,48)'; x.fillRect(254, 16, 3, 480);           /* the light that gets out */
+    x.fillStyle = 'rgb(36,30,29)'; [70, 250, 430].forEach(y => x.fillRect(0, y, 512, 20)); frame(0, 0, 512, 512, 13); });
+  cell(7, () => { glow(256, 280, 380, .62); paper();
+    x.fillStyle = 'rgba(30,14,6,.30)'; for (let i = 0; i < 10; i++) x.fillRect(i * 56.9 + 4, 0, 40, 512);
+    for (let i = 0; i < 10; i++) { const g = x.createLinearGradient(i * 56.9 - 16, 0, i * 56.9 + 16, 0);
+      g.addColorStop(0, 'rgb(74,58,50)'); g.addColorStop(.5, 'rgb(88,84,92)'); g.addColorStop(1, 'rgb(60,48,44)'); x.fillStyle = g; x.fillRect(i * 56.9 - 16, 0, 32, 512); }
+    frame(0, 0, 512, 512, 16); });
+  return c;
+}
+/* Shop cloths, four to the sheet, slit from the hem and cut out so the slits
+   are really open. Indigo is what most of them would be; one is persimmon, one
+   undyed and one a dark tea, which is what stops the row being a chain store. */
+function texCloths() {
+  const c = cvs(1024, 256), x = c.getContext('2d'), rnd = mulberry32(95);
+  [['#1d2f55', 'ring'], ['#7c3a22', 'bar'], ['#a59c88', 'stripe'], ['#27382f', 'diamond']].forEach((q, i) => {
+    const o = i * 256;
+    x.fillStyle = q[0]; x.fillRect(o, 0, 256, 256);
+    for (let j = 0; j < 128; j++) { x.fillStyle = 'rgba(' + (rnd() > .5 ? '255,255,255,' : '0,0,0,') + rnd() * .07 + ')'; x.fillRect(o, j * 2, 256, 1); }
+    x.strokeStyle = x.fillStyle = i === 2 ? 'rgba(40,44,62,.86)' : 'rgba(224,220,208,.86)'; x.lineWidth = 11;
+    if (q[1] === 'ring') { x.beginPath(); x.arc(o + 128, 132, 40, 0, TAU); x.stroke(); x.beginPath(); x.arc(o + 128, 132, 15, 0, TAU); x.fill(); }
+    if (q[1] === 'bar') { x.fillRect(o, 172, 256, 13); x.fillRect(o, 194, 256, 6); x.fillRect(o + 100, 74, 56, 56); }
+    if (q[1] === 'stripe') { for (let j = 0; j < 7; j++) x.fillRect(o + 14 + j * 36, 30, 10, 226); }
+    if (q[1] === 'diamond') { x.save(); x.translate(o + 128, 130); x.rotate(Math.PI / 4); x.strokeRect(-30, -30, 60, 60); x.fillRect(-11, -11, 22, 22); x.restore(); }
+    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.25, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.18)');
+    x.fillStyle = g; x.fillRect(o, 0, 256, 256);
+    [1, 2, 3].forEach(j => x.clearRect(o + j * 64 - 3, 62, 6, 194));
+  });
+  return c;
 }
 
 function texMoon() {
@@ -3281,6 +3403,14 @@ function hasFastGL() {
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
   if (!hasFastGL()) throw new Error('no hardware-accelerated webgl');
+  /* three runs the whole surface model for every point light on every pixel,
+     and only then multiplies by a falloff that is exactly zero past the
+     light's own range. The harbour is sixty metres long and its lamps reach
+     twenty to forty, so most of that work was for nothing: skip a lamp that
+     cannot reach. The image is the same to the bit. */
+  const LC = THREE.ShaderChunk, at = LC.lights_fragment_begin.indexOf('getPointLightInfo( pointLight');
+  if (at > 0) LC.lights_fragment_begin = LC.lights_fragment_begin.slice(0, at) +
+    LC.lights_fragment_begin.slice(at).replace('RE_Direct( directLight', 'if ( directLight.visible ) RE_Direct( directLight');
   renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !WANT_POST, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
   /* updateStyle stays on: the stylesheet sizes the canvas at 100% of the
@@ -3361,8 +3491,7 @@ const LIB = {};
 const lib = (k, f) => (LIB[k] || (LIB[k] = f()));
 /* the walls are boarded; a column, a sill and a rail are each one stick of
    wood and must not carry a joint down the middle of them */
-const wallWood = () => lib('wallWood', () => texWood(3, { boards: 7 }));
-const postWood = () => lib('postWood', () => texWood(29, { boards: 0 }));
+const postWood = () => lib('postWood', () => texBeam({ upright: true, tone: .40 }));
 
 /* sweep a polygonal cross-section along a path — kasagi, shimaki, beams */
 function sweepPoly(points, profile) {
@@ -3401,73 +3530,6 @@ function sweepPoly(points, profile) {
   g.setIndex(idx);
   return g;
 }
-/* A tiled roof, of the kind every building in the port carries. The height is
-   a concave function of the Chebyshev distance
-   from the ridge out to the eave, and the last fifth of that run flares back
-   upward — that lift at the corners is the whole silhouette. Emitted solid:
-   a top shell, an underside shell, and a fascia stitching the two rims. */
-function roofGeo(A, B, R, Hr, thick, flare) {
-  const NX = 52, NZ = 34, FL = flare === undefined ? .30 : flare, e = 1e-3;
-  /* The lift has to be weighted toward the corners. Applied evenly along the
-     eave it produces a raised rim the whole way round and the roof reads as a
-     saucer; concentrated where the two runs meet, it reads as a roof. */
-  const hAt = (x, z) => {
-    const cx = Math.min(1, Math.abs(x) / A), cz = Math.min(1, Math.abs(z) / B);
-    const tx = Math.max(0, (Math.abs(x) - R) / Math.max(A - R, 1e-4));
-    const t = Math.min(1, Math.max(tx, cz));
-    return Hr * Math.pow(1 - t, 1.45)
-         + FL * Hr * smooth(.72, 1, t) * (.52 + .68 * Math.min(cx, cz));
-  };
-  const pos = [], nor = [], uv = [], idx = [];
-  const N = new THREE.Vector3();
-  const VPS = (NX + 1) * (NZ + 1);
-  for (let k = 0; k < 2; k++) {
-    for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
-      const x = -A + 2 * A * i / NX, z = -B + 2 * B * j / NZ;
-      N.set(-(hAt(x + e, z) - hAt(x - e, z)) / (2 * e), 1,
-            -(hAt(x, z + e) - hAt(x, z - e)) / (2 * e)).normalize();
-      if (k) N.negate();
-      pos.push(x, hAt(x, z) - (k ? thick : 0), z);
-      nor.push(N.x, N.y, N.z);
-      /* one tile every seven metres: at half a metre the ribs land inside a
-         pixel at this range and the mip chain averages them to flat grey */
-      uv.push(x * .14, z * .14);
-    }
-    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-      const a = k * VPS + j * (NX + 1) + i, b = a + 1, c = a + NX + 2, d = a + NX + 1;
-      k ? idx.push(a, c, b, a, d, c) : idx.push(a, b, c, a, c, d);
-    }
-  }
-  /* fascia: its own ring of vertices so the eave edge keeps a sideways normal */
-  const per = [];
-  for (let i = 0; i <= NX; i++) per.push([i, 0]);
-  for (let j = 1; j <= NZ; j++) per.push([NX, j]);
-  for (let i = NX - 1; i >= 0; i--) per.push([i, NZ]);
-  for (let j = NZ - 1; j >= 1; j--) per.push([0, j]);
-  const base = pos.length / 3;
-  per.forEach(p => {
-    const x = -A + 2 * A * p[0] / NX, z = -B + 2 * B * p[1] / NZ;
-    const nx = p[0] === 0 ? -1 : (p[0] === NX ? 1 : 0);
-    const nz = p[1] === 0 ? -1 : (p[1] === NZ ? 1 : 0);
-    const l = Math.hypot(nx, nz) || 1;
-    const y = hAt(x, z);
-    pos.push(x, y, z, x, y - thick, z);
-    nor.push(nx / l, 0, nz / l, nx / l, 0, nz / l);
-    uv.push(0, 0, 0, 1);
-  });
-  for (let i = 0; i < per.length; i++) {
-    const a = base + i * 2, b = a + 1;
-    const c = base + ((i + 1) % per.length) * 2, d = c + 1;
-    idx.push(a, b, d, a, d, c);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  return g;
-}
-
 function mergeGeos(list) {
   let vN = 0, iN = 0;
   list.forEach(g => { vN += g.attributes.position.count; iN += g.index.count; });
@@ -3530,9 +3592,23 @@ function buildEnv() {
 
 /* ---------------------------------------------------------- sky and islands */
 function buildSky() {
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(460, 240),
-    new THREE.MeshBasicMaterial({ color: hdr(.72, .70, .82), map: tx(texSkyDusk()),
+  /* Flat across the strait, then turned back down both sides. As one flat
+     sheet it simply ended, and any shot that looked across the harbour rather
+     than out of it — the whole of the projects walk — had a ruled vertical
+     edge in the sky with bare clear-colour beyond it. The map mirrors as it
+     goes round, so there is no seam to find either. */
+  const skyG = new THREE.PlaneGeometry(1, 240, 96, 1), sp = skyG.attributes.position, su = skyG.attributes.uv;
+  const FLAT = 200, BEND = 60, RUN = 230, HALF = FLAT + BEND * Math.PI / 2 + RUN;
+  for (let i = 0; i < sp.count; i++) {
+    const q = sp.getX(i) * 2 * HALF, a = Math.abs(q), sd = q < 0 ? -1 : 1, t = sat((a - FLAT) / (BEND * Math.PI / 2)) * Math.PI / 2;
+    sp.setX(i, sd * (Math.min(a, FLAT) + Math.sin(t) * BEND));
+    sp.setZ(i, (1 - Math.cos(t)) * BEND + Math.max(0, a - FLAT - BEND * Math.PI / 2));
+    su.setX(i, q / 460 + .5);
+  }
+  const sky = new THREE.Mesh(skyG,
+    new THREE.MeshBasicMaterial({ color: hdr(.72, .70, .82), map: tx(texSkyDusk(), { wrap: THREE.MirroredRepeatWrapping }),
       depthWrite: false, fog: false, toneMapped: false }));
+  sky.frustumCulled = false;
   sky.position.set(0, 72, -150); sky.renderOrder = 0; scene.add(sky);
   WORLD.sky = sky;
 
@@ -3680,7 +3756,7 @@ function buildClouds() {
       ' float lit = exp(-ang * 2.4);\n' +
       ' float rim = exp(-ang * 6.5) * (1.0 - smoothstep(0.10, 0.70, d));\n' +
       ' float h = smoothstep(0.13, 0.30, vUv.y) * (1.0 - smoothstep(0.88, 1.0, vUv.y));\n' +
-      ' float al = smoothstep(0.05, 0.62, d) * h * clear * uOp;\n' +
+      ' float al = smoothstep(0.05, 0.62, d) * h * clear * uOp * smoothstep(0.0, 0.09, vUv.x) * smoothstep(1.0, 0.91, vUv.x);\n' +
       ' vec3 c = mix(uDark, uLit, clamp(lit * 0.75 + rim * 1.8, 0.0, 1.5));\n' +
       ' gl_FragColor = vec4(c, al); }'
   }));
@@ -4048,7 +4124,7 @@ function buildQuay() {
   const copeMat  = surface(graniteT, [12, 1], { color: 0x98a0b2, normal: 1.0, roughness: .88 });
   const deckMat  = surface(lib('deckWood', () => texWood(53, { boards: 9, base: [40, 34, 30] })),
     [3, 6], { color: 0x8b7d70, normal: 1.1, roughness: .96 });
-  const pileMat  = surface(lib('pileWood', () => texWood(97, { boards: 0, base: [26, 21, 19] })),
+  const pileMat  = surface(lib('pileWood', () => texBeam({ upright: true, tone: .36 })),
     [1, 3], { color: 0x6c6058, normal: 1.0, roughness: .98 });
   WORLD.mat = { quay: quayMat, deck: deckMat, pile: pileMat, cope: copeMat, face: faceMat };
 
@@ -4119,6 +4195,10 @@ function buildQuay() {
   const rnd = mulberry32(88);
   for (let i = -8; i <= 8; i++) {
     const x = i * 3.8 + (rnd() - .5);
+    /* not where the walk passes: chapter III stands right here, and this one
+       was a hand's breadth from the lens — any drift to the right put the
+       camera through it, a dark bar flicking down the frame with the cursor */
+    if (i === 2) { rnd(); continue; }
     piles.push(new THREE.CylinderGeometry(.20, .24, 5.4, 9)
       .translate(x, 1.0, QUAY_Z0 - 1.1 - rnd() * .6));
   }
@@ -4330,184 +4410,492 @@ function buildTorii() {
 }
 
 /* -------------------------------------------------------------- the town
-   Every building on the two moles is one function. A machiya is a narrow
-   frontage, a deep plan and a roof that is nearly half the elevation, so the
-   proportions are driven off the frontage width rather than set per building
-   — that is what keeps a row reading as one street built by one trade.
+   A street of machiya is one trade's work: stone footing, sill, posts at the
+   bay, a beam, a tiled pent roof over the shop front and a tiled gable over
+   the whole of it. So that is how it is put together here — out of sticks and
+   panels with real sections, not a box with windows laid on it — and every
+   window sits back in its opening with the frame standing in front.
 
-   `face` is which way the shop front looks, in local +z, and the group is
-   turned so the lit bays always point into the channel. */
-function machiya(x, z, o) {
+   None of it is drawn a house at a time. Each part goes into one buffer per
+   material per side of the harbour, so the town is a couple of dozen draw
+   calls however much joinery is on it, and what would have been a light or a
+   second texture is written into the vertices instead:
+
+     colour  the house's own tint, the grime at its foot, the dark in its eaves
+     aGlow   the light its own windows throw on the timber round them, solved
+             once as a form factor — which is what a real light would have cost
+             a pass over the whole harbour to do worse. */
+const TOWN = {};
+const UVM = { wood: [2.2, 1.1], boards: [2.4, 2.4], plaster: [3.0, 3.0], tile: [2.16, 1.92], stone: [2.4, 2.4], namako: [1.7, 1.7] };
+
+/* a box in metres: uvs run in metres too, with the grain down its long side */
+function tbox(key, w, h, d, cx, cy, cz, o) {
   o = o || {};
-  const w = o.w || 6.2, d = o.d || 6.0, h = o.h || 4.0;
-  const y = o.y === undefined ? MOLE_Y : o.y;
-  const seed = o.seed || 5, rnd = mulberry32(seed);
-  const g = new THREE.Group();
-
-  /* Three tints of each surface, picked off the building's own seed. A street
-     where every frontage shares one material reads as a texture atlas rather
-     than as a row of buildings — nothing in a port was painted on the same day
-     by the same person, and two or three degrees of difference between
-     neighbours is the whole of what the eye is checking for. */
-  const V = seed % 3;
-  const timber = lib('townTimber' + V, () => surface(lib('wallWood', () => texWood(3, { boards: 7 })),
-    [3, 1.4], { color: [0x5a5150, 0x4c4442, 0x655a58][V], normal: 1.4 }));
-  const post = lib('townPost', () => surface(lib('postWood', () => texWood(29, { boards: 0 })),
-    [1.1, 1], { color: 0x8a746d, normal: 1.05, metalness: .03 }));
-  const plaster = lib('townPlaster' + V, () => surface(lib('plasterT', () => texPlaster()),
-    [2.2, 1.2], { color: [0xa9aeb4, 0x9ca3a6, 0xb2b4b8][V], normal: .9, roughness: .96 }));
-  const tile = lib('townTile' + V, () => {
-    const t = surface(lib('roofT', () => texRoof()),
-      [1, 1], { color: [0x2a313c, 0x252b34, 0x303743][V], roughness: .88, metalness: .03, normal: .95 });
-    t.userData.env = .16;
-    return t;
-  });
-  const paper = WORLD.paper || (WORLD.paper = new THREE.MeshBasicMaterial({
-    map: tx(texPane()), color: hdr(1.02, .72, .40), fog: true, toneMapped: false }));
-  const grid = WORLD.shoji || (WORLD.shoji = new THREE.MeshBasicMaterial({
-    map: tx(texShoji()), transparent: true, depthWrite: false, fog: true }));
-
-  /* the body: charred boards below, plaster above on a storehouse */
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), o.kura ? plaster : timber);
-  body.position.set(0, h / 2, 0); body.castShadow = true; body.receiveShadow = true; g.add(body);
-  if (o.kura) {                                   /* the black plinth of a kura */
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + .12, h * .30, d + .12), timber);
-    plinth.position.set(0, h * .15, 0); g.add(plinth);
-  }
-
-  /* The shop front: lit bays between columns, and the beam over them. Every
-     repeated piece here is merged before it is added — a street of sixteen
-     buildings drawn a bay at a time is four hundred draw calls for a row of
-     shopfronts, and the geometry never moves. */
-  const bays = Math.max(2, Math.round(w / 1.9));
-  const bayG = [], gridG = [], colG = [];
-  for (let i = 0; i < bays; i++) {
-    const bx = -w / 2 + w * (i + .5) / bays;
-    bayG.push(new THREE.PlaneGeometry(w / bays - .34, h * .48).translate(bx, h * .40, d / 2 + .04));
-    gridG.push(new THREE.PlaneGeometry(w / bays - .34, h * .48).translate(bx, h * .40, d / 2 + .07));
-  }
-  for (let i = 0; i <= bays; i++)
-    colG.push(new THREE.CylinderGeometry(.13, .15, h, 10).translate(-w / 2 + w * i / bays, h / 2, d / 2 + .10));
-
-  /* The andon standing by the door, and the shop's board above it. Both are
-     merged into the runs already going out — the frame with the columns, the
-     paper with the bays — so a lantern and a signboard on every shop in the
-     port cost exactly nothing in draw calls. */
-  const ax = w * .40, az = d / 2 + .62;
-  colG.push(new THREE.CylinderGeometry(.075, .085, 1.30, 8).translate(ax, .65, az));
-  colG.push(new THREE.BoxGeometry(.46, .06, .46).translate(ax, 1.32, az));
-  colG.push(new THREE.BoxGeometry(.52, .07, .52).translate(ax, 1.94, az));
-  [[.23, 0, 0], [-.23, 0, 0], [0, .23, Math.PI / 2], [0, -.23, Math.PI / 2]].forEach(q => {
-    colG.push(new THREE.BoxGeometry(.05, .62, .05).translate(ax + q[0], 1.63, az + q[1]));
-  });
-  bayG.push(new THREE.PlaneGeometry(.42, .58).translate(ax, 1.63, az + .225));
-  bayG.push(new THREE.PlaneGeometry(.42, .58).rotateY(Math.PI).translate(ax, 1.63, az - .225));
-  bayG.push(new THREE.PlaneGeometry(.42, .58).rotateY(Math.PI / 2).translate(ax + .225, 1.63, az));
-  bayG.push(new THREE.PlaneGeometry(.42, .58).rotateY(-Math.PI / 2).translate(ax - .225, 1.63, az));
-  /* the board: a plank hung off the beam over the frontage */
-  colG.push(new THREE.BoxGeometry(.34, 1.5, .09).translate(-w * .40, h * .40, d / 2 + .26));
-
-  g.add(new THREE.Mesh(mergeGeos(bayG), paper));
-  const gm = new THREE.Mesh(mergeGeos(gridG), grid); gm.renderOrder = 3; g.add(gm);
-  g.add(new THREE.Mesh(mergeGeos(colG), post));
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(w + .5, .30, .34), post);
-  beam.position.set(0, h * .66, d / 2 + .12); g.add(beam);
-
-  /* the noren over the doorway, and a lantern beside it */
-  if (!o.kura) {
-    const nor = new THREE.Mesh(new THREE.PlaneGeometry(w * .42, .9),
-      new THREE.MeshStandardMaterial({ map: tx(texNoren(seed)), transparent: true,
-        side: THREE.DoubleSide, roughness: 1, color: 0xb8c2e0 }));
-    nor.position.set(w * .10, h * .56, d / 2 + .18); g.add(nor);
-  }
-
-  /* the roof: two thirds the depth again, so the eave throws well past the
-     front and the street below it stays dark */
-  const roof = new THREE.Mesh(roofGeo(w / 2 + 1.15, d / 2 + 1.0, w * .16, h * .50, .26, .28), tile);
-  roof.position.set(0, h + .06, 0); roof.castShadow = true; g.add(roof);
-  /* the ridge, and the onigawara that stop it at either end — merged, since
-     the three of them are one tiled object as far as the frame is concerned */
-  const rg = [new THREE.BoxGeometry(w * .5, .34, .62).translate(0, h + h * .50 + .12, 0)];
-  [-1, 1].forEach(sd => {
-    rg.push(new THREE.BoxGeometry(.30, .52, .58).translate(sd * w * .25, h + h * .50 + .28, 0));
-    rg.push(new THREE.ConeGeometry(.26, .46, 4).rotateY(Math.PI / 4)
-      .translate(sd * w * .25, h + h * .50 + .70, 0));
-  });
-  g.add(new THREE.Mesh(mergeGeos(rg), tile));
-
-  /* a second storey on some of them, set back, so the row is not a hedge */
-  if (o.upper) {
-    const uh = h * .62;
-    const up = new THREE.Mesh(new THREE.BoxGeometry(w * .78, uh, d * .74), timber);
-    up.position.set(0, h + h * .50 + uh / 2 - .1, -d * .06); up.castShadow = true; g.add(up);
-    for (let i = 0; i < 2; i++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(w * .22, uh * .44), paper);
-      p.position.set(-w * .18 + i * w * .36, h + h * .50 + uh * .52, d * .31); g.add(p);
+  const M = UVM[key] || [1, 1], S = [w, h, d], C = [cx, cy, cz], sg = o.seg || [1, 1, 1], sk = o.skip || '';
+  const long = w >= h && w >= d ? 0 : (h >= d ? 1 : 2), ru = o.lay ? 0 : cx * .37 + cy * .53 + cz * .71;
+  const pos = [], nor = [], uv = [], idx = [];
+  for (let ax = 0; ax < 3; ax++) for (let sd = -1; sd < 2; sd += 2) {
+    if (sk.indexOf((sd > 0 ? '+' : '-') + 'xyz'[ax]) >= 0) continue;
+    const a = (ax + 1) % 3, b = (ax + 2) % 3;
+    const U = o.lay === 'v' ? (a === 1 ? a : b) : o.lay === 'h' ? (a === 1 ? b : a) : (b === long ? b : a);
+    const V = U === a ? b : a, base = pos.length / 3, na = sg[a], nb = sg[b];
+    for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      p[ax] = C[ax] + sd * S[ax] / 2; p[a] = C[a] + (i / na - .5) * S[a]; p[b] = C[b] + (j / nb - .5) * S[b]; n[ax] = sd;
+      pos.push(p[0], p[1], p[2]); nor.push(n[0], n[1], n[2]); uv.push(p[U] / M[0] + ru, p[V] / M[1] + ru * 1.7);
     }
-    const r2 = new THREE.Mesh(roofGeo(w * .48, d * .44, w * .12, uh * .70, .22, .28), tile);
-    r2.position.set(0, h + h * .50 + uh - .1, -d * .06); r2.castShadow = true; g.add(r2);
+    for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) {
+      const q = base + j * (na + 1) + i, r = q + 1, s = q + na + 2, t = q + na + 1;
+      if (sd > 0) idx.push(q, r, s, q, s, t); else idx.push(q, s, r, q, t, s);
+    }
   }
-
-  g.position.set(x, y, z);
-  /* a couple of degrees off true, which is what a row of buildings put up one
-     at a time over forty years actually looks like from the water */
-  g.rotation.y = (o.rot || 0) + (rnd() - .5) * .05;
-  g.scale.setScalar(o.scale || 1);
-  scene.add(g);
-
-  /* and the dark each one lays on the stone it stands on. Without it every
-     frontage in the street floats a centimetre above the mole. */
-  pool(x, z, w + 3.4, d + 3.4, .34, y + .04);
-
-  /* every shop front throws a little light of its own onto the water in front
-     of it — one glint per building rather than one lamp, because eleven more
-     point lights is eleven more forward passes over every vertex in the town */
-  if (o.glint !== false) {
-    const s = Math.sign(x) || 1;
-    glint(x - s * (d / 2 + 2.6), z, 5.6, 13, 'rgba(255,168,86,.46)', 'rgba(196,96,26,.16)', .20);
+  return { key: key, pos: pos, nor: nor, uv: uv, idx: idx };
+}
+/* the same box, run between two points */
+function tstick(key, p, q, w, h) {
+  const X = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), len = X.length(); X.normalize();
+  const Z = new THREE.Vector3().crossVectors(X, Math.abs(X.y) > .99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize();
+  const Y = new THREE.Vector3().crossVectors(Z, X), g = tbox(key, len, h, w, 0, 0, 0);
+  const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], off = p[0] * .41 + p[2] * .77;
+  for (let i = 0; i < g.pos.length; i += 3) {
+    const a = g.pos[i], b = g.pos[i + 1], e = g.pos[i + 2], l = g.nor[i], m = g.nor[i + 1], n = g.nor[i + 2];
+    g.pos[i] = c[0] + X.x * a + Y.x * b + Z.x * e; g.pos[i + 1] = c[1] + X.y * a + Y.y * b + Z.y * e; g.pos[i + 2] = c[2] + X.z * a + Y.z * b + Z.z * e;
+    g.nor[i] = X.x * l + Y.x * m + Z.x * n; g.nor[i + 1] = X.y * l + Y.y * m + Z.y * n; g.nor[i + 2] = X.z * l + Y.z * m + Z.z * n;
   }
+  for (let i = 0; i < g.uv.length; i += 2) g.uv[i] += off;
   return g;
+}
+/* anything turned on a lathe comes in as three made it */
+function tgeo(key, geo, su, sv) {
+  const g = { key: key, pos: Array.from(geo.attributes.position.array), nor: Array.from(geo.attributes.normal.array),
+    uv: Array.from(geo.attributes.uv.array), idx: Array.from(geo.index.array) };
+  for (let i = 0; i < g.uv.length; i += 2) { g.uv[i] *= su || 1; g.uv[i + 1] *= sv || 1; }
+  geo.dispose(); return g;
+}
+/* one opening off the sheet, in a plane facing `ry` */
+function tpane(cell, w, h, x, y, z, ry) {
+  const c = Math.cos(ry || 0), s = Math.sin(ry || 0), e = .008;
+  const u0 = (cell % 4) / 4 + e / 4, u1 = (cell % 4 + 1) / 4 - e / 4, v1 = 1 - (cell / 4 | 0) / 2 - e / 2, v0 = v1 - .5 + e;
+  const pos = [], nor = [], uv = [];
+  [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]].forEach(q => {
+    pos.push(x + q[0] * w / 2 * c, y + q[1] * h / 2, z - q[0] * w / 2 * s); nor.push(s, 0, c); uv.push(q[2], q[3]);
+  });
+  return { key: 'pane', pos: pos, nor: nor, uv: uv, idx: [0, 1, 2, 0, 2, 3] };
+}
+const PANE_LIGHT = [1, .92, .55, .85, .24, 0, .03, .30];
+
+/* a building plot: parts are given in its own metres and settled all together */
+function plot(x, y, z, rot, side) {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return { x: x, y: y, z: z, c: c, s: s, side: side, items: [], lights: [], eaves: [], tint: {}, turn: 0,
+    add(g, t) { if (this.turn) turnGeo(g, this.turn); g.t = t; this.items.push(g); return this; },
+    pane(cell, w, h, px, py, pz, ry) {
+      const k = PANE_LIGHT[cell];
+      if (k > .05) this.lights.push({ x: px, y: py, z: pz, nx: Math.sin(ry || 0), nz: Math.cos(ry || 0), A: w * h, k: k });
+      this.items.push(tpane(cell, w, h, px, py, pz, ry));
+    } };
+}
+function turnGeo(g, a) {
+  const c = Math.cos(a), s = Math.sin(a);
+  for (const p of [g.pos, g.nor]) for (let i = 0; i < p.length; i += 3) { const x = p[i], z = p[i + 2]; p[i] = x * c + z * s; p[i + 2] = -x * s + z * c; }
+}
+function settle(T) {
+  const S = TOWN[T.side] || (TOWN[T.side] = {});
+  T.items.forEach(g => {
+    const B = S[g.key] || (S[g.key] = { pos: [], nor: [], uv: [], col: [], glo: [], idx: [] });
+    const base = B.pos.length / 3, tn = T.tint[g.key] || [1, 1, 1], t = g.t === undefined ? 1 : g.t;
+    const wall = g.key === 'boards' || g.key === 'plaster' || g.key === 'wood' || g.key === 'namako' || g.key === 'cloth';
+    for (let i = 0; i < g.pos.length; i += 3) {
+      const x = g.pos[i], y = g.pos[i + 1], z = g.pos[i + 2], nx = g.nor[i], ny = g.nor[i + 1], nz = g.nor[i + 2];
+      let k = t;
+      if (wall) {
+        k *= .58 + .42 * smooth(-.1, 1.0, y);                                    /* splash */
+        T.eaves.forEach(e => { if (y < e.y + .1 && z > e.z) k *= 1 - e.k * Math.exp(-Math.max(0, e.y - y) / e.s); });
+        k *= .90 + .10 * Math.sin(x * 2.3 + T.z) * Math.sin(y * 1.9 + x * .7 + T.x);
+      }
+      let gl = 0;
+      if (g.key !== 'pane') for (const L of T.lights) {
+        const vx = L.x - x, vy = L.y - y, vz = L.z - z, r2 = vx * vx + vy * vy + vz * vz + .02, r = Math.sqrt(r2);
+        const out = -(vx * L.nx + vz * L.nz) / r, inn = (vx * nx + vy * ny + vz * nz) / r;
+        if (out > 0 && inn > -.15) gl += L.k * L.A * out * (inn * .87 + .13) / (Math.PI * r2 + L.A);
+      }
+      if (g.key === 'cloth') gl += g.back || 0;                                  /* lit through from behind */
+      B.pos.push(T.x + x * T.c + z * T.s, T.y + y, T.z - x * T.s + z * T.c);
+      B.nor.push(nx * T.c + nz * T.s, ny, -nx * T.s + nz * T.c);
+      B.col.push(tn[0] * k, tn[1] * k, tn[2] * k); B.glo.push(gl);
+    }
+    for (let i = 0; i < g.uv.length; i++) B.uv.push(g.uv[i]);
+    for (let i = 0; i < g.idx.length; i++) B.idx.push(g.idx[i] + base);
+  });
+}
+function townMat(key) {
+  if (key === 'pane') return lib('tmPane', () => new THREE.MeshBasicMaterial({ map: tx(texOpenings(), { aniso: 16 }), color: hdr(1.30, 1.10, .92), fog: true, toneMapped: false }));
+  if (key === 'spill') return lib('tmSpill', () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  return lib('tm' + key, () => {
+    const m = key === 'cloth'
+      ? new THREE.MeshStandardMaterial({ map: tx(texCloths()), alphaTest: .5, side: THREE.DoubleSide, roughness: 1 })
+      : surface({
+          wood:    () => lib('beamT', () => texBeam()),     boards: () => lib('boardsT', texBoards),
+          plaster: () => lib('limeT', texLime),     tile:   () => lib('kawaraT', texKawara),
+          eave:    () => lib('eaveT', texEave),     namako: () => lib('namakoT', texNamako),
+          stone:   () => lib('granite', () => texStone(17, { base: [50, 54, 62] }))
+        }[key](), [1, 1], {
+          wood: { color: 0x9a9a9a, normal: .8, roughness: .88 }, boards: { color: 0x9a9a9a, normal: .9, roughness: .92 },
+          plaster: { color: 0x909090, normal: .30, roughness: .97 }, tile: { color: 0x3f444d, normal: 1.0, roughness: .84 },
+          eave: { color: 0x9a9a9a, normal: 0, roughness: .8 }, namako: { color: 0x9a9a9a, normal: .9, roughness: .8 },
+          stone: { color: 0x9aa2b2, normal: 1.1, roughness: .94 }
+        }[key]);
+    if (key === 'tile') m.userData.env = .24;
+    m.vertexColors = true;
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = 'attribute float aGlow; varying float vGlow;\n' + sh.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGlow = aGlow;');
+      sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vGlow * vec3(3.4, 1.75, .74);');
+    };
+    return m;
+  });
+}
+function raiseTown() {
+  for (const side in TOWN) for (const key in TOWN[side]) {
+    const B = TOWN[side][key], g = new THREE.BufferGeometry(), f = (n, k, a) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
+    f('position', 3, B.pos); f('normal', 3, B.nor); f('uv', 2, B.uv);
+    if (key !== 'pane') f('color', 3, B.col);
+    if (key !== 'pane' && key !== 'spill') f('aGlow', 1, B.glo);
+    g.setIndex(B.idx);
+    const m = new THREE.Mesh(g, townMat(key));
+    if (key === 'spill') m.renderOrder = 4;
+    else if (key !== 'pane') { m.castShadow = key !== 'eave'; m.receiveShadow = true; }
+    m.matrixAutoUpdate = false; scene.add(m);
+    delete TOWN[side][key];
+  }
+}
+
+/* One plane of tile. P(t) walks it from the ridge to the eave, X(t) is how far
+   it runs either side, and it comes with its boarding and the row of caps at
+   its edge. */
+function slope(T, P, X, o) {
+  o = o || {};
+  const NZ = o.n || 6, NX = o.nx || 6, up = (x, t, e) => o.flare ? o.flare * Math.pow(Math.min(1, Math.abs(x) / e), 3.2) * t * t : 0;
+  const pts = []; let L = 0;
+  for (let j = 0; j <= NZ; j++) { const p = P(j / NZ); if (j) L += Math.hypot(p[0] - pts[j - 1][0], p[1] - pts[j - 1][1]); pts.push([p[0], p[1], L]); }
+  const sg = pts[NZ][0] > pts[0][0] ? 1 : -1;
+  const sheet = (key, dy, flip, t) => {
+    const M = UVM[key], pos = [], nor = [], uv = [], idx = [];
+    for (let j = 0; j <= NZ; j++) {
+      const a = pts[Math.max(0, j - 1)], b = pts[Math.min(NZ, j + 1)], q = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const ny = Math.abs(b[0] - a[0]) / q, nz = -(b[1] - a[1]) / q * sg, e = X(j / NZ);
+      for (let i = 0; i <= NX; i++) {
+        const x = lerp(e[0], e[1], i / NX);
+        pos.push(x, pts[j][1] + dy + up(x, j / NZ, Math.abs(e[1])), pts[j][0]); nor.push(0, flip ? -ny : ny, flip ? -nz : nz);
+        if (flip) uv.push(pts[j][2] / M[0], x / M[1]); else uv.push(x / M[0], (L - pts[j][2]) / M[1]);
+      }
+    }
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const a = j * (NX + 1) + i, b = a + 1, d = a + NX + 1, c = d + 1;
+      if ((sg > 0) !== !!flip) idx.push(a, d, b, b, d, c); else idx.push(a, b, d, b, c, d);
+    }
+    const g = { key: key, pos: pos, nor: nor, uv: uv, idx: idx }; if (o.ry) turnGeo(g, o.ry); T.add(g, t);
+  };
+  sheet('tile', 0, false, 1); sheet('boards', -.12, true, .42);
+  const e = X(1), z = pts[NZ][0] + sg * .012, y = pts[NZ][1], pos = [], nor = [], uv = [], idx = [];
+  for (let i = 0; i <= NX; i++) {
+    const x = lerp(e[0], e[1], i / NX), l = up(x, 1, Math.abs(e[1]));
+    pos.push(x, y - .125 + l, z, x, y + .04 + l, z); nor.push(0, 0, sg, 0, 0, sg); uv.push(x / 4.32 * sg, .02, x / 4.32 * sg, .98);
+    if (i < NX) { const a = i * 2; if (sg > 0) idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = { key: 'eave', pos: pos, nor: nor, uv: uv, idx: idx }; if (o.ry) turnGeo(g, o.ry); T.add(g);
+}
+/* the raised tile and the barge board down a gable's edge */
+function verge(T, P, x, sd) {
+  for (let j = 0; j < 3; j++) {
+    const a = P(j / 3), b = P((j + 1) / 3);
+    T.add(tstick('tile', [x, a[1] + .035, a[0]], [x, b[1] + .035, b[0]], .17, .13), .92);
+    T.add(tstick('wood', [x + sd * .05, a[1] - .16, a[0]], [x + sd * .05, b[1] - .16, b[0]], .045, .24), .80);
+  }
+}
+/* A gable roof on a plan w by d, its eaves at H, ridge along x. */
+function gableRoof(T, w, d, H, o) {
+  o = o || {};
+  const D = d / 2, B = D + (o.front || .92), R = B * (o.pitch || .52), sx = w / 2 + (o.side || .42);
+  const drop = t => R * (t + .07 * Math.sin(Math.PI * t)), top = H + .16 + drop(D / B);
+  const Pf = t => [t * B, top - drop(t)], Pb = t => [-t * B, top - drop(t)], X = () => [-sx, sx];
+  slope(T, Pf, X, { n: 7, nx: 5 }); slope(T, Pb, X, { n: 5, nx: 4 });
+  [-1, 1].forEach(s => { verge(T, Pf, s * (sx - .07), s); verge(T, Pb, s * (sx - .07), s); });
+  /* the ridge: three courses of flat tile, a round one over them, and the
+     demon-tile that stops the rain at either end */
+  [[.40, .02], [.33, .11], [.26, .20]].forEach(q => T.add(tbox('tile', sx * 2 - .06, .085, q[0], 0, top + q[1], 0), .86));
+  T.add(tgeo('tile', new THREE.CylinderGeometry(.105, .105, sx * 2 + .02, 8).rotateZ(Math.PI / 2).translate(0, top + .29, 0), .4, 1.5), 1.05);
+  [-1, 1].forEach(s => {
+    T.add(tbox('tile', .11, .46, .44, s * (sx + .02), top + .16, 0), .74);
+    T.add(tbox('tile', .13, .24, .22, s * (sx + .02), top + .46, 0), .82);
+  });
+  /* the wall inside the gable, with the tie beam and king strut showing */
+  const pos = [], nor = [], uv = [], idx = [], key = o.gable || 'plaster', M = UVM[key];
+  [-1, 1].forEach(s => {
+    const b0 = pos.length / 3, N = 8, x = s * (w / 2 - .05);
+    for (let i = 0; i <= N; i++) { const z = lerp(-D, D, i / N), yt = Math.max(H, top - drop(Math.abs(z) / B) - .10);
+      pos.push(x, H - .02, z, x, yt, z); nor.push(s, 0, 0, s, 0, 0); uv.push(z / M[0], H / M[1], z / M[0], yt / M[1]);
+      if (i < N) { const a = b0 + i * 2; if (s < 0) idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  });
+  T.add({ key: key, pos: pos, nor: nor, uv: uv, idx: idx }, .9);
+  if (!o.plain) [-1, 1].forEach(s => {
+    T.add(tbox('wood', .13, .24, d + .06, s * (w / 2 - .02), H + .02, 0), .9);
+    T.add(tbox('wood', .11, .17, d * .56, s * (w / 2 - .02), H + (top - H) * .46, 0), .9);
+    T.add(tbox('wood', .11, top - H - .3, .15, s * (w / 2 - .02), H + (top - H) * .5, 0), .9);
+    T.add(tbox('wood', .05, .34, .22, s * (sx + .01), top - .34, 0), .7);             /* gegyo */
+  });
+  if (o.rafters !== false) {
+    const n = Math.round(sx * 2 / .46), a = Pf(D / B - .02), b = Pf(.985);
+    for (let i = 0; i <= n; i++) { const x = lerp(-sx + .12, sx - .12, i / n);
+      T.add(tstick('wood', [x, a[1] - .17, a[0]], [x, b[1] - .17, b[0]], .06, .085), .66); }
+  }
+  return top;
+}
+/* the tiled skirt over a shop front, on its own arms */
+function pentRoof(T, w, z0, y0, run, fall, posts) {
+  const P = t => [z0 + t * run, y0 - fall * (t + .05 * Math.sin(Math.PI * t))], hw = w / 2;
+  slope(T, P, () => [-hw, hw], { n: 4, nx: 5 });
+  [-1, 1].forEach(s => verge(T, P, s * (hw - .07), s));
+  T.add(tbox('tile', w - .04, .13, .15, 0, y0 + .05, z0 + .05), .85);
+  const n = Math.round(w / .46), a = P(.04), b = P(.985);
+  for (let i = 0; i <= n; i++) { const x = lerp(-hw + .12, hw - .12, i / n);
+    T.add(tstick('wood', [x, a[1] - .165, a[0]], [x, b[1] - .165, b[0]], .055, .08), .72); }
+  const p = P(.80);
+  T.add(tbox('wood', w - .16, .11, .10, 0, p[1] - .265, p[0]), .8);
+  posts.forEach(x => T.add(tbox('wood', .09, .12, p[0] - z0 + .14, x, p[1] - .375, (z0 + p[0]) / 2), .8));
+}
+/* the light a front throws on the stone before it */
+function doorstep(T, w, z0, out) {
+  const NX = 10, NZ = 7, pos = [], nor = [], uv = [], idx = [], col = [], L = T.lights.filter(l => l.nz > .5 && l.y < 3);
+  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+    const x = (i / NX - .5) * w, z = z0 + out * j / NZ; let g = 0;
+    L.forEach(l => { const vx = l.x - x, vz = z - l.z, r2 = vx * vx + l.y * l.y + vz * vz; g += l.k * l.A * vz * l.y / (r2 * (Math.PI * r2 + l.A)); });
+    g *= smooth(1, .72, Math.abs(i / NX - .5) * 2) * smooth(1, .66, j / NZ) * .44;
+    pos.push(x, .012, z); nor.push(0, 1, 0); uv.push(0, 0); col.push(g, g * .52, g * .20);
+    if (i < NX && j < NZ) { const a = j * (NX + 1) + i, b = a + 1, d = a + NX + 1; idx.push(a, d, b, b, d, d + 1); }
+  }
+  const S = TOWN[T.side] || (TOWN[T.side] = {}), B = S.spill || (S.spill = { pos: [], nor: [], uv: [], col: [], glo: [], idx: [] }), b0 = B.pos.length / 3;
+  for (let i = 0; i < pos.length; i += 3) B.pos.push(T.x + pos[i] * T.c + pos[i + 2] * T.s, T.y + pos[i + 1], T.z - pos[i] * T.s + pos[i + 2] * T.c);
+  B.nor.push(...nor); B.uv.push(...uv); B.col.push(...col); idx.forEach(i => B.idx.push(i + b0));
+}
+
+/* What people leave outside. None of it on every house. */
+const FRONT = {
+  bench(T, x, z) { T.add(tbox('wood', 1.5, .06, .40, x, .44, z)); [-.6, .6].forEach(q => T.add(tbox('wood', .07, .42, .34, x + q, .21, z), .8)); },
+  butt(T, x, z) {                                /* the fire barrel, its buckets stacked on it */
+    const C = (a, b, h, px, py) => T.add(tgeo('wood', new THREE.CylinderGeometry(a, b, h, 14).translate(px, py, z), 1, .5), .9);
+    C(.34, .29, .74, x, .37); [.16, .56].forEach(y => T.add(tgeo('wood', new THREE.CylinderGeometry(.352, .344, .05, 14).translate(x, y, z), 1, .1), .45));
+    [[-.18, .84], [.18, .84], [0, 1.04]].forEach(q => C(.145, .115, .20, x + q[0], q[1]));
+  },
+  wood(T, x, z) { const r = mulberry32(x * 97 + 5 | 0); for (let j = 0; j < 4; j++) for (let i = 0; i < 9 - j; i++)
+    T.add(tgeo('wood', new THREE.CylinderGeometry(.062, .066, .40 + r() * .08, 6).rotateX(Math.PI / 2).translate(x + (i - (8 - j) / 2) * .135, .07 + j * .118, z), .5, .3), .62 + r() * .6); },
+  sign(T, x, z) { T.add(tbox('wood', .07, .07, .74, x, 2.30, z + .30), .8); T.add(tbox('wood', .09, .66, .46, x, 1.92, z + .42), 1.25); T.add(tbox('wood', .11, .05, .54, x, 2.26, z + .42), .6); T.add(tbox('wood', .11, .05, .54, x, 1.59, z + .42), .6); },
+  andon(T, x, z) {
+    T.add(tgeo('wood', new THREE.CylinderGeometry(.05, .06, 1.10, 8).translate(x, .55, z), .3, .6), .8);
+    T.add(tbox('wood', .40, .05, .40, x, 1.12, z), .7); T.add(tbox('wood', .46, .06, .46, x, 1.72, z), .7);
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(q => T.add(tbox('wood', .04, .56, .04, x + q[0] * .17, 1.42, z + q[1] * .17), .7));
+    [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; T.items.push(tpane(1, .32, .54, x + Math.sin(a) * .155, 1.42, z + Math.cos(a) * .155, a)); });
+    T.lights.push({ x: x, y: 1.42, z: z, nx: 0, nz: 1, A: .25, k: .9 });
+  }
+};
+
+function townTints(T, r) {
+  const pick = a => a[r() * a.length | 0], v = .88 + r() * .24, m = q => q.map(c => c * v);
+  T.tint.boards = m(pick([[.40, .38, .41], [.74, .62, .53], [.84, .86, .92], [.55, .46, .41]]));
+  T.tint.wood = m(pick([[.52, .45, .41], [.66, .55, .47], [.42, .38, .37]]));
+  T.tint.plaster = m(pick([[.92, .90, .87], [.80, .67, .50], [.74, .76, .80], [.86, .78, .66]]));
+  T.tint.tile = m(pick([[.62, .66, .74], [.54, .58, .66], [.68, .68, .70]]));
+  T.tint.stone = [.80, .82, .86]; T.tint.namako = [.9, .9, .92];
+}
+
+function machiya(x, z, o) {
+  const w = o.w || 6.2, d = o.d || 6.0, D = d / 2, seed = o.seed || 5, r = mulberry32(seed * 7919 + 3);
+  const T = plot(x, o.y === undefined ? MOLE_Y : o.y, z, (o.rot || 0) + (r() - .5) * .035, o.side || (x > 0 ? 'e' : 'w'));
+  townTints(T, r);
+  if (o.kura) kura(T, w, d, o, r); else {
+    const near = o.near !== false, GH = 2.62, PY = GH + .72, extra = ((o.h || 4) - 4) * .5;
+    const H = o.upper ? PY + 2.42 + extra : 4.24 + extra;
+    const n = Math.max(3, Math.round(w / 1.75)), bw = w / n, px = [];
+    for (let i = 0; i <= n; i++) px.push(-w / 2 + .08 + (w - .16) * i / n);
+    T.eaves.push({ y: GH + .05, k: .52, s: .55, z: D - .5 }, { y: H, k: .55, s: .50, z: -99 });
+
+    /* stone, then the shell: boarded where it takes the weather, rendered above */
+    T.add(tbox('stone', w + .20, .26, d + .20, 0, .13, 0));
+    const sd = { seg: [4, 5, 5], lay: 'h', skip: '+y-y' };
+    T.add(tbox('boards', w - .10, PY - .26, d - .24, 0, (PY + .26) / 2, -.07, sd));
+    T.add(tbox(r() > .62 ? 'boards' : 'plaster', w - .10, H - PY, d - .24, 0, (H + PY) / 2, -.07, sd));
+    [-1, 1].forEach(s => {
+      [-D + .09, -D * .34, D * .34, D - .09].forEach(q => T.add(tbox('wood', .14, H - .26, .15, s * (w / 2 - .06), (H + .26) / 2, q)));
+      [.36, GH - .1, PY + .04].forEach(y => T.add(tbox('wood', .11, .13, d - .1, s * (w / 2 - .05), y, 0), .92));
+      for (let k = 0; k < 6; k++) T.add(tbox('wood', .035, GH - .5, .045, s * (w / 2 - .035), GH / 2 + .1, lerp(-D + .5, D - .5, k / 5)), .85);
+    });
+
+    /* the shop front. The door goes in one bay; the rest are whatever that
+       house does with its evening, and one in three has already shut up */
+    const door = r() * n | 0;
+    T.add(tbox('wood', w, .15, .22, 0, .335, D - .06), .9);
+    T.add(tbox('wood', w - .1, .13, .16, 0, 2.18, D - .08));
+    T.add(tbox('plaster', w - .2, .24, .05, 0, 2.34, D - .13, { seg: [6, 1, 1] }), .8);
+    T.add(tbox('wood', w + .06, .26, .20, 0, GH - .10, D - .05));
+    px.forEach(q => T.add(tbox('wood', .16, GH - .26, .17, q, (GH + .26) / 2, D - .07, { seg: [1, 4, 1] })));
+    for (let i = 0; i < n; i++) {
+      const cx = (px[i] + px[i + 1]) / 2, iw = px[i + 1] - px[i] - .16, v = r();
+      if (i === door) {
+        T.pane(3, iw, 1.70, cx, 1.265, D - .125);
+        T.add(tbox('stone', 1.15, .16, .44, cx, .08, D + .34), 1.1);
+        if (near) {                              /* noren, on its rod, in a little air */
+          const c4 = r() * 4 | 0, NX = 16, g = { key: 'cloth', pos: [], nor: [], uv: [], idx: [], back: .34 }, cw = iw * 1.04;
+          for (let j = 0; j < 4; j++) for (let k = 0; k <= NX; k++) {
+            const u = k / NX, q = j / 3, a = u * 25 + seed;
+            g.pos.push(cx + (u - .5) * cw, 2.13 - q * .74, D + .05 + Math.sin(a) * .028 * (.3 + q) + q * .03);
+            const l = Math.hypot(Math.cos(a) * .5, 1); g.nor.push(-Math.cos(a) * .5 / l, 0, 1 / l); g.uv.push((c4 + .004 + u * .992) / 4, 1 - q);
+            if (j < 3 && k < NX) { const b = j * (NX + 1) + k; g.idx.push(b, b + NX + 1, b + 1, b + 1, b + NX + 1, b + NX + 2); }
+          }
+          T.add(g); T.add(tbox('wood', cw + .16, .035, .035, cx, 2.135, D + .05), .8);
+        }
+      } else if (v < .30) {                      /* lattice, its frame stood off the wall */
+        T.pane(2, iw, 1.62, cx, 1.29, D - .115);
+        [.46, 2.08].forEach(y => T.add(tbox('wood', iw + .1, .08, .17, cx, y, D - .02), .9));
+      } else if (v < .46) {
+        T.pane(6, iw, 1.70, cx, 1.265, D - .085);
+      } else {
+        T.pane(v < .60 ? 4 : v < .69 ? 5 : v < .85 ? 0 : 1, iw, 1.20, cx, 1.515, D - .125);
+        T.add(tbox('boards', iw, .46, .05, cx, .64, D - .11, { lay: 'v' }), .95);
+        T.add(tbox('wood', iw, .07, .13, cx, .895, D - .08));
+      }
+    }
+    pentRoof(T, w + .34, D - .08, PY, 1.16, .50, px);
+
+    /* over it: a low plastered loft with slots in it, or a proper upper floor */
+    if (o.upper) {
+      const y0 = PY + .74, y1 = PY + 1.98, m = n;
+      T.add(tbox('boards', w - .2, .70, .06, 0, PY + .38, D - .11, { lay: 'v', seg: [5, 1, 1] }), .95);
+      T.add(tbox('plaster', w - .2, H - y1, .06, 0, (H + y1) / 2, D - .11, { seg: [6, 2, 1] }));
+      [[y0, .13, .17], [y1, .12, .15], [H - .10, .22, .20]].forEach(q => T.add(tbox('wood', w - .02, q[1], q[2], 0, q[0], D - .07)));
+      px.forEach(q => T.add(tbox('wood', .15, H - PY, .16, q, (H + PY) / 2, D - .07, { seg: [1, 4, 1] })));
+      for (let i = 0; i < m; i++) {
+        const v = r(), cx = (px[i] + px[i + 1]) / 2;
+        T.pane(v < .26 ? 0 : v < .44 ? 1 : v < .60 ? 2 : v < .74 ? 4 : v < .88 ? 5 : 6, px[i + 1] - px[i] - .15, y1 - y0 - .12, cx, (y0 + y1) / 2, D - .125);
+      }
+      if (near) {                                /* the rail you lean on to look at the boats */
+        T.add(tbox('wood', w - .3, .07, .44, 0, y0 - .06, D + .14), .9);
+        [.27, .50].forEach((q, i) => T.add(tbox('wood', w - .34, i ? .065 : .04, .06, 0, y0 + q, D + .32), .9));
+        const b = n * 3; for (let i = 0; i <= b; i++) T.add(tbox('wood', .045, .50, .045, lerp(-w / 2 + .2, w / 2 - .2, i / b), y0 + .23, D + .32), .85);
+      }
+    } else {
+      T.add(tbox('plaster', w - .2, H - PY, .06, 0, (H + PY) / 2, D - .11, { seg: [8, 4, 1] }));
+      T.add(tbox('wood', w - .02, .20, .19, 0, H - .09, D - .07));
+      [px[0], px[n]].forEach(q => T.add(tbox('wood', .15, H - PY, .16, q, (H + PY) / 2, D - .07)));
+      const lit = r() > .4; for (let i = 0; i < 2; i++) { const cx = (i - .5) * w * .46, ww = w * .27, y = (H + PY) / 2 - .02;
+        T.pane(lit ? 7 : 5, ww, .40, cx, y, D - .066);
+        [-1, 1].forEach(s => { T.add(tbox('plaster', ww + .16, .07, .09, cx, y + s * .235, D - .06), 1.05); T.add(tbox('plaster', .08, .54, .09, cx + s * (ww / 2 + .04), y, D - .06), 1.05); }); }
+    }
+    /* a small window in the side wall, where the next house leaves it any light */
+    if (near) [-1, 1].forEach(s => { if (r() < .45) return; const q = lerp(-.3, .3, r()) * d;
+      T.pane(r() > .5 ? 4 : 5, .84, .66, s * (w / 2 - .02), 1.72, q, s * Math.PI / 2);
+      [-1, 1].forEach(e => { T.add(tbox('wood', .09, .07, 1.0, s * (w / 2 - .01), 1.72 + e * .365, q)); T.add(tbox('wood', .09, .68, .07, s * (w / 2 - .01), 1.72, q + e * .455)); }); });
+
+    gableRoof(T, w, d, H, { rafters: near, side: o.lap, gable: r() > .5 ? 'plaster' : 'boards' });
+
+    if (near) {
+      const dx = (px[door] + px[door + 1]) / 2, s = dx > 0 ? -1 : 1, bits = ['bench', 'butt', 'wood', 'bench', 'butt'];
+      FRONT.andon(T, clamp(dx + s * bw * .62, -w / 2 + .3, w / 2 - .3), D + .46);
+      FRONT[bits[r() * 5 | 0]](T, clamp(dx + s * bw * 1.45, -w / 2 + .85, w / 2 - .85), D + .30);
+      if (r() > .35) FRONT.sign(T, clamp(dx - s * bw * .55, -w / 2 + .1, w / 2 - .1), D);
+    }
+  }
+  settle(T);
+  if (o.near !== false) {
+    doorstep(T, w + 2.0, D - .05, 3.0);
+    pool(x, z, d + 2.6, w + 2.0, .34, T.y + .005);
+    /* and a little of it gets as far as the water */
+    if (o.glint !== false) glint((Math.sign(x) || 1) * (MOLE_X - 1.9), z, 5.6, 13, 'rgba(255,176,98,.44)', 'rgba(196,102,34,.15)', .20);
+  }
+}
+
+/* The storehouse: a foot of clay and lime on a timber frame, because the thing
+   it is for is standing there the morning after a fire. Gable to the street,
+   tiled on the diagonal to shoulder height, its doors as thick as its walls. */
+function kura(T, w, d, o, r) {
+  const D = d / 2, H = (o.h || 5.4) - .5, NK = 1.95;
+  T.tint.plaster = [1.0, .985, .96]; T.tint.wood = [.40, .37, .37];
+  T.eaves.push({ y: H - .3, k: .42, s: .5, z: -99 });
+  T.add(tbox('stone', w + .30, .34, d + .30, 0, .17, 0));
+  T.add(tbox('plaster', w - .04, H - .34, d - .04, 0, (H + .34) / 2, 0, { seg: [6, 7, 6], skip: '+y-y' }));
+  /* the tiled dado and the ledge over it, broken where the door is */
+  [[NK - .34, (NK + .34) / 2, .04, 'namako'], [.10, NK + .05, .09, 'plaster']].forEach(q => {
+    T.add(tbox(q[3], w + q[2] * 2, q[0], d - .1, 0, q[1], -.05 - q[2] / 2 + .05, { seg: [1, 3, 4], lay: 'h', skip: '+z' }));
+    [-1, 1].forEach(s => { const a = w / 2 + q[2] - 1.02; T.add(tbox(q[3], a, q[0], q[2] + .10, s * (1.02 + a / 2), q[1], D - .05 + q[2] / 2, { seg: [2, 3, 1], lay: 'h' })); }); });
+  [[.16, .30, .17], [.34, .16, .02]].forEach(q => T.add(tbox('plaster', w + q[0], q[1], d + q[0], 0, H - q[2], 0, { seg: [4, 1, 4] })));
+  T.turn = Math.PI / 2; gableRoof(T, d, w, H + .02, { side: .55, front: .60, pitch: .60, plain: true, rafters: false }); T.turn = 0;
+  const ring = tgeo('wood', new THREE.TorusGeometry(.30, .045, 6, 28).translate(0, H + .72, D + .01)); T.add(ring, .7);
+  T.add(tgeo('wood', new THREE.CylinderGeometry(.12, .12, .05, 18).rotateX(Math.PI / 2).translate(0, H + .72, D + .01)), .7);
+  /* the doorway, stepped back course by course the way the doors are */
+  [[2.16, 2.38, .10], [1.90, 2.22, .19]].forEach(q => { [-1, 1].forEach(s => T.add(tbox('plaster', .16, q[1], q[2], s * q[0] / 2, .34 + q[1] / 2, D + .04 + q[2] / 2)));
+    T.add(tbox('plaster', q[0] + .16, .16, q[2], 0, .34 + q[1], D + .04 + q[2] / 2)); });
+  T.pane(3, 1.78, 2.14, 0, 1.41, D + .06);
+  T.add(tbox('stone', 1.9, .18, .60, 0, .09, D + .44), 1.1); T.add(tbox('stone', 1.6, .34, .34, 0, .17, D + .24), 1.05);
+  const leaf = (cx, cy, lw, lh, s, a) => { const X = s * Math.cos(a), Z = Math.sin(a);
+    [[1, .15, 0], [.88, .22, 0]].forEach(q => T.add((g => { for (let i = 0; i < g.pos.length; i += 3) { const u = g.pos[i], v = g.pos[i + 2]; g.pos[i] = cx + u * X - v * Z * s; g.pos[i + 2] = D + .10 + u * Z + v * Math.abs(X);
+      const l = g.nor[i], m = g.nor[i + 2]; g.nor[i] = l * X - m * Z * s; g.nor[i + 2] = l * Z + m * Math.abs(X); } if (s < 0) for (let i = 0; i < g.idx.length; i += 3) { const t = g.idx[i]; g.idx[i] = g.idx[i + 1]; g.idx[i + 1] = t; } return g; })
+      (tbox('plaster', lw * q[0], lh * q[0], q[1], lw / 2, cy, 0)), .92)); };
+  leaf(-1.14, 1.50, .92, 2.06, -1, .55); leaf(1.14, 1.50, .92, 2.06, 1, .55);
+  /* one window up under the roof, shutters back */
+  const y = H - 1.15; T.pane(r() > .4 ? 2 : 4, .80, .74, 0, y, D + .02);
+  [-1, 1].forEach(s => { T.add(tbox('plaster', .13, 1.0, .16, s * .47, y, D + .06)); T.add(tbox('plaster', 1.07, .13, .16, 0, y + s * .435, D + .06)); });
+  leaf(-.56, y, .46, .86, -1, .35); leaf(.56, y, .46, .86, 1, .35);
+  for (let i = 0; i < 6; i++) [-1, 1].forEach(s => T.add(tbox('wood', .05, .05, .16, lerp(-w / 2 + .5, w / 2 - .5, i / 5), NK + .75, s * (D + .05)), .5));
+  FRONT.butt(T, w / 2 - .55, D + .42);
 }
 
 /* the beacon at the head of the west mole: three storeys, a gallery, and one
    lamp that is the brightest thing in the harbour after the moon */
 function buildBeacon(x, z) {
-  const timber = surface(lib('wallWood', () => texWood(3, { boards: 7 })), [2, 2],
-    { color: 0x4e4746, normal: 1.4 });
-  const post = surface(lib('postWood', () => texWood(29, { boards: 0 })), [1, 1.6],
-    { color: 0x7d6a64, normal: 1.05 });
-  const tile = surface(lib('roofT', () => texRoof()), [1, 1],
-    { color: 0x29303b, roughness: .88, metalness: .03, normal: .95 });
-  tile.userData.env = .16;
+  const post = surface(lib('beamT', () => texBeam()), [1, 1.6], { color: 0x4a4038, normal: .8 });
   const stone = surface(lib('granite', () => texStone(17, { base: [50, 54, 62] })), [2, 2],
     { color: 0x8b93a6, normal: 1.2 });
   const g = new THREE.Group();
-
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 2.2, 8), stone);
   plinth.position.y = 1.1; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
 
+  const T = plot(x, MOLE_Y, z, 0, 'w');
+  T.tint = { boards: [.52, .46, .44], wood: [.50, .42, .38], tile: [.58, .62, .70], plaster: [.86, .82, .76], stone: [.8, .82, .86] };
+  /* four planes of tile round a square body, lifting at the corners */
+  const skirt = (z0, y0, z1, y1, lift) => { for (let k = 0; k < 4; k++) {
+    slope(T, t => [lerp(z0, z1, t), y0 - (y0 - y1) * (t + .16 * Math.sin(Math.PI * t))], t => { const e = lerp(z0, z1, t); return [-e, e]; }, { n: 6, nx: 10, flare: lift, ry: k * Math.PI / 2 });
+    const c = Math.cos(k * Math.PI / 2 + Math.PI / 4) * Math.SQRT2, s = Math.sin(k * Math.PI / 2 + Math.PI / 4) * Math.SQRT2; let q = null;
+    for (let j = 0; j <= 4; j++) { const t = j / 4, e = lerp(z0, z1, t), p = [c * e, y0 - (y0 - y1) * (t + .16 * Math.sin(Math.PI * t)) + lift * t * t + .07, s * e]; if (q) T.add(tstick('tile', q, p, .17, .16), .8); q = p; } } };
   let y = 2.2;
-  [[4.6, 4.0, 3.3], [3.8, 3.6, 2.9], [3.0, 3.2, 2.5]].forEach((s, i) => {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[0]), timber);
-    body.position.y = y + s[1] / 2; body.castShadow = true; g.add(body);
-    for (let k = 0; k < 3; k++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(s[0] * .22, s[1] * .40),
-        WORLD.paper || new THREE.MeshBasicMaterial({ color: hdr(1.1, .55, .2), toneMapped: false }));
-      p.position.set(-s[0] * .28 + k * s[0] * .28, y + s[1] * .55, s[0] / 2 + .04); g.add(p);
-    }
-    const r = new THREE.Mesh(roofGeo(s[2], s[2], s[2] * .30, s[1] * .52, .26, .30), tile);
-    r.position.y = y + s[1]; r.castShadow = true; g.add(r);
-    /* the gallery each storey stands on */
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(s[0] + 1.5, .18, s[0] + 1.5), post);
-    deck.position.y = y - .09; g.add(deck);
-    y += s[1] + s[1] * .30;
+  const LV = [[4.6, 4.0], [3.8, 3.6], [3.0, 3.2]];
+  LV.forEach((s, i) => {
+    const a = s[0], h = s[1], A = a / 2, up = y + h, nx = i < 2 ? LV[i + 1][0] / 2 : 1.25, ny = y + h * 1.3;
+    T.eaves.length = 0; const F = plot(x, MOLE_Y, z, 0, 'w'); F.tint = T.tint; F.eaves.push({ y: up, k: .5, s: .7, z: -99 });
+    F.add(tbox('boards', a - .16, h * .42, a - .16, 0, y + h * .21, 0, { lay: 'v', seg: [4, 2, 4] }));
+    F.add(tbox('plaster', a - .20, h * .62, a - .20, 0, y + h * .71, 0, { seg: [4, 4, 4] }));
+    [-1, 1].forEach(q => [-1, 1].forEach(p => F.add(tbox('wood', .24, h, .24, q * (A - .08), y + h / 2, p * (A - .08)))));
+    [.05, .42, .84].forEach(q => F.add(tbox('wood', a + .02, .17, a + .02, 0, y + h * q, 0, { skip: '' }), .92));
+    for (let k = 0; k < 3; k++) { const ry = (k - 1) * Math.PI / 2, c = Math.cos(ry), sn = Math.sin(ry), ww = a * .25;
+      for (let m = -1; m <= 1; m++) { const u = m * a * .29, zz = A - .02; F.pane(m === 0 ? 2 : (k + i + m) % 3 ? 1 : 4, ww, h * .40, u * c + zz * sn, y + h * .63, -u * sn + zz * c, ry);
+        [-1, 1].forEach(e => { const b = tbox('wood', .10, h * .42, .12, u + e * (ww / 2 + .05), y + h * .63, A + .01); turnGeo(b, ry); F.add(b); }); } }
+    settle(F);
+    skirt(nx - .06, ny + .06, A + 1.05, up - .10, .34);
+    /* the gallery each storey stands on, and its rail */
+    const G = A + .52, dk = y - .02; T.add(tbox('wood', G * 2, .14, G * 2, 0, dk, 0), .9);
+    for (let k = 0; k < 4; k++) { const add = b => { turnGeo(b, k * Math.PI / 2); T.add(b, .9); };
+      [.42, .74].forEach(q => add(tbox('wood', G * 2, .07, .07, 0, dk + q, G - .06))); for (let m = 0; m < 7; m++) add(tbox('wood', .07, .74, .07, lerp(-G + .06, G - .06, m / 6), dk + .42, G - .06)); }
+    y = ny;
   });
-
   /* the lamp itself: a caged fire, open on all four sides */
-  const cage = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.0, 1.9), post);
-  cage.position.y = y + 1.0; g.add(cage);
+  T.add(tbox('wood', 2.5, .16, 2.5, 0, y + .02, 0)); T.add(tbox('wood', 2.1, .16, 2.1, 0, y + 1.98, 0));
+  [-1, 1].forEach(q => [-1, 1].forEach(p => T.add(tbox('wood', .17, 2.0, .17, q * .92, y + 1.0, p * .92))));
+  skirt(.05, y + 3.5, 2.15, y + 2.02, .30);
+  T.add(tgeo('tile', new THREE.CylinderGeometry(.05, .16, .9, 8).translate(0, y + 3.85, 0)), .8);
+  T.lights.push({ x: 0, y: y + 1, z: 0, nx: 0, nz: 1, A: 1.6, k: 1.6 });
+  settle(T);
+
   const flameMat = new THREE.MeshBasicMaterial({ color: hdr(3.4, 1.7, .62), fog: false, toneMapped: false });
-  const flame = new THREE.Mesh(new THREE.SphereGeometry(.86, 16, 12), flameMat);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(.72, 16, 12), flameMat);
   flame.position.y = y + 1.0; g.add(flame);
   WORLD.beaconMat = flameMat;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(13, 13),
@@ -4515,8 +4903,6 @@ function buildBeacon(x, z) {
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .55 }));
   halo.position.y = y + 1.0; halo.userData.billboard = true; halo.renderOrder = 4; g.add(halo);
   WORLD.beaconHalo = halo;
-  const cap = new THREE.Mesh(roofGeo(2.2, 2.2, .7, 1.5, .22, .32), tile);
-  cap.position.y = y + 2.0; g.add(cap);
 
   g.position.set(x, MOLE_Y, z);
   scene.add(g); WORLD.beacon = g;
@@ -4528,57 +4914,61 @@ function buildBeacon(x, z) {
   return g;
 }
 
-/* the two rows, and the terrace behind them. The near row sits on the mole
-   itself; the back row stands on a stone terrace a storey higher, which is
-   what gives the town a skyline instead of a fence. */
+/* The two rows, and the terrace behind them. The near row stands back from the
+   edge of the mole by the width of a street — it used to stand on the edge,
+   with the lamps, the crates and the strung lanterns inside its front rooms —
+   and the back row is a storey higher on a stone terrace, which is what gives
+   the town a skyline instead of a fence. */
+const STREET = MOLE_X + 2.5;
 function buildTown() {
   const terraceMat = surface(lib('granite', () => texStone(17, { base: [50, 54, 62] })), [6, 3],
     { color: 0x7c8496, normal: 1.2, roughness: .94 });
+  const tx0 = STREET + 6.35, tw = MOLE_X1 - tx0;
   [-1, 1].forEach(s => {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(MOLE_X1 - MOLE_X - 6, 3.4, 40), terraceMat);
-    t.position.set(s * (MOLE_X + 9 + (MOLE_X1 - MOLE_X - 6) / 2 - 2), 1.7, -14);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(tw, 3.4, 40), terraceMat);
+    t.position.set(s * (tx0 + tw / 2), 1.7, -14);
     t.receiveShadow = true; t.castShadow = true; scene.add(t);
   });
+  /* nearest the wharf first: one buffer draws in the order it was filled, and
+     the front of the street should be down before what it hides */
+  const row = (s, list) => list.sort((a, b) => b[0] - a[0]).forEach(b => { const q = b[1], back = mulberry32(q.seed)() * .24;
+    machiya(s * (STREET + back + q.d / 2), b[0], Object.assign({ rot: -s * Math.PI / 2, lap: .34 }, q)); });
+  const terrace = (s, list) => list.forEach(b => machiya(s * (MOLE_X + 12.6), b[0],
+    { rot: -s * Math.PI / 2, w: 6.5, d: 6.2, h: 4.4, y: 3.4, seed: b[1], upper: !!b[2], near: false, side: s > 0 ? 'e' : 'w' }));
 
   /* east mole — the frontage the walk looks straight down */
-  const east = [
+  row(1, [
     [-1.0, { w: 6.4, d: 6.2, h: 4.2, seed: 11, upper: true }],
     [-8.6, { w: 5.6, d: 5.6, h: 3.8, seed: 12 }],
-    [-15.4, { w: 7.0, d: 6.6, h: 4.6, seed: 13, upper: true }],
-    [-23.0, { w: 5.4, d: 6.0, h: 5.4, seed: 14, kura: true }],
+    [-15.4, { w: 6.8, d: 6.2, h: 4.6, seed: 13, upper: true }],
+    [-23.0, { w: 5.2, d: 6.0, h: 5.4, seed: 14, kura: true }],
     [-30.0, { w: 6.0, d: 5.8, h: 4.0, seed: 15 }],
     [6.6, { w: 5.8, d: 6.0, h: 4.0, seed: 16, upper: true }]
-  ];
-  east.forEach(b => machiya(MOLE_X + 3.9, b[0], Object.assign({ rot: -Math.PI / 2 }, b[1])));
-  const eastBack = [[-4, 17], [-13, 18, true], [-22, 19], [-31, 20, true]];
-  eastBack.forEach(b => machiya(MOLE_X + 12.5, b[0],
-    { rot: -Math.PI / 2, w: 6.6, d: 6.4, h: 4.4, y: 3.4, seed: b[1], upper: !!b[2], glint: false }));
-
+  ]);
+  terrace(1, [[-4, 17], [-13, 18, true], [-22, 19], [-31, 20, true]]);
   /* west mole — read across the water, so it carries the taller silhouettes */
-  const west = [
+  row(-1, [
     [-2.4, { w: 6.0, d: 6.2, h: 4.4, seed: 21, upper: true }],
-    [-10.0, { w: 5.6, d: 5.8, h: 5.6, seed: 22, kura: true }],
-    [-17.4, { w: 6.8, d: 6.4, h: 4.2, seed: 23 }],
+    [-10.0, { w: 5.4, d: 5.8, h: 5.6, seed: 22, kura: true }],
+    [-17.4, { w: 6.8, d: 6.2, h: 4.2, seed: 23 }],
     [-25.0, { w: 5.8, d: 6.0, h: 4.6, seed: 24, upper: true }],
     [5.4, { w: 6.2, d: 6.0, h: 4.0, seed: 25 }]
-  ];
-  west.forEach(b => machiya(-(MOLE_X + 3.9), b[0], Object.assign({ rot: Math.PI / 2 }, b[1])));
-  const westBack = [[-6, 26, true], [-15, 27], [-24, 28, true]];
-  westBack.forEach(b => machiya(-(MOLE_X + 12.5), b[0],
-    { rot: Math.PI / 2, w: 6.4, d: 6.2, h: 4.6, y: 3.4, seed: b[1], upper: !!b[2], glint: false }));
+  ]);
+  terrace(-1, [[-6, 26, true], [-15, 27], [-24, 28, true]]);
 
   /* and the two shops standing on the wharf itself, behind the walk */
-  machiya(-20, 24, { rot: Math.PI, w: 7.0, d: 6.4, h: 4.4, y: QUAY_Y, seed: 31, upper: true, glint: false });
-  machiya(19, 25, { rot: Math.PI, w: 6.4, d: 6.0, h: 4.0, y: QUAY_Y, seed: 32, glint: false });
+  machiya(-20, 24, { rot: Math.PI, w: 7.0, d: 6.4, h: 4.4, y: QUAY_Y, seed: 31, upper: true, glint: false, side: 'q' });
+  machiya(19, 25, { rot: Math.PI, w: 6.4, d: 6.0, h: 4.0, y: QUAY_Y, seed: 32, glint: false, side: 'q' });
 
   buildBeacon(-(MOLE_X + 6.5), MOLE_Z + 4);
+  raiseTown();
 }
 
 /* ------------------------------------------------------------- the lamps */
 function stoneLantern(x, z, s, y) {
   const stone = lib('lanternStone', () => surface(lib('granite', () => texStone(17, { base: [50, 54, 62] })),
     [1.5, 1.5], { color: 0x9aa3b2, metalness: 0, normal: 1.45 }));
-  const dark = lib('lanternDark', () => surface(lib('postWood', () => texWood(29, { boards: 0 })),
+  const dark = lib('lanternDark', () => surface(lib('postWood', () => texBeam({ upright: true, tone: .40 })),
     [.9, .9], { color: 0xd0c4bc, metalness: .1, normal: .7 }));
   const g = new THREE.Group();
   /* the whole carved body is one block of granite in life and one buffer
@@ -4606,8 +4996,8 @@ function stoneLantern(x, z, s, y) {
   ]), paneMat));
 
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6),
-    new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(255,150,74,.90)', 'rgba(255,88,28,.28)')),
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .48 }));
+    new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(255,178,106,.78)', 'rgba(255,132,62,.20)')),
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .34 }));
   glow.position.y = 1.66; glow.renderOrder = 4; glow.userData.billboard = true; g.add(glow);
 
   g.position.set(x, y === undefined ? QUAY_Y : y, z); g.scale.setScalar(s || 1);
@@ -4816,9 +5206,18 @@ function buildLanterns() {
      Strung from the head they hang straight across the one sightline the
      harbour is composed on — the channel, and the gate at the end of it. */
   [-1, 1].forEach(s => {
-    chochinLine([s * (MOLE_X + 1.4), MOLE_Y + 5.0, -6], [s * (MOLE_X + 1.4), MOLE_Y + 5.0, -20], 6, 104 + s);
-    chochinLine([s * (MOLE_X + 1.4), MOLE_Y + 5.0, -20], [s * (MOLE_X + 1.4), MOLE_Y + 5.0, -33], 6, 106 + s);
+    /* along the lip of the mole, clear of the eaves on the other side of it */
+    chochinLine([s * (MOLE_X + .5), MOLE_Y + 5.0, -6], [s * (MOLE_X + .5), MOLE_Y + 5.0, -20], 6, 104 + s);
+    chochinLine([s * (MOLE_X + .5), MOLE_Y + 5.0, -20], [s * (MOLE_X + .5), MOLE_Y + 5.0, -33], 6, 106 + s);
   });
+
+  /* and something for each of them to be tied to */
+  const poles = [];
+  [-1, 1].forEach(s => [-6, -20, -33].forEach(z => {
+    poles.push(new THREE.CylinderGeometry(.065, .095, 5.3, 8).translate(s * (MOLE_X + .5), MOLE_Y + 2.65, z));
+    poles.push(new THREE.CylinderGeometry(.15, .18, .34, 8).translate(s * (MOLE_X + .5), MOLE_Y + .17, z)); }));
+  const pm = new THREE.Mesh(mergeGeos(poles), surface(postWood(), [.6, 2], { color: 0x8a746d, normal: .9, roughness: .9 }));
+  pm.castShadow = pm.receiveShadow = true; scene.add(pm);
 
   /* the few real lights. Everything else on the quay is an emissive surface
      with a sprite behind it — a point light per lantern is ninety forward
@@ -4960,7 +5359,7 @@ function buildBoat(x, z, head, scale, seed, o) {
     };
     return m;
   });
-  const post = lib('boatPost', () => surface(lib('postWood', () => texWood(29, { boards: 0 })),
+  const post = lib('boatPost', () => surface(lib('postWood', () => texBeam({ upright: true, tone: .40 })),
     [1, 2], { color: 0x7a6b62, normal: 1 }));
   const g = new THREE.Group();
 
@@ -5213,18 +5612,16 @@ function buildGear() {
 
   /* and down both moles, against the shopfronts */
   [-1, 1].forEach(s => {
-    [-3.5, -9.0, -14.5, -20.0, -25.5, -31.0].forEach((z, i) => {
-      const x = s * (MOLE_X + 1.9) + jit(.5);
+    [-5.4, -8.6, -14.6, -17.4, -25.2, -31.4].forEach((z, i) => {
+      const x = s * (MOLE_X + 1.25) + jit(.4);
       if (i % 3 === 0) crate(x, MOLE_Y, z + jit(1), .74 + rnd() * .3, rnd() * TAU);
       else if (i % 3 === 1) basket(x, MOLE_Y, z + jit(1), .74 + rnd() * .3);
       else coil(x, MOLE_Y, z + jit(1), .82 + rnd() * .3);
     });
   });
   /* the nets, hung along the moles where the sun would get at them */
-  rack(MOLE_X + 3.2, MOLE_Y, -17.5, 3.6, Math.PI / 2);
-  rack(MOLE_X + 3.2, MOLE_Y, -28.0, 3.2, Math.PI / 2);
-  rack(-(MOLE_X + 3.2), MOLE_Y, -11.0, 3.6, Math.PI / 2);
-  rack(-(MOLE_X + 3.2), MOLE_Y, -24.5, 3.2, Math.PI / 2);
+  rack(MOLE_X + 1.0, MOLE_Y, -33.4, 3.2, Math.PI / 2);
+  rack(-(MOLE_X + 1.0), MOLE_Y, -32.8, 3.4, Math.PI / 2);
   rack(-24.5, QUAY_Y, 17.0, 3.4, .18);
 
   const gw = surface(lib('deckWood', () => texWood(53, { boards: 9, base: [40, 34, 30] })),
@@ -5489,9 +5886,10 @@ function buildTrees() {
   buildSakura(71, -10.4, 20.0, 1.05);
   buildSakura(72, 11.6, 24.0, .95);
   buildSakura(73, -27.0, 15.0, .88);
-  buildSakura(74, MOLE_X + 6.5, 2.0, .92, MOLE_Y);
-  buildSakura(75, -(MOLE_X + 7.0), -3.5, 1.0, MOLE_Y);
-  buildSakura(76, MOLE_X + 8.0, -19.0, .85, MOLE_Y);
+  /* on the terrace, in the gaps the back row leaves — not up through a roof */
+  buildSakura(74, MOLE_X + 10.2, 2.4, .92, 3.4);
+  buildSakura(75, -(MOLE_X + 10.2), -10.5, 1.0, 3.4);
+  buildSakura(76, MOLE_X + 10.2, -17.5, .85, 3.4);
   buildSakura(77, 26.0, 20.0, .90);
 }
 
@@ -5759,12 +6157,12 @@ function buildPetalFall() {
   const N = LOW ? 110 : 260;
   const mat = new THREE.MeshStandardMaterial({
     map: tx(texPetal()), alphaTest: .40, side: THREE.DoubleSide,
-    color: 0xf0a8c8, roughness: .78, metalness: 0,
+    color: 0x9c6c82, roughness: .82, metalness: 0,   /* under white even beside a lamp: a petal catches light, it does not glow */
     /* a petal is lit from every side by a sky it is falling through, so it
        carries a little of its own light rather than going black edge-on */
-    emissive: 0xd85e92, emissiveIntensity: .34
+    emissive: 0xd85e92, emissiveIntensity: .17
   });
-  const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(.26, .26), mat, N);
+  const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(.20, .20), mat, N);
   inst.frustumCulled = false; inst.renderOrder = 5;
   inst.castShadow = inst.receiveShadow = false;
   const rnd = mulberry32(404), list = [];
@@ -5964,6 +6362,15 @@ function updateWisps(dt) {
 const POST = { levels: [] };
 const QUAD_VS = 'uniform float uZ;\nvarying vec2 vUv;\nvoid main(){ vUv = uv; gl_Position = vec4( position.xy, uZ, 1.0 ); }';
 const WANT_DOF = qs('dof', '0') !== '0';
+/* The hand-held drift means the camera is never quite at rest, and a street of
+   lattice, tile ends and cord is full of detail about a pixel wide: drawn
+   fresh each frame, every such line lands on one pixel or its neighbour as the
+   view slides, and the whole street crawls. So each frame is blended into the
+   last one, looked up where that surface *was* — the depth buffer says how far
+   away it is, and the two cameras say where that puts it. No jitter: a camera
+   at rest gives the same picture to the bit, so this has no shimmer of its
+   own to add. */
+const WANT_HIST = !LOW && !WANT_DOF && qs('hist', '1') !== '0';
 
 function initPost() {
   POST.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -5986,12 +6393,56 @@ function initPost() {
   POST.scene = new THREE.WebGLRenderTarget(w, h,
     /* four samples where the frame is not already dense: thin rigging, cords and
        mooring lines are sub-pixel, and at two samples they crawl as the camera
-       moves */
-    Object.assign({}, O, { depthBuffer: true, samples: (LOW || WANT_DOF) ? 0 : ((devicePixelRatio || 1) > 1.5 ? 2 : 4) }));
-  if (WANT_DOF) {
+       moves.
+
+       The stencil is asked for only because of what comes with it. three gives
+       a target with a plain depth buffer sixteen bits, and with the near plane
+       at 0.35 that is a step of four centimetres at thirty metres and eleven at
+       fifty: every window pane, sill and board standing closer than that to the
+       wall behind it changed places with it each time the camera moved. Depth
+       and stencil together is a 24-bit buffer, and the step is under a
+       millimetre. A depth texture asks for its 24 bits by name instead. */
+    Object.assign({}, O, { depthBuffer: true, stencilBuffer: !WANT_DOF && !WANT_HIST, samples: (LOW || WANT_DOF) ? 0 : ((devicePixelRatio || 1) > 1.5 ? 2 : 4) }));
+  if (WANT_DOF || WANT_HIST) {
     POST.depth = new THREE.DepthTexture(w, h);
-    POST.depth.type = THREE.UnsignedShortType;
+    POST.depth.type = THREE.UnsignedIntType;      /* 24 bits, for the same reason */
     POST.scene.depthTexture = POST.depth;
+  }
+  POST.out = POST.scene;                          /* what the rest of the chain reads */
+  if (WANT_HIST) {
+    POST.hist = [new THREE.WebGLRenderTarget(w, h, O), new THREE.WebGLRenderTarget(w, h, O)];
+    POST.histOK = false; POST.vpWas = new THREE.Matrix4(); POST.vpNow = new THREE.Matrix4();
+    POST.hold = new THREE.ShaderMaterial({
+      uniforms: { tS: { value: null }, tH: { value: null }, tD: { value: POST.depth }, uRe: { value: new THREE.Matrix4() },
+        uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uK: { value: 0 }, uZ: { value: 0 } },
+      vertexShader: QUAD_VS, depthTest: false, depthWrite: false,
+      fragmentShader:
+        'uniform sampler2D tS; uniform sampler2D tH; uniform highp sampler2D tD; uniform highp mat4 uRe; uniform vec2 uPx; uniform float uK; varying vec2 vUv;\n' +
+        /* blended in a compressed range, or one lamp pixel outvotes the wall */
+        'vec3 sq(vec3 c){ return c / (1.0 + max(c.r, max(c.g, c.b))); }\n' +
+        'vec3 un(vec3 c){ return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }\n' +
+        'void main(){\n' +
+        ' vec3 c = sq(texture2D(tS, vUv).rgb), lo = c, hi = c, m = c, q = c*c; vec2 at = vUv; float z = texture2D(tD, vUv).r;\n' +
+        ' for (int i = 0; i < 8; i++) {\n' +
+        '  vec2 o = i < 4 ? vec2(i < 2 ? -1.0 : 1.0, (i == 0 || i == 2) ? -1.0 : 1.0)\n' +
+        '                 : (i < 6 ? vec2(i == 4 ? -1.0 : 1.0, 0.0) : vec2(0.0, i == 6 ? -1.0 : 1.0));\n' +
+        '  vec2 u = vUv + o*uPx; vec3 n = sq(texture2D(tS, u).rgb);\n' +
+        '  lo = min(lo, n); hi = max(hi, n); m += n; q += n*n;\n' +
+        /* an edge belongs to whatever is in front, so it moves with that */
+        '  if (i < 4) { float d = texture2D(tD, u).r; if (d < z) { z = d; at = u; } }\n' +
+        ' }\n' +
+        ' highp vec4 w = uRe * vec4(vec3(at, z)*2.0 - 1.0, 1.0);\n' +
+        ' vec2 p = vUv + (w.xy/w.w*0.5 + 0.5 - at);\n' +
+        ' float k = (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) ? 0.0 : uK;\n' +
+        /* what moves on its own — water, a petal, a boat — is not where the
+           sum says, so the past is only believed as far as the colours round
+           this pixel make it plausible */
+        ' m /= 9.0; vec3 sd = sqrt(max(q/9.0 - m*m, 0.0));\n' +
+        ' vec3 h = clamp(sq(texture2D(tH, p).rgb), min(lo, m - sd*1.25), max(hi, m + sd*1.25));\n' +
+        ' gl_FragColor = vec4(un(mix(c, h, k)), 1.0); }'
+    });
+  }
+  if (WANT_DOF) {
     POST.dofA = new THREE.WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), O);
     POST.dofB = new THREE.WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), O);
   }
@@ -6011,7 +6462,7 @@ function initPost() {
       /* a single over-bright pixel — a glint off the chop, a lamp seen edge on
          — would otherwise bloom on the frame it appears and vanish on the
          next: clamp what any one pixel can feed the glow */
-      ' c *= min(1.0, 7.0 / max(l, 1e-4)); l = min(l, 7.0);\n' +
+      ' c *= min(1.0, 2.4 / max(l, 1e-4)); l = min(l, 2.4);\n' +
       ' float k = smoothstep(uThr, uThr+uKnee, l);\n' +
       ' gl_FragColor = vec4(c*k, 1.0); }'
   });
@@ -6033,7 +6484,7 @@ function initPost() {
       tDof: { value: null }, tDepth: { value: null }, uZ: { value: 0 },
       uFocus: { value: 40 }, uRange: { value: 34 }, uDof: { value: WANT_DOF ? 1 : 0 },
       uCamN: { value: .35 }, uCamF: { value: 320 },
-      uT: { value: 0 }, uBloom: { value: .38 }, uCA: { value: .32 }, uGrain: { value: .011 }, uAA: { value: 1 },
+      uT: { value: 0 }, uBloom: { value: .50 }, uCA: { value: .32 }, uGrain: { value: .011 }, uAA: { value: 1 },
       uVig: { value: .58 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 }
     },
     vertexShader: QUAD_VS,
@@ -6123,8 +6574,27 @@ function initPost() {
 function pass(mat, target, additive) {
   POST.quad.material = mat;
   renderer.setRenderTarget(target || null);
+  /* render() wipes its target first unless told otherwise, which turned every
+     additive step into a replacement: the glow round the lamps never reached
+     the frame, only an even wash of the clear colour */
+  const auto = renderer.autoClear;
+  renderer.autoClear = false;
   if (!additive) renderer.clear(true, false, false);
   renderer.render(POST.qScene, POST.cam);
+  renderer.autoClear = auto;
+}
+/* fold the frame just drawn into the ones before it */
+function holdFrame(dt) {
+  if (!POST.hist) return;
+  const H = POST.hist, U = POST.hold.uniforms;
+  POST.vpNow.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  U.uRe.value.copy(POST.vpNow).invert().premultiply(POST.vpWas);
+  U.tS.value = POST.scene.texture; U.tH.value = H[0].texture;
+  /* about a tenth of a second of memory, whatever the frame rate */
+  U.uK.value = POST.histOK ? clamp(Math.exp(-dt / .10), .70, .88) : 0;
+  pass(POST.hold, H[1]);
+  POST.vpWas.copy(POST.vpNow); POST.histOK = true;
+  H.reverse(); POST.out = H[0];
 }
 function renderPost() {
   const L = POST.levels;
@@ -6140,17 +6610,17 @@ function renderPost() {
     POST.comp.uniforms.tDof.value = POST.dofB.texture;
     POST.comp.uniforms.tDepth.value = POST.depth;
   }
-  POST.bright.uniforms.tS.value = POST.scene.texture;
+  POST.bright.uniforms.tS.value = POST.out.texture;
   pass(POST.bright, L[0].a);
   for (let i = 0; i < L.length; i++) {
-    if (i > 0) { POST.up.blending = THREE.NoBlending; POST.up.uniforms.uAmt.value = 1; POST.up.uniforms.tS.value = L[i - 1].a; pass(POST.up, L[i].a); }
-    POST.blur.uniforms.tS.value = L[i].a; POST.blur.uniforms.uDir.value.set(1 / L[i].w, 0); pass(POST.blur, L[i].b);
-    POST.blur.uniforms.tS.value = L[i].b; POST.blur.uniforms.uDir.value.set(0, 1 / L[i].h); pass(POST.blur, L[i].a);
+    if (i > 0) { POST.up.blending = THREE.NoBlending; POST.up.uniforms.uAmt.value = 1; POST.up.uniforms.tS.value = L[i - 1].a.texture; pass(POST.up, L[i].a); }
+    POST.blur.uniforms.tS.value = L[i].a.texture; POST.blur.uniforms.uDir.value.set(1 / L[i].w, 0); pass(POST.blur, L[i].b);
+    POST.blur.uniforms.tS.value = L[i].b.texture; POST.blur.uniforms.uDir.value.set(0, 1 / L[i].h); pass(POST.blur, L[i].a);
   }
   POST.up.blending = THREE.AdditiveBlending; POST.up.uniforms.uAmt.value = .52;
-  for (let i = L.length - 1; i > 0; i--) { POST.up.uniforms.tS.value = L[i].a; pass(POST.up, L[i - 1].a, true); }
-  POST.comp.uniforms.tS.value = POST.scene.texture;
-  POST.comp.uniforms.tB.value = L[0].a;
+  for (let i = L.length - 1; i > 0; i--) { POST.up.uniforms.tS.value = L[i].a.texture; pass(POST.up, L[i - 1].a, true); }
+  POST.comp.uniforms.tS.value = POST.out.texture;
+  POST.comp.uniforms.tB.value = L[0].a.texture;
   pass(POST.comp, null);
 }
 
@@ -6226,7 +6696,9 @@ function applyCamera() {
 const SECS = [].slice.call(document.querySelectorAll('[data-cam]'));
 let anchors = [], maxScroll = 1, activeSec = 0;
 function measure() {
-  maxScroll = Math.max(1, document.documentElement.scrollHeight - vpH());
+  /* the body's own height: scrollHeight also counts whatever is still waiting,
+     shifted down, to be revealed, and the last chapter was never reached */
+  maxScroll = Math.max(1, (document.body.offsetHeight || document.documentElement.scrollHeight) - vpH());
   anchors = SECS.map((el, i) => {
     if (i === 0) return 0;
     if (i === SECS.length - 1) return maxScroll;
@@ -6292,6 +6764,10 @@ function unlockPage(after) {
   const done = () => {
     document.documentElement.classList.remove('is-loading');
     document.body.classList.remove('is-locked');
+    /* the chapters were last measured with the page clipped to one screen, where
+       every one of them sits at the top: left at that, the first pixel of scroll
+       sent the camera to the far end of the harbour */
+    measure(); MOTION.dirty = true;
     if (after) after();
   };
   if (REDUCE) { done(); return; }
@@ -6676,7 +7152,7 @@ function wireCopyEmail() {
    the pointer drift — and every decorative CSS loop with it. The camera still
    follows the scroll, because that motion is the reader's own. Reduced-motion
    readers start paused; the choice is remembered either way. */
-const MOTION = { paused: false, dirty: true, lastProg: -1 };
+const MOTION = { paused: false, dirty: true, lastProg: -1, settle: 0 };
 function setMotion(paused, save) {
   MOTION.paused = !!paused;
   MOTION.dirty = true;
@@ -6844,7 +7320,7 @@ function cardBuffer(C, w, h) {
   if (C.rt) C.rt.dispose();
   C.rt = new THREE.WebGLRenderTarget(W, H, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-    type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false
+    type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true   /* 24-bit depth */
   });
   C.dirty = true;
   return C.rt;
@@ -6952,6 +7428,7 @@ function resize() {
   const pw = renderer.domElement.width, ph = renderer.domElement.height;
   if (WANT_POST && POST.scene) {
     POST.scene.setSize(pw, ph);
+    if (POST.hist) { POST.hist.forEach(t => t.setSize(pw, ph)); POST.hold.uniforms.uPx.value.set(1 / pw, 1 / ph); POST.histOK = false; }
     POST.comp.uniforms.uRes.value.set(pw, ph);
     let lw = Math.max(2, pw >> 1), lh = Math.max(2, ph >> 1);
     POST.levels.forEach(L => { L.a.setSize(lw, lh); L.b.setSize(lw, lh); L.w = lw; L.h = lh; lw = Math.max(2, lw >> 1); lh = Math.max(2, lh >> 1); });
@@ -7005,7 +7482,7 @@ function updateWorld(dt) {
   /* the lamps. One flicker curve sampled at a different rate per lamp: a
      shared phase is what makes a strung street pulse like a christmas tree */
   if (WORLD.lanternGlows) WORLD.lanternGlows.forEach((g, i) => {
-    g.material.opacity = .48 * (1 + f * .30) *
+    g.material.opacity = .34 * (1 + f * .30) *
       (.84 + .18 * Math.sin(clock * (2.1 + i * .37) + i * 2.1) + .10 * pulse);
   });
   if (WORLD.quayLights) WORLD.quayLights.forEach((l, i) => {
@@ -7097,12 +7574,13 @@ function updateWorld(dt) {
 }
 
 let FRAME = 0;
-function render() {
+function render(dt) {
   FRAME++;
   renderer.setRenderTarget(WANT_POST ? POST.scene : null);
   renderer.clear(true, true, false);
   renderer.render(scene, camera);
-  renderCards(WANT_POST ? POST.scene : null);
+  if (WANT_POST) holdFrame(dt);
+  renderCards(WANT_POST ? POST.out : null);       /* after: a card scrolls with the page, not with the harbour */
   renderer.setRenderTarget(null);
   if (WANT_POST) {
     POST.comp.uniforms.uT.value = clock;
@@ -7172,12 +7650,14 @@ function frame(now) {
     RIG.intro = sat(el / 2.4);
     WORD.reveal = Math.min(1.2, el / 1.5);
   }
-  if (still && !MOTION.dirty && RIG.prog === MOTION.lastProg && fadeIn >= 1) { queue(); return; }
+  /* a few frames past the last change, so the blend has come to rest too */
+  if (MOTION.dirty || RIG.prog !== MOTION.lastProg || fadeIn < 1) MOTION.settle = POST.hist ? 24 : 1;
+  if (still && MOTION.settle-- <= 0) { MOTION.settle = 0; queue(); return; }
   MOTION.dirty = false; MOTION.lastProg = RIG.prog;
 
   applyCamera();
   updateWorld(adt);
-  render();
+  render(dt);
   queue();
 }
 const TIMER = qs('driver', 'raf') === 'timer';
@@ -7278,8 +7758,12 @@ function start() {
   });
   resize();
 
+  /* and again whenever the page changes height under it — a late font, a card opening */
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); MOTION.dirty = true; }).observe(document.body);
+
   const shot = Q.get('shot');
   if (shot !== null) {                       /* deterministic states for review */
+    document.body.classList.remove('is-locked'); measure();
     RIG.intro = 1; WORD.reveal = 1.2; fadeIn = 1; INTRO.t0 = 0;
     const n = clamp(parseInt(shot, 10) || 0, 0, SECS.length - 1);
     scrollTo(0, anchors[n]);
@@ -7298,7 +7782,7 @@ function start() {
   running = true; tPrev = performance.now();
   INTRO.t0 = shot !== null ? 0 : (REDUCE ? performance.now() - 4000 : performance.now());
   queue();
-  window.__minato = { RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
+  window.__minato = { MOTION: MOTION, PERF: PERF, RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
 }
 
 if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 0);
