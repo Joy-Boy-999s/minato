@@ -43,7 +43,14 @@ is relative, so it also works from a repository subpath.
 
 - Moves a live WebGL camera down a harbour as the page scrolls, from the head of the wharf out through the mouth and past the gate.
 - Builds the sea, the stone wharf and its two moles, the machiya street, the storehouses, the beacon tower, the jetties, the moored boats, the strung chōchin, the cherries, the offshore torii, the moon and its glitter path procedurally, at runtime.
-- Displaces the water in the vertex shader by a sum of four travelling waves, and mirrors that same wave sum in JS so every moored hull heaves and rolls in phase with the surface under it.
+- Displaces the water in the vertex shader by a sum of four travelling waves, damped inside the moles where the
+  harbour is sheltered, and mirrors that same sum in JS. Each moored hull reads the surface at her bow, stern
+  and both sides, so she pitches along her keel and rolls across her beam, with damping, rather than along the
+  world axes. The glints, light pools, moon path and ripples are displaced by the same sum in their own
+  shaders, so they lie on the water instead of popping through it.
+- Paints the far shore as three island ranks that pale and cool with distance: moonlit slopes, forest along the
+  ridges and a pagoda on the near headland, with village and fishing-boat lights whose reflections shimmer on
+  the water. Thin cloud drifts across 1,500 stars that fade toward the horizon and in the moon's glare.
 - Stands a seventeen-metre **ōtorii** in the strait, shaded by a fragment shader that reads the tide off world
   height: submerged and glossy at the foot, a weed belt where the water spends its day, a chalky barnacle
   crust above that, and bleached lacquer at the top — with the bands wobbling on a wave read off world x and z,
@@ -65,6 +72,9 @@ is relative, so it also works from a repository subpath.
 - Lights the whole harbour off a prefiltered radiance map generated at load, so stone, tile, lacquer and water
   all have a sky to reflect rather than being lit only where a lamp reaches — and lays a soft contact shadow
   into the water under every mass that stands in it.
+- Keeps the image steady: the resolution governor waits for a sustained trend before changing resolution,
+  distant sea highlights are filtered, bloom ignores single-pixel fireflies, and grain is added after the gamma
+  encode so it does not swell in the shadows.
 - Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
 - Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
 - Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.
@@ -76,7 +86,7 @@ is relative, so it also works from a repository subpath.
 
 Minato is a deliberately small static site. `index.html` contains the document structure, CSS, procedural scene construction, scroll choreography, and interaction logic. A vendored Three.js r149 build provides WebGL rendering without a package manager or build step.
 
-Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, cedar boards, weathered vermilion lacquer, roof tile, harbour plaster, washi lantern paper, indigo noren, the moon's own disc, the dusk sky, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
+Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, cedar boards, weathered vermilion lacquer, roof tile, harbour plaster, washi lantern paper, indigo noren, the moon's own disc, the dusk sky, the island ranks, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
 
 ## Run locally
 
@@ -97,7 +107,7 @@ Useful while working on the scene:
 | Parameter | Effect |
 | --- | --- |
 | `?shot=0…5` | Park the camera on one chapter's waypoint, fully revealed, for review. |
-| `?q=low` | Force the low-detail path (fewer particles, smaller water mesh, no shadows). |
+| `?q=low` | Force the low-detail path (fewer particles and stars, smaller water mesh, no MSAA, no shadows). |
 | `?post=0` | Bypass the bloom/grade chain and render straight to the frame. |
 | `?shadow=0` | Turn off the shadow map. |
 | `?nogl=1` | Simulate a machine with no WebGL and exercise the fallback. |
