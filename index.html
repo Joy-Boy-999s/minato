@@ -261,7 +261,8 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .chip b{ display:block; font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
   color:var(--bone-dim); margin-bottom:6px; transition:color .4s;
   text-shadow:0 1px 16px rgba(4,6,14,.9); }
-.chip p{ margin:0; font-size:11px; line-height:1.5; color:#818aa2; max-width:22ch;
+.chip p{ margin:0; font-size:11px; line-height:1.5; color:#aab3c9; max-width:22ch;
+  text-shadow:0 1px 14px rgba(4,6,14,.95), 0 0 3px rgba(4,6,14,.7);
   transition:color .4s; }
 .chip:hover .num{ color:var(--amber); transform:translate3d(0,-2px,0); }
 .chip:hover b{ color:var(--bone); }
@@ -1062,6 +1063,9 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 @media (max-width:820px){
   body[data-layout-hero="b"] .hero-top{ margin-left:0; max-width:none; }
   body[data-layout-hero="b"] .hero-foot{ width:100%; }
+  /* here the index stands on the paving itself, which is pale where it is lit */
+  .hero-foot::before{ content:''; position:absolute; z-index:-1; pointer-events:none; inset:-34px calc(var(--pad) * -1) 0;
+    background:linear-gradient(transparent, rgba(5,7,15,.50) 26%, rgba(5,7,15,.74)); }
   /* The four-column strip is set on a selector specific enough to survive the
      plain .chapters override below 820, so it has to be unset here by name. */
   body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 14px; }
@@ -2001,16 +2005,20 @@ function texSkyDusk() {
      this carries only the light of the sky itself. */
   const W = 1024, H = 1024, c = cvs(W, H), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0,   'rgb(8,9,24)');      g.addColorStop(.22, 'rgb(15,14,38)');
-  g.addColorStop(.40, 'rgb(27,22,56)');    g.addColorStop(.56, 'rgb(46,30,72)');
-  g.addColorStop(.68, 'rgb(68,38,80)');    g.addColorStop(.77, 'rgb(92,46,82)');
-  g.addColorStop(.84, 'rgb(122,62,80)');   g.addColorStop(.92, 'rgb(112,60,78)');
-  g.addColorStop(1,   'rgb(52,38,64)');
+  /* The side of the sky away from the sun, half an hour after it set — which
+     is where a full moon comes up. Night blue overhead; then the dusty rose
+     band that stands opposite a sunset; and under that, along the horizon,
+     the blue-grey shadow of the earth itself coming up behind the hills. */
+  g.addColorStop(0,   'rgb(7,10,25)');     g.addColorStop(.24, 'rgb(11,16,38)');
+  g.addColorStop(.40, 'rgb(20,25,56)');    g.addColorStop(.53, 'rgb(36,36,76)');
+  g.addColorStop(.63, 'rgb(62,50,92)');    g.addColorStop(.70, 'rgb(92,64,98)');
+  g.addColorStop(.755,'rgb(98,68,98)');    g.addColorStop(.80, 'rgb(68,60,94)');
+  g.addColorStop(.85, 'rgb(48,51,84)');    g.addColorStop(1,   'rgb(34,36,62)');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
 
-  /* the last of the sun, well off to the right where the strait opens */
-  const wg = x.createRadialGradient(W * .74, H * .90, 6, W * .74, H * .90, W * .56);
-  wg.addColorStop(0, 'rgba(255,170,124,.34)'); wg.addColorStop(.42, 'rgba(196,98,112,.15)');
+  /* a little of the afterglow, scattered right round to this side */
+  const wg = x.createRadialGradient(W * .74, H * .76, 6, W * .74, H * .76, W * .50);
+  wg.addColorStop(0, 'rgba(226,150,132,.17)'); wg.addColorStop(.45, 'rgba(170,104,130,.08)');
   wg.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = wg; x.fillRect(0, 0, W, H);
 
@@ -2018,13 +2026,13 @@ function texSkyDusk() {
      undersides — long, thin and soft, because cloud at that distance is all
      foreshortening. The moonlit weather higher up is a layer of its own. */
   const rnd = mulberry32(517);
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 44; i++) {
     const cy = H * (.66 + Math.pow(rnd(), .7) * .22);
     const hh = 2 + rnd() * 9, w = W * (.18 + rnd() * .7), cx2 = rnd() * W;
     const lg = x.createLinearGradient(cx2 - w / 2, 0, cx2 + w / 2, 0);
     const warm = cy / H > .76, k = clamp(1 - Math.abs(cy / H - .84) * 3.2, .25, 1);
-    const col = warm ? '238,150,136' : '150,124,190';
-    const a = (.05 + rnd() * .11) * k;
+    const col = warm ? '206,150,152' : '132,130,184';
+    const a = (.03 + rnd() * .07) * k;
     lg.addColorStop(0, 'rgba(' + col + ',0)');
     lg.addColorStop(.5, 'rgba(' + col + ',' + a.toFixed(3) + ')');
     lg.addColorStop(1, 'rgba(' + col + ',0)');
@@ -2059,11 +2067,11 @@ function texSkyDusk() {
 function texEnvDusk() {
   const W = 512, H = 256, c = cvs(W, H), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0,    'rgb(13,14,36)');    /* zenith                    */
-  g.addColorStop(.30,  'rgb(32,27,68)');
-  g.addColorStop(.44,  'rgb(70,42,96)');
-  g.addColorStop(.487, 'rgb(128,66,100)');  /* the last of the sun       */
-  g.addColorStop(.512, 'rgb(88,48,80)');    /* the horizon itself        */
+  g.addColorStop(0,    'rgb(12,16,38)');    /* zenith                    */
+  g.addColorStop(.30,  'rgb(27,31,70)');
+  g.addColorStop(.44,  'rgb(60,48,96)');
+  g.addColorStop(.487, 'rgb(108,72,104)');  /* the rose band             */
+  g.addColorStop(.512, 'rgb(66,54,88)');    /* the horizon itself        */
   g.addColorStop(.58,  'rgb(24,23,50)');    /* water, seen edge on       */
   g.addColorStop(1,    'rgb(6,7,17)');      /* nadir                     */
   x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -2694,26 +2702,39 @@ function texIsland(o) {
   return { c: c, crest: crest, sx: sx, sy: sy };
 }
 
-/* Cloud as two density fields in one texture: red is the broken banks of
-   stratocumulus, green the long cirrus streaks above them. Both are stretched
-   hard along the horizontal — at this range all weather is foreshortened. */
+/* A real cloud deck, not streaks. Every texel is taken out along its own line
+   of sight to a sheet of weather overhead, so the cells are broad high up and
+   crowd and flatten toward the horizon as they do. R is how thick the cloud
+   is. G is how much moonlight gets to it, marched through the same field from
+   the moon's side — that, and not a brighter grey, is what gives it a lit
+   edge and a dark belly. B is a sheet of high thin cirrus.              */
 function texClouds() {
-  const W = 512, H = 256, c = cvs(W, H), x = c.getContext('2d');
-  const im = x.createImageData(W, H), d = im.data;
-  const n1 = noise2D(4401), n2 = noise2D(4402);
+  const W = LOW ? 512 : 1024, H = LOW ? 160 : 320, c = cvs(W, H), x = c.getContext('2d');
+  const im = x.createImageData(W, H), d = im.data, D = new Float32Array(W * H);
+  const n1 = noise2D(4401), n2 = noise2D(4402), n3 = noise2D(4403);
   for (let j = 0; j < H; j++) {
-    const v = 1 - j / H;                                   /* 0 at the bottom of the plane */
-    const bandA = smooth(.16, .34, v) * (1 - smooth(.58, .82, v));
-    const bandB = smooth(.40, .60, v) * (1 - smooth(.86, .99, v));
+    const v = 1 - (j + .5) / H, y = Math.max(5, v * 132 - 15), dist = 138 / y;
+    const keep = smooth(9, 22, y) * (1 - smooth(96, 117, y));
     for (let i = 0; i < W; i++) {
-      const u = i / W;
-      const a = fbm(n1, u * 6.0, v * 13.0, 5, 2.05, .55) * .5 + .5;
-      const b = fbm(n2, u * 2.4, v * 30.0, 4, 2.1, .5) * .5 + .5;
-      const k = (j * W + i) * 4;
-      d[k]     = clamp((a - .46) * 2.8 * bandA, 0, 1) * 255;
-      d[k + 1] = clamp((b - .52) * 3.2 * bandB, 0, 1) * 255;
-      d[k + 2] = 0; d[k + 3] = 255;
+      const px = ((i + .5) / W - .5) * 470 / y, pz = dist;
+      const q = fbm(n2, px * .55 + 7, pz * .55, 3, 2.1, .5);
+      const big = fbm(n1, px * .62 + q * .5, pz * .80 + q * .4, 4, 2.05, .55) * .5 + .5;
+      /* billows: folded noise, whose creases are where one cell meets the next */
+      const oc = dist > 7 ? 2 : 4;
+      let b = 0, a = .56, f = 2.6;
+      for (let o = 0; o < oc; o++) { b += a * (1 - Math.abs(n3(px * f + q * 1.4 + o * 5, pz * f * 1.15 + o * 3)) * 1.35); a *= .5; f *= 2.1; }
+      const cover = big + (b / (oc > 2 ? 1.05 : .84) - .5) * .20;
+      D[j * W + i] = Math.pow(smooth(.47, .84, cover), 1.25) * keep;
+      const s = fbm(n1, px * .5 + 20 + pz * .35, pz * 2.6 - px * .25, 4, 2.2, .5) * .5 + .5;
+      d[(j * W + i) * 4 + 2] = 255 * smooth(.52, .86, s) * smooth(20, 46, y) * (1 - smooth(88, 117, y));
     }
+  }
+  const mu = (.5 + 36.6 / 470) * W, mv = (1 - (30.4 + 10) / 132) * H;            /* the disc, seen from the wharf */
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    let dx = mu - i, dy = mv - j; const l = Math.hypot(dx, dy) || 1, st = Math.min(l / 9, W * .0062); dx *= st / l; dy *= st / l;
+    let s = 0, k = j * W + i;
+    for (let q = 1; q <= 8; q++) s += D[clamp(Math.round(j + dy * q), 0, H - 1) * W + clamp(Math.round(i + dx * q), 0, W - 1)];
+    d[k * 4] = 255 * D[k]; d[k * 4 + 1] = 255 * Math.exp(-s * .40); d[k * 4 + 3] = 255;
   }
   x.putImageData(im, 0, 0);
   return c;
@@ -2737,13 +2758,14 @@ function noiseT(seed, px, py) {               /* value noise that wraps on 0…1
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   };
 }
-function paintSurf(W, H, strength, fn) {
+function paintSurf(W, H, strength, fn, wet) {
   const c = cvs(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
-  const h = new Float32Array(W * H), o = [0, 0, 0, 0];
+  const h = new Float32Array(W * H), o = [0, 0, 0, 0, 1], rc = wet && cvs(W, H), rx = wet && rc.getContext('2d'), rm = wet && rx.createImageData(W, H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     fn((i + .5) / W, 1 - (j + .5) / H, o);              /* v runs up, as the uvs do */
     const k = (j * W + i) * 4;
     d[k] = o[0]; d[k + 1] = o[1]; d[k + 2] = o[2]; d[k + 3] = 255; h[j * W + i] = o[3];
+    if (wet) { rm.data[k + 1] = o[4] * 255; rm.data[k + 3] = 255; }                        /* three reads roughness off green */
   }
   x.putImageData(im, 0, 0);
   const n = cvs(W, H), nx = n.getContext('2d'), nm = nx.createImageData(W, H), e = nm.data;
@@ -2755,7 +2777,8 @@ function paintSurf(W, H, strength, fn) {
     e[k] = 127.5 - gx * q; e[k + 1] = 127.5 + gy * q; e[k + 2] = 127.5 + q; e[k + 3] = 255;
   }
   nx.putImageData(nm, 0, 0);
-  return { map: c, normal: n };
+  if (wet) rx.putImageData(rm, 0, 0);
+  return { map: c, normal: n, rough: wet ? rc : null };
 }
 
 /* Weathered cedar, ten boards to the tile, grain along u. The boards lap a
@@ -2870,6 +2893,76 @@ function texNamako() {
     o[3] = j * rd * 1.5 + g(u, v) * .12;
   });
 }
+/* Cut stone, laid. One routine for the harbour walls and for the ground: rows
+   of blocks of mixed length whose joints break from course to course, every
+   block its own grey and very slightly out of true, its arrises worn round.
+   On the ground the joints hold moss and the hollows hold rain, and the rain
+   is in the roughness, so a lamp is found again in the stone under it. */
+function texStones(o) {
+  const rnd = mulberry32(o.seed), W = o.px[0], H = o.px[1], HM = o.rows.reduce((a, b) => a + b, 0), WM = o.w, R = [];
+  let y = 0;
+  o.rows.forEach(h => {
+    const L = []; let s = 0;
+    while (s < WM - o.len[0] * .7) { const l = o.len[0] + rnd() * (o.len[1] - o.len[0]); L.push(l); s += l; }
+    const off = rnd() * WM, S = []; let p = 0;
+    L.forEach(l => { const q = l * WM / s; S.push({ a: p, b: p + q, t: .80 + rnd() * .40, c: rnd(), gx: (rnd() - .5) * .5, gy: (rnd() - .5) * .5 }); p += q; });
+    R.push({ a: y, b: y + h, off: off, S: S }); y += h;
+  });
+  const n1 = noiseT(o.seed + 1, 9, Math.round(9 * HM / WM)), n2 = noiseT(o.seed + 2, 60, Math.round(60 * HM / WM)),
+        n3 = noiseT(o.seed + 3, 260, Math.round(260 * HM / WM)), wt = noiseT(o.seed + 4, 5, 5), jw = o.joint;
+  return paintSurf(W, H, o.relief || 3, (u, v, q) => {
+    const ym = v * HM, w1 = (n2(u, v) - .5) * jw * 2.2, r = R.find(k => ym < k.b) || R[R.length - 1];
+    let xm = (u * WM + r.off) % WM; const s = r.S.find(k => xm < k.b) || r.S[r.S.length - 1];
+    const dx = Math.min(xm - s.a, s.b - xm) + w1, dy = Math.min(ym - r.a, r.b - ym) + w1 * .8, cr = jw * 3.2;
+    const cx = Math.max(0, cr - dx), cy = Math.max(0, cr - dy), e = cr - Math.hypot(cx, cy);      /* rounded corners */
+    const in1 = smooth(jw * .35, jw * 1.2, e), worn = smooth(0, jw * 6, e);
+    const g = n1(u, v), f = n2(u, v), h = n3(u, v), damp = o.wet ? smooth(.50, .72, wt(u, v) * .7 + g * .3) : 0;
+    let l = s.t * (.68 + g * .20 + f * .24 + h * .24) * (.30 + .70 * in1) * (.86 + .14 * worn) * (1 - damp * .40);
+    const moss = (1 - in1) * (o.moss || 0) * smooth(.35, .65, g);
+    q[0] = lerp(o.base[0] + s.c * 12, 46, moss) * l; q[1] = lerp(o.base[1] + s.c * 7, 62, moss) * l; q[2] = lerp(o.base[2], 34, moss) * l;
+    q[3] = in1 * .9 + worn * .5 + ((xm - s.a) * s.gx + (ym - r.a) * s.gy) * .5 * in1 + f * (o.rough || .5) + h * .22 * (1 - damp * .7);
+    /* standing water is level, whatever is under it */
+    if (damp > 0) q[3] = lerp(q[3], .95, damp * .80);
+    q[4] = lerp(.93, .36, damp * (.55 + .45 * (1 - worn))) + (h - .5) * .10;
+  }, o.wet);
+}
+const texAshlar = () => texStones({ seed: 211, px: [1024, 512], w: 4.8, rows: [.66, .54, .64, .56], len: [.62, 1.35], joint: .020,
+  base: [96, 97, 101], relief: 3.6, rough: .75, moss: .5 });
+const texPaving = () => texStones({ seed: 231, px: LOW ? [512, 512] : [1024, 1024], w: 4.8, rows: [.86, .70, .92, .78, .66, .88], len: [.80, 1.70], joint: .008,
+  base: [80, 84, 93], relief: 2.4, rough: .55, moss: .8, wet: true });
+
+/* laid rope: the strands run round it on the slant */
+function texRope() {
+  const f = noiseT(251, 40, 40);
+  return paintSurf(64, 64, 2.6, (u, v, o) => {
+    const p = ((u * 2 + v * 3) % 1 + 1) % 1, s = Math.pow(Math.sin(p * Math.PI), .6), l = (.40 + .60 * s) * (.76 + f(u, v) * .48);
+    o[0] = 150 * l; o[1] = 128 * l; o[2] = 96 * l; o[3] = s * 1.6 + f(u, v) * .4;
+  });
+}
+/* sedge mat: the stems run down the slope to shed rain, held by rows of
+   stitching, and it has been out in all of it */
+function texThatch() {
+  const f1 = noiseT(261, 5, 120), f2 = noiseT(262, 14, 210), big = noiseT(263, 4, 5);
+  return paintSurf(256, 512, 2.8, (u, v, o) => {
+    const g = f1(u, v) * .55 + f2(u, v) * .45, st = Math.abs(((u * 3 + .5) % 1) - .5) / 3, tie = 1 - smooth(.006, .016, st);
+    const l = (.42 + g * .82) * (.74 + big(u, v) * .52) * (1 - tie * .42);
+    o[0] = 142 * l; o[1] = 122 * l; o[2] = 88 * l; o[3] = g * 1.5 - tie * 1.3;
+  });
+}
+/* cotton sailcloth: narrow strips laced side by side, which is how they were
+   made, with daylight between them and the ship's mark across the middle */
+function texSail() {
+  const W = 512, f = noiseT(271, 90, 90), big = noiseT(272, 5, 6), fold = noiseT(273, 26, 3), NS = 13;
+  const s = paintSurf(W, W, 1.5, (u, v, o) => {
+    const p = u * NS - Math.floor(u * NS), e = Math.min(p, 1 - p), seam = 1 - smooth(.03, .09, e), lace = seam * (((v * 46) % 1) < .5 ? 1 : .35);
+    const r = Math.hypot((u - .5) * 1.0, v - .60), ring = smooth(.128, .134, r) * (1 - smooth(.172, .178, r)), bar = (Math.abs(v - .60) < .021 && r < .13) ? 1 : 0;
+    let l = (.76 + big(u, v) * .30 + (f(u, v) - .5) * .10) * (1 - lace * .55) * (.84 + .16 * smooth(0, .22, v));
+    const k = Math.max(ring, bar) * .82;
+    o[0] = lerp(214, 40, k) * l; o[1] = lerp(204, 42, k) * l; o[2] = lerp(182, 58, k) * l;
+    o[3] = Math.sin(p * Math.PI) * .9 + fold(u, v) * 1.2;
+  });
+  return s;
+}
 
 /* Every opening on the street, on one sheet. The lattice is painted *into* the
    light instead of hung on a second plane in front of it: two layers three
@@ -2972,142 +3065,81 @@ function texCloths() {
 }
 
 function texMoon() {
-  const S = 512, c = cvs(S, S), x = c.getContext('2d');
-  const R = S / 2 - 1, rnd = mulberry32(91);
-  const px = (u, v) => [S / 2 + u * R, S / 2 + v * R];        /* disc coords */
+  /* The near side, solved a pixel at a time on the sphere it belongs to: every
+     coordinate is a longitude and a latitude first, so the seas and craters
+     crowd toward the limb the way they do. Two layers — how bright the ground
+     is, and how high — and one sun a little off to the side of the eye, which
+     is what lets the ground near the far edge fall into its own shadow. */
+  const S = LOW ? 384 : 640, c = cvs(S, S), x = c.getContext('2d'), R = S / 2 - 1.5;
+  const rnd = mulberry32(91), n1 = noise2D(517), n2 = noise2D(811), n3 = noise2D(613);
+  const im = x.createImageData(S, S), d = im.data;
+  const alb = new Float32Array(S * S), hgt = new Float32Array(S * S), mare = new Float32Array(S * S);
 
-  x.beginPath(); x.arc(S / 2, S / 2, R, 0, TAU); x.closePath();
-  x.save(); x.clip();
-
-  /* highland base. The reference disc is very slightly brighter at the limb,
-     not darker — during totality the rim keeps its forward scatter — so this
-     ramp opens outward instead of falling off. */
-  const g = x.createRadialGradient(S * .46, S * .44, S * .05, S / 2, S / 2, R);
-  g.addColorStop(0, 'rgb(150,150,150)'); g.addColorStop(.55, 'rgb(158,158,158)');
-  g.addColorStop(.86, 'rgb(178,178,178)'); g.addColorStop(1, 'rgb(196,196,196)');
-  x.fillStyle = g; x.fillRect(0, 0, S, S);
-
-  /* fine highland mottle */
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .5;
-  x.drawImage(fbmCanvas(256, 256, 517, 6, 4, 1.1), 0, 0, S, S);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-
-  /* --- 1 · the maria, at their near-side places (u right, v down) --------- */
-  const seas = [
-    [-.52, -.06, .46, .80],   /* Oceanus Procellarum */
-    [-.26, -.38, .31, .92],   /* Imbrium             */
-    [ .13, -.31, .20, .88],   /* Serenitatis         */
-    [ .30, -.08, .23, .84],   /* Tranquillitatis     */
-    [ .45,  .12, .15, .78],   /* Fecunditatis        */
-    [ .27,  .27, .12, .74],   /* Nectaris            */
-    [ .57, -.30, .12, .95],   /* Crisium, the one that stands on its own */
-    [-.27,  .30, .19, .70],   /* Nubium              */
-    [-.47,  .25, .13, .72],   /* Humorum             */
-  ];
-  const sea = cvs(S, S), sx = sea.getContext('2d');
-  seas.forEach(([u, v, rad, dk]) => {
-    /* a basin is a cluster of lobes, never a circle */
-    for (let i = 0; i < 22; i++) {
-      const a = rnd() * TAU, off = rnd() * rad * .66;
-      const [bx, by] = px(u + Math.cos(a) * off, v + Math.sin(a) * off * .8);
-      const rr = rad * R * (.30 + rnd() * .46);
-      const bg = sx.createRadialGradient(bx, by, rr * .2, bx, by, rr);
-      bg.addColorStop(0, 'rgba(0,0,0,' + (dk * .14).toFixed(3) + ')');
-      bg.addColorStop(1, 'rgba(0,0,0,0)');
-      sx.fillStyle = bg; sx.beginPath(); sx.arc(bx, by, rr, 0, TAU); sx.fill();
+  /* the maria, at their near-side places (u right, v down): u, v, reach, depth */
+  const seas = [[-.62, -.12, .34, .86], [-.52, -.40, .20, .80], [-.28, -.50, .30, .96],   /* Procellarum, Imbrium   */
+    [.28, -.46, .20, .98], [.46, -.14, .24, 1], [.36, -.24, .15, .95],                    /* Serenitatis, Tranquil. */
+    [.72, .05, .15, .90], [.52, .26, .11, .88], [.82, -.29, .10, 1],                      /* Fecund., Nectar., Crisium */
+    [-.26, .32, .20, .82], [-.58, .40, .13, .92], [-.36, .10, .16, .78],                  /* Nubium, Humorum, Cognitum */
+    [.02, -.80, .26, .50], [-.02, -.22, .10, .62]];                                       /* Frigoris, Vaporum      */
+  const rays = [[-.13, .68, 1.5, 1], [-.33, -.17, .55, .60], [-.61, -.14, .38, .55], [-.68, -.40, .22, .90], [.80, -.27, .24, .4]];
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const u = (i + .5 - S / 2) / R, v = (j + .5 - S / 2) / R, r2 = u * u + v * v;
+    if (r2 >= 1.02) continue;
+    const w = Math.sqrt(Math.max(0, 1 - r2)), a = Math.atan2(u, w + .02), b = Math.asin(clamp(v, -1, 1)), k = j * S + i;
+    const wx = fbm(n2, a * 2.6 + 3, b * 2.6, 4, 2.1, .55), wy = fbm(n2, a * 2.6, b * 2.6 + 9, 4, 2.1, .55);
+    let m = 0;
+    for (const q of seas) {
+      const e = Math.hypot(u + wx * .17 - q[0], (v + wy * .17 - q[1]) * (Math.abs(q[1]) > .7 ? 3.2 : 1.04)) / q[2];
+      m = 1 - (1 - m) * (1 - (1 - smooth(.52, 1.30, e)) * q[3]);      /* they run into one another */
     }
-  });
-  /* a sea is dark, not black: the real mare/highland contrast is about 4:3,
-     and anything heavier turns the disc into a skull */
-  x.save(); x.filter = 'blur(9px)'; x.globalAlpha = .90;
-  x.drawImage(sea, 0, 0); x.restore();
-  /* mottle riding on top of the basins so their floors are not flat washes */
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .18;
-  x.drawImage(fbmCanvas(256, 256, 811, 4, 11, 1.2), 0, 0, S, S);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-
-  /* --- 2 · ray systems, thrown clear across the disc ---------------------- */
-  const ray = cvs(S, S), rx2 = ray.getContext('2d');
-  [[-.10, .54, 150, 1], [-.28, -.07, 80, .6], [-.46, -.04, 60, .45]].forEach(([u, v, n, str]) => {
-    const [ox, oy] = px(u, v);
-    for (let i = 0; i < n; i++) {
-      const a = rnd() * TAU, len = R * (.30 + rnd() * rnd() * 1.3);
-      /* start clear of the crater — rays converging on a point read as a
-         lens flare, and the real ones begin outside the ejecta blanket */
-      const t0 = R * (.08 + rnd() * .06);
-      const p0 = [ox + Math.cos(a) * t0, oy + Math.sin(a) * t0];
-      const p1 = [ox + Math.cos(a) * len, oy + Math.sin(a) * len];
-      const rg = rx2.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
-      rg.addColorStop(0, 'rgba(255,255,255,' + (.085 * str).toFixed(3) + ')');
-      rg.addColorStop(.4, 'rgba(255,255,255,' + (.055 * str).toFixed(3) + ')');
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      rx2.strokeStyle = rg; rx2.lineWidth = .8 + rnd() * 2.4; rx2.lineCap = 'round';
-      rx2.beginPath(); rx2.moveTo(p0[0], p0[1]);
-      rx2.quadraticCurveTo(ox + Math.cos(a + .06) * len * .55, oy + Math.sin(a + .06) * len * .55,
-                           p1[0], p1[1]);
-      rx2.stroke();
+    m = smooth(.10, .92, m + .30 * fbm(n1, a * 5, b * 5 + 4, 5, 2.1, .6)) * (.86 + .22 * fbm(n3, a * 11, b * 11, 4, 2.1, .6));
+    let l = .64 + .12 * fbm(n1, a * 3.4, b * 3.4, 5, 2.1, .58) + .10 * fbm(n3, a * 17, b * 17, 4, 2.1, .62);
+    for (const q of rays) {                                          /* thrown clear across the disc */
+      const dx = u - q[0], dy = v - q[1], e = Math.hypot(dx, dy) + 1e-4;
+      if (e > q[2]) continue;
+      const s = Math.pow(sat(fbm(n3, dx / e * 5.2 + q[0] * 9, dy / e * 5.2, 3, 2.2, .6) * .9 + .42), 3.2);
+      const f = 1 - e / q[2];
+      l += q[3] * (.34 * s * f * f * smooth(.03, .09, e) + .24 * Math.exp(-e / .030)); m *= 1 - .45 * q[3] * s * f * f;
     }
-  });
-  x.save(); x.filter = 'blur(2.4px)'; x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = .62; x.drawImage(ray, 0, 0); x.restore();
-
-  /* --- 3 · the crater field ----------------------------------------------
-     A crater is not a ring. Stroked with a gradient running across it, the
-     same circle gives a rim lit on the sun side and thrown into shadow on the
-     other — which is the read — where a radial ring gives a bubble. */
-  const inSea = (u, v) => seas.some(([su, sv, rad]) =>
-    Math.hypot(u - su, (v - sv) * 1.15) < rad * .82);
-  for (let i = 0; i < 620; i++) {
-    const a = rnd() * TAU, rr = Math.sqrt(rnd()) * .97;
-    const u = Math.cos(a) * rr, v = Math.sin(a) * rr;
-    /* the seas are young and nearly unmarked — that contrast is the point */
-    if (inSea(u, v) && rnd() > .12) continue;
-    const [cx2, cy] = px(u, v);
-    const big = rnd() > .975;
-    const r = (1 + rnd() * rnd() * rnd() * (big ? 34 : 11)) * (S / 512);
-    const fade = .55 + .45 * Math.sqrt(Math.max(0, 1 - rr * rr));   /* limb falloff */
-    /* foreshortened toward the limb, like anything on a sphere */
-    const sq = Math.sqrt(Math.max(0, 1 - rr * rr)) * .72 + .28;
-    x.save(); x.translate(cx2, cy); x.rotate(Math.atan2(v, u)); x.scale(sq, 1);
-    x.rotate(-Math.atan2(v, u));                       /* keep the sun direction */
-    const rimW = Math.max(.8, r * .26);
-    const lg = x.createLinearGradient(-r, -r, r, r);   /* sun sits up-left */
-    lg.addColorStop(0, 'rgba(255,255,255,' + (.34 * fade).toFixed(3) + ')');
-    lg.addColorStop(.5, 'rgba(255,255,255,0)');
-    lg.addColorStop(1, 'rgba(0,0,0,' + (.38 * fade).toFixed(3) + ')');
-    x.strokeStyle = lg; x.lineWidth = rimW;
-    x.beginPath(); x.arc(0, 0, Math.max(.6, r - rimW * .5), 0, TAU); x.stroke();
-    if (r > 3) {                                        /* the floor it encloses */
-      const fg = x.createLinearGradient(-r, -r, r, r);
-      fg.addColorStop(0, 'rgba(0,0,0,' + (.21 * fade).toFixed(3) + ')');
-      fg.addColorStop(1, 'rgba(255,255,255,' + (.07 * fade).toFixed(3) + ')');
-      x.fillStyle = fg; x.beginPath(); x.arc(0, 0, r - rimW, 0, TAU); x.fill();
-    }
-    if (r > 13) {                                       /* central peak */
-      x.fillStyle = 'rgba(255,255,255,' + (.14 * fade).toFixed(3) + ')';
-      x.beginPath(); x.arc(-r * .04, -r * .04, r * .11, 0, TAU); x.fill();
-    }
-    x.restore();
+    alb[k] = lerp(l, .235 + .06 * fbm(n3, a * 9, b * 9, 4, 2.1, .55), sat(m)); mare[k] = sat(m);
   }
-
-  /* surface tooth: genuinely fine, or it just adds another layer of cloud
-     and the basins disappear under it */
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .13;
-  x.drawImage(fbmCanvas(S, S, 977, 2, 210, 1.3), 0, 0, S, S);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-
-  /* the terminator side: the disc is not lit dead-on */
-  const sh = x.createRadialGradient(S * .40, S * .38, S * .18, S * .52, S * .56, S * .72);
-  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.30)');
-  x.fillStyle = sh; x.fillRect(0, 0, S, S);
-  x.restore();
-
-  /* a one-pixel feather on the limb so it is a moon in air, not a cut disc */
-  const fe = x.createRadialGradient(S / 2, S / 2, R - 2.5, S / 2, S / 2, R);
-  fe.addColorStop(0, 'rgba(0,0,0,1)'); fe.addColorStop(1, 'rgba(0,0,0,0)');
-  x.globalCompositeOperation = 'destination-in';
-  x.fillStyle = fe; x.fillRect(0, 0, S, S);
-  x.globalCompositeOperation = 'source-over';
+  /* the craters: a bowl, a rim standing round it, and on the young ones the
+     bright ground they turned over. The seas are young, and nearly unmarked. */
+  const N = LOW ? 900 : 2400;
+  for (let q = 0; q < N; q++) {
+    const an = rnd() * TAU, rr = Math.sqrt(rnd()) * .985, u0 = Math.cos(an) * rr, v0 = Math.sin(an) * rr;
+    const r = .0034 + .022 * Math.pow(rnd(), 12) + .0060 * Math.pow(rnd(), 3), young = rnd() > .95;
+    const kc = (Math.round(S / 2 + v0 * R) * S + Math.round(S / 2 + u0 * R));
+    if (mare[kc] > .35 && rnd() > .14) continue;
+    if (v0 < -.2 && rnd() > .62) continue;                           /* the south is the rough end */
+    const w0 = Math.sqrt(Math.max(.02, 1 - rr * rr)), ux = u0 / rr, uy = v0 / rr, reach = r * (young ? 3 : 1.6) * R;
+    const ic = S / 2 + u0 * R, jc = S / 2 + v0 * R;
+    for (let j = Math.max(0, jc - reach | 0); j <= Math.min(S - 1, jc + reach); j++)
+      for (let i = Math.max(0, ic - reach | 0); i <= Math.min(S - 1, ic + reach); i++) {
+        const dx = (i - ic) / R, dy = (j - jc) / R, al = (dx * ux + dy * uy) / w0, ac = dx * -uy + dy * ux;
+        const e = Math.hypot(al, ac) / r, k = j * S + i;
+        hgt[k] += r * ((e < 1 ? -.62 * (1 - e * e) : 0) + .34 * Math.exp(-Math.pow((e - 1) / .22, 2)));
+        if (young) alb[k] += .11 * Math.exp(-e * 1.25);
+        else if (e < 1) alb[k] -= .022;
+      }
+  }
+  const L = [-.47, -.33, .82], g = (i, j) => hgt[clamp(j, 0, S - 1) * S + clamp(i, 0, S - 1)];
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const u = (i + .5 - S / 2) / R, v = (j + .5 - S / 2) / R, r1 = Math.hypot(u, v), k = j * S + i, o = k * 4;
+    if (r1 >= 1.01) continue;
+    const w = Math.sqrt(Math.max(0, 1 - r1 * r1));
+    const gx = (g(i + 1, j) - g(i - 1, j)) * R * .5, gy = (g(i, j + 1) - g(i, j - 1)) * R * .5;
+    const nx = u - gx * .22, ny = v - gy * .22, q = 1 / Math.hypot(nx, ny, w + .001);
+    const m0 = (nx * L[0] + ny * L[1] + w * L[2]) * q;
+    /* dust, not a ball of plaster: it throws light straight back, so the disc
+       is nearly flat until close to the terminator, where it goes all at once */
+    const I = m0 <= 0 ? 0 : lerp(m0, 2 * m0 / (m0 + w + .12), .62) * smooth(-.02, .30, u * L[0] + v * L[1] + w * L[2]);
+    const e = Math.pow(sat(alb[k] * I * .98), 1 / 2.2) * 255, b = mare[k];
+    d[o] = e * lerp(1, .955, b); d[o + 1] = e * lerp(.985, .965, b); d[o + 2] = e * lerp(.94, 1, b);
+    /* the unlit edge is not black, it is simply not there: sky shows through */
+    d[o + 3] = 255 * (1 - smooth(1 - 2.2 / R, 1, r1)) * smooth(.004, .11, I);
+  }
+  x.putImageData(im, 0, 0);
   return c;
 }
 
@@ -3572,7 +3604,7 @@ const MOLE_X1 = 34.0;             /* and its outer one                        */
 const MOLE_Y  = 1.95;
 const MOLE_Z  = -42.0;            /* how far the two arms reach out           */
 const TORII_Z = -50.0;
-const MOON    = { x: 26.0, y: 23.5, z: -98, r: 8.2 };
+const MOON    = { x: 26.0, y: 23.2, z: -98, r: 7.2 };
 
 /* Prefilter the environment strip into a radiance map. Every standard
    material in the harbour then has something to reflect — without it a night
@@ -3679,7 +3711,7 @@ function buildSky() {
    horizon where the air is thickest, and the moon's glare washes out the
    ones near it. The scintillation is slow and small. */
 function buildStars() {
-  const N = LOW ? 700 : 1500;
+  const N = LOW ? 900 : 2600;
   const rnd = mulberry32(2207);
   const pos = new Float32Array(N * 3), mag = new Float32Array(N), tw = new Float32Array(N), col = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
@@ -3728,15 +3760,16 @@ function buildStars() {
 }
 
 /* Weather. A layer behind the islands and in front of the sky, drifting
-   slowly enough that it is only ever noticed as having moved. It is lit by
-   the moon the way night cloud is: dark slate across most of the sky, paling
-   toward the moon, and where it thins near the disc the edges go silver.
-   The moon itself stays clear — a cloud must never seem to pass behind it. */
+   slowly enough that it is only ever noticed as having moved. Lit the way
+   night cloud is: dark slate in its own shade, pewter on the side the moon is
+   on, silver where it is thin and near the disc. It goes over the moon rather
+   than round it, but only its thinnest edges are allowed to, so the disc is
+   veiled now and then and never put out. */
 function buildClouds() {
   const tex = tx(texClouds(), { srgb: false, aniso: 4 });
   const U = { uT: WORLD.uT, uTex: { value: tex }, uMoon: { value: WORLD.moon ? WORLD.moon.position : new THREE.Vector3(MOON.x, MOON.y, MOON.z) },
-    uDark: { value: new THREE.Color().setRGB(.020, .017, .040) },
-    uLit: { value: new THREE.Color().setRGB(.20, .19, .26) }, uOp: { value: LOW ? .70 : .80 } };
+    uDark: { value: new THREE.Color().setRGB(.022, .023, .046) },
+    uLit: { value: new THREE.Color().setRGB(.175, .180, .245) }, uOp: { value: .94 } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(470, 132), new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader:
@@ -3747,18 +3780,19 @@ function buildClouds() {
       'uniform sampler2D uTex; uniform float uT; uniform vec3 uMoon, uDark, uLit; uniform float uOp;\n' +
       'varying vec2 vUv; varying vec3 vW;\n' +
       'void main(){\n' +
-      ' vec2 a = vec2(vUv.x * 0.90 + 0.05 + 0.040 * sin(uT * 0.0031), vUv.y);\n' +
-      ' vec2 b = vec2(vUv.x * 0.82 + 0.09 + 0.055 * sin(uT * 0.0022 + 1.7), vUv.y);\n' +
-      ' float d = clamp(texture2D(uTex, a).r + texture2D(uTex, b).g * 0.60, 0.0, 1.0);\n' +
+      ' vec3 t = texture2D(uTex, vec2(vUv.x * 0.94 + 0.03 + 0.026 * sin(uT * 0.0040), vUv.y)).rgb;\n' +
+      ' float ci = texture2D(uTex, vec2(vUv.x * 0.90 + 0.05 + 0.045 * sin(uT * 0.0027 + 1.7), vUv.y)).b;\n' +
       ' vec3 dv = normalize(vW - cameraPosition), dm = normalize(uMoon - cameraPosition);\n' +
       ' float ang = acos(clamp(dot(dv, dm), -1.0, 1.0));\n' +
-      ' float clear = smoothstep(0.090, 0.175, ang);\n' +
-      ' float lit = exp(-ang * 2.4);\n' +
-      ' float rim = exp(-ang * 6.5) * (1.0 - smoothstep(0.10, 0.70, d));\n' +
-      ' float h = smoothstep(0.13, 0.30, vUv.y) * (1.0 - smoothstep(0.88, 1.0, vUv.y));\n' +
-      ' float al = smoothstep(0.05, 0.62, d) * h * clear * uOp * smoothstep(0.0, 0.09, vUv.x) * smoothstep(1.0, 0.91, vUv.x);\n' +
-      ' vec3 c = mix(uDark, uLit, clamp(lit * 0.75 + rim * 1.8, 0.0, 1.5));\n' +
-      ' gl_FragColor = vec4(c, al); }'
+      ' float near = exp(-ang * 2.1), close = exp(-ang * 7.0);\n' +
+      ' float side = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);\n' +
+      ' float lit = t.g * (0.22 + 1.05 * near) + close * (1.0 - t.r) * 1.5;\n' +
+      ' vec3 c = mix(uDark, uLit, clamp(lit, 0.0, 2.2));\n' +
+      ' float al = t.r * uOp * mix(0.34, 1.0, smoothstep(0.070, 0.150, ang));\n' +
+      /* the cirrus shows only by the light in it */
+      ' float hi = ci * (1.0 - al) * (0.10 + 0.34 * near) * mix(0.25, 1.0, smoothstep(0.070, 0.150, ang));\n' +
+      ' float a = (al + hi) * side;\n' +
+      ' gl_FragColor = vec4(mix(c, uLit * 1.15, hi / max(al + hi, 1e-3)), a); }'
   }));
   m.position.set(0, 56, -138); m.renderOrder = 1;
   scene.add(m); WORLD.clouds = m;
@@ -3869,16 +3903,16 @@ function buildMoon() {
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(MOON.r * 2, MOON.r * 2),
     /* the disc is authored in near-neutral albedo and the colour applied once,
        here: a high moon over water is a cold white with the barest warmth
-       left in it, and the values run past 1 so the bloom has something to
-       find */
-    new THREE.MeshBasicMaterial({ map: tx(texMoon()), color: hdr(2.35, 2.24, 2.05),
+       left in it. Held to where the seas can still be read — pushed further
+       it is a brighter lamp and no longer the moon */
+    new THREE.MeshBasicMaterial({ map: tx(texMoon()), color: hdr(1.26, 1.22, 1.13),
       transparent: true, depthWrite: false, fog: false, toneMapped: false }));
-  disc.position.set(MOON.x, MOON.y, MOON.z); disc.renderOrder = 1;
+  disc.position.set(MOON.x, MOON.y, MOON.z); disc.renderOrder = .5;   /* under the cloud, over the stars */
   scene.add(disc); WORLD.moon = disc;
 
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(MOON.r * 6.6, MOON.r * 6.6),
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(MOON.r * 8.4, MOON.r * 8.4),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(226,232,255,.86)', 'rgba(148,150,224,.24)')),
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .40 }));
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .56 }));
   halo.position.set(MOON.x, MOON.y, MOON.z - .3); halo.renderOrder = 1;   /* over the cloud it lights */
   scene.add(halo); WORLD.moonHalo = halo;
 }
@@ -4113,58 +4147,56 @@ function pool(x, z, w, len, opacity, y) {
 
 /* ------------------------------------------------------------- the harbour
    Stone: the wharf the walk starts on, the two moles that hold the channel,
-   the steps the tide comes up, and the timber that sits on top of all three. */
+   the steps the tide comes up, and the timber that stands on all three. It is
+   built out of the same kit as the town and goes up with it, so the whole
+   waterfront is one mesh per material. Everything that stands in the sea is
+   given the tide in its vertices: black and wet at the foot, a belt of weed
+   where the water spends its day, a pale line of salt over that.           */
+const TIDE = .10;
 function buildQuay() {
-  const graniteT = lib('granite', () => texStone(17, { base: [50, 54, 62] }));
-  const quayMat  = surface(graniteT, [8, 4], { color: 0x8b93a6, normal: 1.2, roughness: .92 });
-  /* the one stone in the harbour that never dries: a constant coat rather
-     than a banded one, because the whole face lives inside the spray */
-  const faceMat  = surface(graniteT, [10, 2], { color: 0x69707f, normal: 1.35, roughness: .95,
-    physical: true, clearcoat: .42, ccRough: .22 });
-  const copeMat  = surface(graniteT, [12, 1], { color: 0x98a0b2, normal: 1.0, roughness: .88 });
-  const deckMat  = surface(lib('deckWood', () => texWood(53, { boards: 9, base: [40, 34, 30] })),
-    [3, 6], { color: 0x8b7d70, normal: 1.1, roughness: .96 });
-  const pileMat  = surface(lib('pileWood', () => texBeam({ upright: true, tone: .36 })),
-    [1, 3], { color: 0x6c6058, normal: 1.0, roughness: .98 });
-  WORLD.mat = { quay: quayMat, deck: deckMat, pile: pileMat, cope: copeMat, face: faceMat };
+  const T = plot(0, 0, 0, 0, 'dock'), rnd = mulberry32(88), R1 = MOLE_X1, EDGE = .92;
+  T.plain = true; T.tide = TIDE; T.tint.wood = [.60, .65, .74];      /* years of salt take the brown out of it */
+  /* long, slow staining, so forty metres of wall is not one tone */
+  const stain = (x, y, z) => .86 + .10 * Math.sin(x * .31 + z * .23 + 1.3) + .08 * Math.sin(x * .83 - z * .57) * Math.sin(z * .41 + x * .2);
 
-  const QD = QUAY_Z1 - QUAY_Z0;
-  const wharf = new THREE.Mesh(new THREE.BoxGeometry(2 * MOLE_X1, QUAY_Y, QD), quayMat);
-  wharf.position.set(0, QUAY_Y / 2, (QUAY_Z0 + QUAY_Z1) / 2);
-  wharf.receiveShadow = true; wharf.castShadow = true; scene.add(wharf);
-
-  /* the seaward face, its own mesh so the coursing runs the other way */
-  const face = new THREE.Mesh(new THREE.BoxGeometry(2 * MOLE_X1, QUAY_Y + .5, .5), faceMat);
-  face.position.set(0, (QUAY_Y - .5) / 2, QUAY_Z0 - .25);
-  face.receiveShadow = true; scene.add(face);
-  /* the coping the whole edge is read by */
-  const cope = new THREE.Mesh(new THREE.BoxGeometry(2 * MOLE_X1, .22, 1.1), copeMat);
-  cope.position.set(0, QUAY_Y - .11, QUAY_Z0 + .35); cope.receiveShadow = true; scene.add(cope);
-
-  /* the two moles, and the coping along the inner face of each */
+  /* the ground: flags, laid up to the back of the coping */
+  T.add(tbox('paving', 2 * R1, .4, QUAY_Z1 - QUAY_Z0 - EDGE + .5, 0, QUAY_Y - .2, (QUAY_Z0 - .5 + EDGE + QUAY_Z1) / 2, { lay: 'v', seg: [44, 1, 18], skip: '-x+x-y-z+z' }), stain);
   [-1, 1].forEach(s => {
-    const w = MOLE_X1 - MOLE_X, cx = s * (MOLE_X + w / 2), d = QUAY_Z0 - MOLE_Z;
-    const mole = new THREE.Mesh(new THREE.BoxGeometry(w, MOLE_Y, d), quayMat);
-    mole.position.set(cx, MOLE_Y / 2, (QUAY_Z0 + MOLE_Z) / 2);
-    mole.receiveShadow = true; mole.castShadow = true; scene.add(mole);
-    const ec = new THREE.Mesh(new THREE.BoxGeometry(1.1, .22, d), copeMat);
-    ec.position.set(s * (MOLE_X + .55), MOLE_Y - .11, (QUAY_Z0 + MOLE_Z) / 2); scene.add(ec);
-    /* the head of the mole, rounded, where the arm gives out */
-    const head = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2 + .3, MOLE_Y, 20, 1, false, 0, Math.PI), quayMat);
-    head.position.set(cx, MOLE_Y / 2, MOLE_Z);
-    head.rotation.y = s > 0 ? Math.PI : 0;
-    head.rotation.x = 0; head.receiveShadow = true; scene.add(head);
-    /* the armour blocks tipped down its outer flank */
-    const rnd = mulberry32(s > 0 ? 611 : 612), blocks = [];
-    for (let i = 0; i < 34; i++) {
-      const z = MOLE_Z + rnd() * (QUAY_Z0 - MOLE_Z);
-      const bx = s * (MOLE_X1 + .4 + rnd() * 2.2);
-      const sz2 = .8 + rnd() * 1.5;
-      blocks.push(new THREE.BoxGeometry(sz2, sz2, sz2)
-        .translate(bx, .2 + rnd() * .9, z));
+    const x0 = MOLE_X + EDGE, w = R1 - x0;
+    T.add(tbox('paving', w, .4, QUAY_Z0 - .5 - MOLE_Z, s * (x0 + w / 2), MOLE_Y - .2, (QUAY_Z0 - .5 + MOLE_Z) / 2, { lay: 'h', seg: [12, 1, 40], skip: '-x+x-y-z+z' }), stain);
+  });
+
+  /* the walls, faced in coursed stone down past the waterline */
+  const wall = (w, h, d, x, y, z, seg, skip) => T.add(tbox('ashlar', w, h, d, x, y, z, { lay: 'h', seg: seg, skip: skip }), stain);
+  wall(2 * R1, 3.2, 1, 0, QUAY_Y - .2 - 1.6, QUAY_Z0, [64, 13, 1], '-x+x-y+y+z');
+  [-1, 1].forEach(s => wall(1, 3.0, QUAY_Z0 - .5 - MOLE_Z, s * (MOLE_X + .5), MOLE_Y - .2 - 1.5, (QUAY_Z0 - .5 + MOLE_Z) / 2, [1, 13, 52], (s > 0 ? '+x' : '-x') + '-y+y-z+z'));
+
+  /* the coping: long dressed stones, each set by hand and none quite level */
+  const cope = (along, a, b, at, top, s) => {
+    for (let p = a; p < b - .3;) {
+      const l = Math.min(b - p, 1.15 + rnd() * .95), c = p + l / 2, y = top + .012 + (rnd() - .5) * .016 - .13;
+      T.add(along ? tbox('stone', l - .016, .26, EDGE + .06, c, y, at) : tbox('stone', EDGE + .06, .26, l - .016, at, y, c), .92 + rnd() * .34);
+      p += l;
     }
-    const arm = new THREE.Mesh(mergeGeos(blocks), faceMat);
-    arm.receiveShadow = true; scene.add(arm);
+  };
+  cope(true, -R1, R1, QUAY_Z0 - .5 + EDGE / 2 - .03, QUAY_Y);
+  [-1, 1].forEach(s => cope(false, MOLE_Z, QUAY_Z0 - .5, s * (MOLE_X + EDGE / 2 - .03), MOLE_Y));
+
+  /* where each arm gives out, it is turned round and boulders are tipped
+     against it, which is what takes the sea */
+  [-1, 1].forEach(s => {
+    const r = (R1 - MOLE_X) / 2, cx = s * (MOLE_X + r);
+    const arc = (q, y, a) => [cx + Math.cos(a) * q, y, MOLE_Z - Math.sin(a) * q];
+    T.add(tskin('ashlar', (u, v) => arc(r + .22 * (1 - v), -1 + v * (MOLE_Y + .8), u * Math.PI), 30, 9, Math.PI * r / 4.8, 1.2, false), stain);
+    T.add(flatUV(tskin('paving', (u, v) => arc(v * r + .001, MOLE_Y, u * Math.PI), 30, 5, 1, 1, false)), stain);
+    for (let i = 0; i < 30; i++) {
+      const a = (i + rnd() * .8) / 30 * Math.PI, q = r + .5 + rnd() * 1.8, z = .5 + rnd() * .75, p = arc(q, .05 + rnd() * .35 - (q - r) * .22, a);
+      T.add(tgeo('stone', boulder(z, rnd).rotateY(rnd() * TAU).translate(p[0], p[1], p[2]), z * 2, z), .62 + rnd() * .42);
+    }
+    for (let i = 0; i < 26; i++) {
+      const z = .5 + rnd() * .8;
+      T.add(tgeo('stone', boulder(z, rnd).rotateY(rnd() * TAU).translate(s * (R1 + .2 + rnd() * 1.6), rnd() * .5, lerp(MOLE_Z, QUAY_Z0, i / 26)), z * 2, z), .62 + rnd() * .42);
+    }
   });
 
   /* the shade each mass lays into the water it stands in */
@@ -4173,67 +4205,134 @@ function buildQuay() {
 
   /* the steps the tide climbs, dead centre of the wharf: the one place the
      walk could actually reach the water */
-  const treads = [];
-  for (let i = 0; i < 7; i++) {
-    const y = QUAY_Y - i * (QUAY_Y / 7);
-    treads.push(new THREE.BoxGeometry(7.2, QUAY_Y / 7 + .04, .62)
-      .translate(0, y - QUAY_Y / 14, QUAY_Z0 - .35 - i * .62));
+  for (let i = 0; i < 8; i++) {
+    const h = QUAY_Y / 7, y = QUAY_Y - (i + 1) * h, z = QUAY_Z0 - .5 - .30 - i * .60;
+    let p = -3.6;
+    while (p < 3.55) { const l = Math.min(3.6 - p, 1.1 + rnd() * .9); T.add(tbox('stone', l - .012, .62, .66, p + l / 2, y - .31 + (rnd() - .5) * .012, z, { seg: [2, 3, 1] }), .84 + rnd() * .34); p += l; }
   }
-  const steps = new THREE.Mesh(mergeGeos(treads), quayMat);
-  steps.receiveShadow = true; steps.castShadow = true; scene.add(steps);
 
-  /* bollards along the lip, and the piles standing off it */
-  const bollards = [], piles = [];
-  for (let i = -7; i <= 7; i++) {
-    const x = i * 4.2;
-    if (Math.abs(x) < 5) continue;
-    bollards.push(new THREE.CylinderGeometry(.20, .24, .78, 12).translate(x, QUAY_Y + .39, QUAY_Z0 + 1.2));
-    bollards.push(new THREE.SphereGeometry(.22, 12, 8).translate(x, QUAY_Y + .78, QUAY_Z0 + 1.2));
-  }
-  const bol = new THREE.Mesh(mergeGeos(bollards), pileMat);
-  bol.castShadow = true; scene.add(bol);
-  const rnd = mulberry32(88);
+  /* mooring posts along the lip, the line still on some of them */
+  const bitt = (x, y, z, k) => {
+    T.add(tpole('wood', [x, y - .1, z], [x, y + .64, z], .155, .145, 3, 12), .62);
+    T.add(tpole('wood', [x, y + .64, z], [x, y + .74, z], .175, .13, 1, 12), .80);
+    if (k) wraps(T, x, y + .24, z, .15, k);
+  };
+  for (let i = -7; i <= 7; i++) { const x = i * 4.2; if (Math.abs(x) > 5) bitt(x, QUAY_Y, QUAY_Z0 + 1.2, i % 3 === 0 ? 4 : 0); }
+
+  /* the piles standing off it. Old ones: cut at different heights, leaning a
+     degree or two, split at the head, iron round some and rope round others */
+  const pile = (x, z, top, r, lean) => {
+    const dx = (rnd() - .5) * lean, dz = (rnd() - .5) * lean, y0 = -1.4, A = [x - dx, y0, z - dz], B = [x + dx, top, z + dz];
+    T.add(tpile(A, B, r * 1.12, r, 10), .70 + rnd() * .22);
+    T.add(tpole('wood', B, [B[0], top + .05, B[2]], r * .97, r * .74, 1, 11), .95);
+    const at = y => { const t = (y - y0) / (top - y0); return [lerp(A[0], B[0], t), y, lerp(A[2], B[2], t)]; };
+    if (rnd() > .45) { const q = at(top - .22); T.add(tpole('wood', q, [q[0], q[1] + .075, q[2]], r * 1.09, r * 1.09, 1, 11), .22); }
+    if (rnd() > .5) { const q = at(1.25 + rnd() * .5); wraps(T, q[0], q[1], q[2], r * 1.06, 3 + (rnd() * 3 | 0)); }
+  };
   for (let i = -8; i <= 8; i++) {
-    const x = i * 3.8 + (rnd() - .5);
+    const x = i * 3.8 + (rnd() - .5), z = QUAY_Z0 - 1.25 - rnd() * .6;
     /* not where the walk passes: chapter III stands right here, and this one
        was a hand's breadth from the lens — any drift to the right put the
        camera through it, a dark bar flicking down the frame with the cursor */
     if (i === 2) { rnd(); continue; }
-    piles.push(new THREE.CylinderGeometry(.20, .24, 5.4, 9)
-      .translate(x, 1.0, QUAY_Z0 - 1.1 - rnd() * .6));
+    pile(x, z, 2.75 + rnd() * .95, .17 + rnd() * .05, .12);
+    /* out at the ends they are driven in threes and bound */
+    if (Math.abs(i) > 3 && i % 2) { pile(x + .36, z - .16, 2.5 + rnd() * .5, .16, .10); pile(x + .12, z - .42, 2.9 + rnd() * .4, .16, .10); }
   }
-  const pl = new THREE.Mesh(mergeGeos(piles), pileMat);
-  pl.castShadow = true; scene.add(pl);
 
-  /* the jetties: timber decks pushed out into the channel off each mole, and
-     the only thing in the harbour that stands over open water */
-  WORLD.jetties = [];
-  [[1, -6.5, 10.5], [-1, -16, 12], [1, -25, 9.5], [-1, -33.5, 8]].forEach((j, k) => {
-    const s = j[0], z = j[1], len = j[2];
-    const g = new THREE.Group();
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(len, .34, 3.4), deckMat);
-    deck.position.set(s * (MOLE_X - len / 2 + .4), MOLE_Y - .17, z);
-    deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
-    const ps = [];
-    for (let i = 0; i < 5; i++) {
-      const px = s * (MOLE_X - .8 - i * (len - 1.4) / 4);
-      [-1.4, 1.4].forEach(dz => ps.push(new THREE.CylinderGeometry(.15, .18, 4.4, 8)
-        .translate(px, MOLE_Y - 2.2, z + dz)));
+  /* fender timbers down the inner face of each mole, where hulls rub */
+  [-1, 1].forEach(s => {
+    for (let z = -1.6; z > MOLE_Z + 1; z -= 3.1 + rnd() * .9) {
+      const x = s * (MOLE_X - .10);
+      T.add(tpile([x, -1.2, z], [x, MOLE_Y - .30, z], .105, .10, 7), .60 + rnd() * .2);
+      if (rnd() > .6) T.add(tpole('thatch', [x - s * .2, .55, z], [x - s * .2, 1.25, z], .13, .13, 3, 9), .85);
     }
-    const pm = new THREE.Mesh(mergeGeos(ps), pileMat);
-    pm.castShadow = true; g.add(pm);
-    /* a rail down one side, so the deck reads as a place rather than a slab */
-    const rail = [];
-    for (let i = 0; i <= 4; i++) {
-      const px = s * (MOLE_X - .8 - i * (len - 1.4) / 4);
-      rail.push(new THREE.CylinderGeometry(.07, .07, 1.05, 6).translate(px, MOLE_Y + .5, z - 1.6));
-    }
-    rail.push(new THREE.BoxGeometry(len - 1.2, .09, .09)
-      .translate(s * (MOLE_X - len / 2 + .4), MOLE_Y + 1.0, z - 1.6));
-    g.add(new THREE.Mesh(mergeGeos(rail), pileMat));
-    scene.add(g);
-    WORLD.jetties.push({ x: s * (MOLE_X - len / 2), z: z, s: s, k: k });
   });
+
+  /* the jetties: open timber pushed out into the channel off each mole, and
+     the only thing in the harbour that stands over open water */
+  [[1, -6.5, 10.5], [-1, -16, 12], [1, -25, 9.5], [-1, -33.5, 8]].forEach((j, k) => jetty(j[0], j[1], j[2], mulberry32(700 + k * 13), k));
+  settle(T);
+}
+
+/* A jetty is carpentry: pairs of raking piles, a cap across each pair, three
+   bearers on the caps, and boards across those, nailed down one at a time by
+   somebody and replaced one at a time by somebody else. */
+function jetty(s, z, len, rnd, k) {
+  const T = plot(0, 0, 0, 0, 'dock'), top = MOLE_Y, X = d => s * (MOLE_X + .45 - d), W = 1.62;
+  T.plain = true; T.tide = TIDE; T.tint.wood = [.76, .81, .90];
+  for (let d = 0; d < len;) {
+    const w = .205 + rnd() * .075, old = rnd(), sl = (rnd() - .5) * .10, y = top - .035 + (rnd() - .5) * .012;
+    const l = W * 2 + .10 + rnd() * .14;
+    T.add(tstick('wood', [X(d + w / 2), y + (rnd() - .5) * .006, z - l / 2 + sl], [X(d + w / 2 + (rnd() - .5) * .012), y, z + l / 2 + sl], w - .013, .062),
+      old > .90 ? 1.34 : (old < .10 ? .66 : .84 + old * .30));
+    d += w;
+  }
+  [-1.32, 0, 1.32].forEach(dz => T.add(tbox('wood', len - .12, .20, .15, X(len / 2 + .02), top - .175, z + dz), .52));
+  /* a low kerb on the open side, on blocks so the wet runs off under it */
+  T.add(tbox('wood', len - .5, .10, .13, X(len / 2), top + .12, z + W - .10), .92);
+  for (let d = .5; d < len; d += 1.5) T.add(tbox('wood', .20, .075, .13, X(d), top + .033, z + W - .10), .7);
+
+  const nb = Math.round(len / 2.35), tall = [];
+  for (let i = 0; i <= nb; i++) {
+    const d = .9 + i * (len - 1.25) / nb, x = X(d), last = i === nb;
+    T.add(tbox('wood', .19, .21, W * 2 + .34, x, top - .38, z), .56);
+    [-1, 1].forEach(q => {
+      const r = .125 + rnd() * .03, up = (q < 0 || last) ? top + (last ? .78 : .04) : top - .28, lx = (rnd() - .5) * .05;
+      const foot = [x + lx, -1.5, z + q * (W + .20)], head = [x, up, z + q * (W - .06 + (up > top ? .16 : 0))];
+      T.add(tpile(foot, head, r * 1.14, r, 9), .62 + rnd() * .16);
+      if (last) { T.add(tpole('wood', head, [head[0], up + .05, head[2]], r * .96, r * .7, 1, 9), .9); wraps(T, head[0], top + .22, head[2], r * 1.02, 4); tall.push(head); }
+    });
+    if (i % 2 === 0) { T.add(tbar('wood', [[x + .13, .28, z - W], [x + .13, top - .52, z + W]], .05, .15), .5); T.add(tbar('wood', [[x - .13, .28, z + W], [x - .13, top - .52, z - W]], .05, .15), .5); }
+  }
+  [-1, 1].forEach(q => T.add(tbar('wood', [[X(.7), .92, z + q * (W + .22)], [X(len - .3), .92, z + q * (W + .22)]], .07, .17), .5));
+
+  /* a hand-rail on the seaward side: posts, one rail, and a slack rope */
+  const rail = [];
+  for (let i = 0; i <= nb; i++) {
+    const x = X(.9 + i * (len - 1.6) / nb), h = 1.0 + (rnd() - .5) * .03, dx = (rnd() - .5) * .03;
+    T.add(tstick('wood', [x, top - .3, z - W + .05], [x + dx, top + h, z - W + .05], .085, .085), .72);
+    rail.push([x + dx, top + h, z - W + .05]);
+  }
+  T.add(tbar('wood', rail.map((p, i) => i === 0 ? [p[0] + s * .3, p[1] + .03, p[2]] : (i === nb ? [p[0] - s * .3, p[1] + .03, p[2]] : [p[0], p[1] + .03, p[2]])), .10, .065), .98);
+  for (let i = 0; i < nb; i++) T.add(trope(hang([rail[i][0], top + .56, rail[i][2]], [rail[i + 1][0], top + .56, rail[i][2]], .07, 6), .012), .5);
+
+  /* a ladder off the end, going down into the water */
+  const ex = X(len + .06), lz = z + .55;
+  [-1, 1].forEach(q => T.add(tstick('wood', [ex, -1.0, lz + q * .24], [ex - s * .02, top + .34, lz + q * .24], .07, .07), .62));
+  for (let y = -.2; y < top; y += .29) T.add(tpole('wood', [ex, y, lz - .24], [ex, y, lz + .24], .026, .026, 1, 6), .7);
+  /* rolls of straw hung where the boats come alongside */
+  for (let d = 2.2; d < len - .8; d += 2.6) {
+    const x = X(d + rnd() * .4), zz = z + W + .34;
+    T.add(tpole('thatch', [x, 1.02, zz], [x, 1.62, zz], .125, .125, 2, 9), .8);
+    T.add(trope([[x, 1.62, zz], [x + .01, top + .02, zz - .10]], .013), .8);
+  }
+
+  /* what has been left on it: a lamp at the end, a coil, a basket or a box */
+  const px = X(len - .62), pz = z - W + .42;
+  T.add(tstick('wood', [px, top - .05, pz], [px, top + 1.12, pz], .075, .075), .5);
+  T.add(tbox('wood', .30, .04, .30, px, top + 1.13, pz), .5); T.add(tbox('wood', .38, .05, .38, px, top + 1.56, pz), .55); T.add(tbox('wood', .20, .05, .20, px, top + 1.605, pz), .5);
+  [-1, 1].forEach(a => [-1, 1].forEach(b => T.add(tbox('wood', .025, .40, .025, px + a * .125, top + 1.34, pz + b * .125), .4)));
+  for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; T.pane(2, .24, .38, px + Math.sin(a) * .118, top + 1.34, pz + Math.cos(a) * .118, a); }
+  T.lights.push({ x: px, y: top + 1.3, z: pz, nx: 0, nz: 0, A: .16, k: 1.7, omni: 1 });
+  coiled(T, X(len - 2.0), top, z + .75, .82, rnd);
+  if (k % 2 === 0) { tub(T, X(2.2), top, z - .75, .52, rnd); tub(T, X(2.75), top, z - .95, .44, rnd); }
+  else { box(T, X(2.4), top, z + .8, .62, .2, rnd); box(T, X(3.2), top, z + .92, .50, -.3, rnd); tub(T, X(len - 3.3), top, z - .95, .46, rnd); }
+  settle(T);
+}
+/* a coopered tub and a slatted box: cargo for the jetties and the boats */
+function tub(T, x, y, z, h, rnd) {
+  const r = h * .46, M = UVM.boards;
+  T.add(tpole('boards', [x, y, z], [x, y + h, z], r * .90, r, 2, 14), .80 + rnd() * .25);
+  T.add(tgeo('boards', new THREE.CircleGeometry(r * .97, 14).rotateX(-Math.PI / 2).translate(x, y + h - .03, z), r * 2 / M[0], r * 2 / M[1]), 1);
+  [.20, .74].forEach(t => T.add(tring(x, y + h * t, z, r * lerp(.92, 1.0, t) + .004, .014), .9));
+}
+function box(T, x, y, z, w, a, rnd) {
+  const h = w * .62, d = w * .78, t = .74 + rnd() * .3; T.turn = 0;
+  const put = g => { turnGeo(g, a); for (let i = 0; i < g.pos.length; i += 3) { g.pos[i] += x; g.pos[i + 1] += y; g.pos[i + 2] += z; } return g; };
+  T.add(put(tbox('boards', w - .03, h - .03, d - .03, 0, h / 2, 0)), t);
+  [-1, 1].forEach(q => { [-1, 1].forEach(e => T.add(put(tbox('wood', .055, h, .03, q * (w / 2 - .03), h / 2, e * d / 2)), t * .85));
+    T.add(put(tbox('wood', w + .02, .05, .03, 0, h * (.5 + q * .40), d / 2 + .016)), t * .9); });
 }
 
 /* ----------------------------------------------------------- the sea gate
@@ -4267,6 +4366,9 @@ function buildTorii() {
   const lac = surface(lib('lacquer', () => texLacquer()), [2, 3],
     { color: hdr(1.86, 1.00, .90), roughness: .88, metalness: .06, normal: .95,
       physical: true, clearcoat: .04, ccRough: .30 });
+  /* the coat was brushed on by hand and does not meet itself at the edges, so
+     it is turned over at each repeat instead of started again */
+  ['map', 'normalMap', 'roughnessMap'].forEach(k => { if (lac[k]) lac[k].wrapS = lac[k].wrapT = THREE.MirroredRepeatWrapping; });
   lac.onBeforeCompile = sh => {
     sh.vertexShader = 'varying float vWy;\nvarying vec3 vWp;\n' + sh.vertexShader
       .replace('#include <project_vertex>',
@@ -4426,7 +4528,8 @@ function buildTorii() {
              once as a form factor — which is what a real light would have cost
              a pass over the whole harbour to do worse. */
 const TOWN = {};
-const UVM = { wood: [2.2, 1.1], boards: [2.4, 2.4], plaster: [3.0, 3.0], tile: [2.16, 1.92], stone: [2.4, 2.4], namako: [1.7, 1.7] };
+const UVM = { wood: [2.2, 1.1], boards: [2.4, 2.4], plaster: [3.0, 3.0], tile: [2.16, 1.92], stone: [2.4, 2.4], namako: [1.7, 1.7],
+  ashlar: [4.8, 2.4], paving: [4.8, 4.8], thatch: [.95, .95], rope: [1, 1], sail: [1, 1] };
 
 /* a box in metres: uvs run in metres too, with the grain down its long side */
 function tbox(key, w, h, d, cx, cy, cz, o) {
@@ -4472,6 +4575,114 @@ function tgeo(key, geo, su, sv) {
   for (let i = 0; i < g.uv.length; i += 2) { g.uv[i] *= su || 1; g.uv[i + 1] *= sv || 1; }
   geo.dispose(); return g;
 }
+/* turn round any triangle that faces away from its own normals */
+function faceOut(g) {
+  const P = g.pos, N = g.nor, I = g.idx;
+  for (let i = 0; i < I.length; i += 3) {
+    const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    const d = (uy * vz - uz * vy) * (N[a] + N[b] + N[c]) + (uz * vx - ux * vz) * (N[a + 1] + N[b + 1] + N[c + 1]) + (ux * vy - uy * vx) * (N[a + 2] + N[b + 2] + N[c + 2]);
+    if (d < 0) { const t = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = t; }
+  }
+  return g;
+}
+/* any smooth sheet: f(u, v) gives the point, and the face looks along du × dv,
+   or the other way when flipped. su and sv are how many tiles it carries. */
+function tskin(key, f, nu, nv, su, sv, flip) {
+  const pos = [], nor = [], uv = [], idx = [], e = 1e-3, k = flip ? -1 : 1;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const u = i / nu, v = j / nv, p = f(u, v);
+    const a = f(Math.max(0, u - e), v), b = f(Math.min(1, u + e), v), c = f(u, Math.max(0, v - e)), d = f(u, Math.min(1, v + e));
+    const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2], bx = d[0] - c[0], by = d[1] - c[1], bz = d[2] - c[2];
+    let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.hypot(x, y, z);
+    /* where a sheet closes to a point there is no du to take. A normal of no
+       length is not a dark pixel, it is not a number, and the bloom and the
+       frame blend will carry one bad pixel across half the screen */
+    if (l < 1e-11) { x = 0; y = k; z = 0; l = 1; }
+    pos.push(p[0], p[1], p[2]); nor.push(k * x / l, k * y / l, k * z / l); uv.push(u * su, v * sv);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = j * (nu + 1) + i, b = a + 1, c = b + nu + 1, d = a + nu + 1;
+    if (flip) idx.push(a, c, b, a, d, c); else idx.push(a, b, c, a, c, d);
+  }
+  return { key: key, pos: pos, nor: nor, uv: uv, idx: idx };
+}
+/* squared timber following a curve: four flat faces and two ends */
+function tbar(key, pts, w, h, o) {
+  o = o || {};
+  const M = UVM[key] || [1, 1], n = pts.length, V = q => new THREE.Vector3(q[0], q[1], q[2]), P = pts.map(V), F = [];
+  let len = 0; const ru = pts[0][0] * .37 + pts[0][2] * .71;
+  for (let i = 0; i < n; i++) {
+    if (i) len += P[i].distanceTo(P[i - 1]);
+    const T = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize();
+    const B = o.side ? V(o.side) : new THREE.Vector3().crossVectors(T, new THREE.Vector3(0, 1, 0)).normalize();
+    F.push({ p: P[i], B: B, N: new THREE.Vector3().crossVectors(B, T).normalize(), T: T, l: len, k: o.taper ? o.taper(i / (n - 1)) : 1 });
+  }
+  const pos = [], nor = [], uv = [], idx = [];
+  const at = (f, b, m) => [0, 1, 2].map(a => f.p.getComponent(a) + f.B.getComponent(a) * b * f.k + f.N.getComponent(a) * m * f.k);
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach((s, q) => {
+    const base = pos.length / 3, W = (s[0] ? h : w) / 2;
+    F.forEach(f => [-1, 1].forEach(e => {
+      const c = s[0] ? at(f, s[0] * w / 2, e * h / 2) : at(f, e * w / 2, s[1] * h / 2), m = s[0] ? f.B : f.N, d = s[0] || s[1];
+      pos.push(c[0], c[1], c[2]); nor.push(m.x * d, m.y * d, m.z * d); uv.push(f.l / M[0] + ru, (e * W) / M[1] + q * .23 + ru);
+    }));
+    for (let i = 0; i < n - 1; i++) { const a = base + i * 2; if (q === 0 || q === 3) idx.push(a, a + 1, a + 3, a, a + 3, a + 2); else idx.push(a, a + 3, a + 1, a, a + 2, a + 3); }
+  });
+  [0, n - 1].forEach((i, q) => {
+    const f = F[i], d = q ? 1 : -1, base = pos.length / 3;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(c => { const p = at(f, c[0] * w / 2, c[1] * h / 2); pos.push(p[0], p[1], p[2]); nor.push(f.T.x * d, f.T.y * d, f.T.z * d); uv.push(c[0] * w / 2 / M[0], c[1] * h / 2 / M[1]); });
+    if (q) idx.push(base, base + 2, base + 1, base, base + 3, base + 2); else idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  return faceOut({ key: key, pos: pos, nor: nor, uv: uv, idx: idx });
+}
+/* a rope through these points, and the points of one that hangs */
+function trope(pts, r, n) {
+  const P = pts.map(q => new THREE.Vector3(q[0], q[1], q[2])), prof = [], N = n || 5; let len = 0;
+  for (let i = 1; i < P.length; i++) len += P[i].distanceTo(P[i - 1]);
+  for (let i = 0; i < N; i++) prof.push([Math.cos(i / N * TAU) * r, Math.sin(i / N * TAU) * r]);
+  return faceOut(tgeo('rope', sweepPoly(P, prof), 1, len / (r * 9)));
+}
+const hang = (a, b, sag, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) - sag * 4 * t * (1 - t), lerp(a[2], b[2], t) + (i % 2) * 1e-4]); } return o; };
+/* a pole between two points, round, thinner at the top if asked */
+function tpole(key, p, q, r0, r1, hs, rs) {
+  const X = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), len = X.length();
+  return seatPole(key, new THREE.CylinderGeometry(r1, r0, len, rs || 9, hs || 1), p, q, r0, len);
+}
+function seatPole(key, g, p, q, r0, len) {
+  const X = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), M = UVM[key] || [1, 1];
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2),
+    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), X.normalize()), new THREE.Vector3(1, 1, 1)));
+  /* grain runs up the pole, so the two axes of the lathe's own map change over */
+  const a = g.attributes.uv.array, ou = p[0] * .41 + p[2] * .77;
+  for (let i = 0; i < a.length; i += 2) { const u = a[i]; a[i] = a[i + 1] * len / M[0] + ou; a[i + 1] = u * Math.max(1, Math.round(r0 * TAU / M[1] * 2)) / 2 + ou; }
+  return tgeo(key, g);
+}
+/* a pile standing in the sea. The tide is painted into its vertices, so the
+   rings are spent where the tide is and not on what is under water */
+function tpile(p, q, r0, r1, rs) {
+  const g = new THREE.CylinderGeometry(1, 1, 1, rs, 7), a = g.attributes.position, h = q[1] - p[1];
+  const at = [0].concat([.02, .20, .36, .54, .80, 1.15].map(y => (y - p[1]) / h), 1);
+  for (let i = 0; i < a.count; i++) { const t = at[Math.round((a.getY(i) + .5) * 7)], r = lerp(r0, r1, t); a.setXYZ(i, a.getX(i) * r, t * h - h / 2, a.getZ(i) * r); }
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, at[Math.round(uv.getY(i) * 7)]);
+  return seatPole('wood', g, p, q, r0, h);
+}
+const tring = (x, y, z, R, r, rx) => tgeo('rope', new THREE.TorusGeometry(R, r, 4, 12).rotateX(rx === undefined ? Math.PI / 2 : rx).translate(x, y, z), R * TAU / (r * 9), 1);
+/* rope turned round a post, and a rope laid down on a deck in a flat coil */
+function wraps(T, x, y, z, R, n) { for (let i = 0; i < n; i++) T.add(tring(x, y + i * .047, z, R + .018, .026), .8 + (i % 2) * .15); }
+function coiled(T, x, y, z, s, rnd) {
+  for (let k = 0; k < 3; k++) for (let q = 0; q < 3 - (k > 1 ? 1 : 0); q++)
+    T.add(tring(x + (rnd() - .5) * .04, y + .03 + k * .052, z + (rnd() - .5) * .04, s * (.44 - q * .10 - k * .02), .030), .55 + rnd() * .3);
+}
+function boulder(r, rnd) {
+  const g = new THREE.SphereGeometry(r, 9, 7), p = g.attributes.position, sd = rnd() * 50, sx = .8 + rnd() * .5, sy = .55 + rnd() * .35;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r;
+    const k = 1 + .20 * Math.sin(x * 3.1 + sd) * Math.sin(y * 2.7 + sd * 1.3) + .15 * Math.sin(z * 4.3 + sd * .7 + x * 2) + .07 * Math.sin(y * 9 + z * 7 + sd);
+    p.setXYZ(i, x * r * k * sx, y * r * k * sy, z * r * k);
+  }
+  g.computeVertexNormals(); return g;
+}
+/* lay a map on flat ground by where it is, not by how it was made */
+function flatUV(g) { const M = UVM[g.key]; for (let i = 0, k = 0; i < g.pos.length; i += 3, k += 2) { g.uv[k] = g.pos[i] / M[0]; g.uv[k + 1] = g.pos[i + 2] / M[1]; } return g; }
 /* one opening off the sheet, in a plane facing `ry` */
 function tpane(cell, w, h, x, y, z, ry) {
   const c = Math.cos(ry || 0), s = Math.sin(ry || 0), e = .008;
@@ -4504,10 +4715,16 @@ function settle(T) {
   T.items.forEach(g => {
     const B = S[g.key] || (S[g.key] = { pos: [], nor: [], uv: [], col: [], glo: [], idx: [] });
     const base = B.pos.length / 3, tn = T.tint[g.key] || [1, 1, 1], t = g.t === undefined ? 1 : g.t;
-    const wall = g.key === 'boards' || g.key === 'plaster' || g.key === 'wood' || g.key === 'namako' || g.key === 'cloth';
+    const wall = !T.plain && (g.key === 'boards' || g.key === 'plaster' || g.key === 'wood' || g.key === 'namako' || g.key === 'cloth');
     for (let i = 0; i < g.pos.length; i += 3) {
       const x = g.pos[i], y = g.pos[i + 1], z = g.pos[i + 2], nx = g.nor[i], ny = g.nor[i + 1], nz = g.nor[i + 2];
-      let k = t;
+      let k = typeof t === 'function' ? t(x, y, z) : t, cr = tn[0], cg = tn[1], cb = tn[2];
+      if (T.tide !== undefined) {
+        /* what the tide does to anything left standing in it */
+        const q = (T.y + y - T.tide + .045 * Math.sin(x * 2.1 + z * 1.7) + .03 * Math.sin(z * 5.3 + x * 3.9)) / (T.tideK || 1);
+        const wet = 1 - smooth(.05, .40, q), weed = Math.exp(-Math.pow((q - .10) / .15, 2)), salt = Math.exp(-Math.pow((q - .52) / .08, 2));
+        k *= lerp(1, .30, wet) * (1 + .20 * salt); cr *= lerp(1, .74, weed); cg *= lerp(1, 1.16, weed); cb *= lerp(1, .58, weed);
+      }
       if (wall) {
         k *= .58 + .42 * smooth(-.1, 1.0, y);                                    /* splash */
         T.eaves.forEach(e => { if (y < e.y + .1 && z > e.z) k *= 1 - e.k * Math.exp(-Math.max(0, e.y - y) / e.s); });
@@ -4516,13 +4733,13 @@ function settle(T) {
       let gl = 0;
       if (g.key !== 'pane') for (const L of T.lights) {
         const vx = L.x - x, vy = L.y - y, vz = L.z - z, r2 = vx * vx + vy * vy + vz * vz + .02, r = Math.sqrt(r2);
-        const out = -(vx * L.nx + vz * L.nz) / r, inn = (vx * nx + vy * ny + vz * nz) / r;
+        const out = L.omni ? .5 : -(vx * L.nx + vz * L.nz) / r, inn = (vx * nx + vy * ny + vz * nz) / r;
         if (out > 0 && inn > -.15) gl += L.k * L.A * out * (inn * .87 + .13) / (Math.PI * r2 + L.A);
       }
       if (g.key === 'cloth') gl += g.back || 0;                                  /* lit through from behind */
       B.pos.push(T.x + x * T.c + z * T.s, T.y + y, T.z - x * T.s + z * T.c);
       B.nor.push(nx * T.c + nz * T.s, ny, -nx * T.s + nz * T.c);
-      B.col.push(tn[0] * k, tn[1] * k, tn[2] * k); B.glo.push(gl);
+      B.col.push(cr * k, cg * k, cb * k); B.glo.push(gl);
     }
     for (let i = 0; i < g.uv.length; i++) B.uv.push(g.uv[i]);
     for (let i = 0; i < g.idx.length; i++) B.idx.push(g.idx[i] + base);
@@ -4538,13 +4755,22 @@ function townMat(key) {
           wood:    () => lib('beamT', () => texBeam()),     boards: () => lib('boardsT', texBoards),
           plaster: () => lib('limeT', texLime),     tile:   () => lib('kawaraT', texKawara),
           eave:    () => lib('eaveT', texEave),     namako: () => lib('namakoT', texNamako),
-          stone:   () => lib('granite', () => texStone(17, { base: [50, 54, 62] }))
+          stone:   () => lib('granite', () => texStone(17, { base: [50, 54, 62] })),
+          ashlar:  () => lib('ashlarT', texAshlar),   paving: () => lib('pavingT', texPaving),
+          rope:    () => lib('ropeT', texRope),       thatch: () => lib('thatchT', texThatch), sail: () => lib('sailT', texSail)
         }[key](), [1, 1], {
           wood: { color: 0x9a9a9a, normal: .8, roughness: .88 }, boards: { color: 0x9a9a9a, normal: .9, roughness: .92 },
           plaster: { color: 0x909090, normal: .30, roughness: .97 }, tile: { color: 0x3f444d, normal: 1.0, roughness: .84 },
           eave: { color: 0x9a9a9a, normal: 0, roughness: .8 }, namako: { color: 0x9a9a9a, normal: .9, roughness: .8 },
-          stone: { color: 0x9aa2b2, normal: 1.1, roughness: .94 }
+          stone: { color: 0x9aa2b2, normal: 1.1, roughness: .94 },
+          ashlar: { color: 0x8d9098, normal: 1.2, roughness: .90 }, paving: { color: 0x676d7b, normal: .9, roughness: 1 },
+          rope: { color: 0x7a7268, normal: .8, roughness: .98 }, thatch: { color: 0x8c8678, normal: 1.0, roughness: .97 },
+          sail: { color: 0xb0aca4, normal: .5, roughness: .95 }
         }[key]);
+    if (key === 'paving') m.userData.env = .55;                /* there is rain standing in it */
+    /* cloth lets light through: the far side of a sail with the moon behind it
+       is never black */
+    if (key === 'sail') { m.side = THREE.DoubleSide; m.emissive = new THREE.Color().setRGB(.045, .047, .066); m.emissiveMap = m.map; }
     if (key === 'tile') m.userData.env = .24;
     m.vertexColors = true;
     m.onBeforeCompile = sh => {
@@ -4556,8 +4782,9 @@ function townMat(key) {
     return m;
   });
 }
-function raiseTown() {
-  for (const side in TOWN) for (const key in TOWN[side]) {
+function raiseSide(side, parent) {
+  const made = [];
+  for (const key in TOWN[side]) {
     const B = TOWN[side][key], g = new THREE.BufferGeometry(), f = (n, k, a) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
     f('position', 3, B.pos); f('normal', 3, B.nor); f('uv', 2, B.uv);
     if (key !== 'pane') f('color', 3, B.col);
@@ -4566,10 +4793,12 @@ function raiseTown() {
     const m = new THREE.Mesh(g, townMat(key));
     if (key === 'spill') m.renderOrder = 4;
     else if (key !== 'pane') { m.castShadow = key !== 'eave'; m.receiveShadow = true; }
-    m.matrixAutoUpdate = false; scene.add(m);
-    delete TOWN[side][key];
+    m.name = side + ':' + key; m.matrixAutoUpdate = false; parent.add(m); made.push(m);
   }
+  delete TOWN[side];
+  return made;
 }
+function raiseTown() { Object.keys(TOWN).forEach(side => raiseSide(side, scene)); }
 
 /* One plane of tile. P(t) walks it from the ridge to the eave, X(t) is how far
    it runs either side, and it comes with its boarding and the row of caps at
@@ -5242,301 +5471,343 @@ function buildLanterns() {
 }
 
 /* ------------------------------------------------------------- the boats
-   A wasen is sewn from planks and carries no frames of the European kind, so
-   she keeps one continuous curve fore and aft. The sections are solved rather
-   than modelled: beam falls off along the keel, the gunwale lifts toward the
-   ends, and the bottom is nearly flat amidships because these are boats built
-   to take the ground at low tide and sit upright on it.
+   A Japanese hull is not bent round frames, it is edge-joined out of a few
+   very wide planks: a flat bottom, a lower strake flaring out from it, and an
+   upper one standing nearly straight on that, with a hard line where the two
+   meet. So that is how it is described here — four curves down each side,
+   given at stern, middle and bow — and everything bolted to her is solved
+   from the same four, which is why the beams come out through her sides where
+   they should and the floor stops at the planking.
 
-   `stern` is what stops her being a canoe. A tenmasen comes to a point
-   forward and stops on a raked transom aft, and a hull that tapers to nothing
-   at both ends reads as a dugout from any angle — so the after sections keep
-   a fraction of their beam and the flat is closed with a transom of its own. */
-function hullGeo(len, beam, depth, stern) {
-  const NS = 30, NU = 12, ST = stern === undefined ? .46 : stern;
-  const pos = [], uv = [], idx = [];
-  const widthAt = t => (t >= 0 ? Math.pow(Math.cos(t * Math.PI / 2), .55)
-                               : Math.max(ST, Math.pow(Math.cos(t * Math.PI / 2), .70)));
-  for (let i = 0; i <= NS; i++) {
-    const t = i / NS * 2 - 1;
-    const wf = widthAt(t);
-    const sheer = .34 * Math.pow(Math.abs(t), 2.1) * depth * (t < 0 ? .72 : 1);
-    for (let j = 0; j <= NU; j++) {
-      const sgn = j / NU * 2 - 1;
-      pos.push(sgn * beam * .5 * wf, sheer - depth * (1 - Math.pow(Math.abs(sgn), 1.9)), t * len * .5);
-      uv.push(j / NU, i / NS);
-    }
-  }
-  for (let i = 0; i < NS; i++) for (let j = 0; j < NU; j++) {
-    const a = i * (NU + 1) + j, b = a + 1, c = a + NU + 2, d = a + NU + 1;
-    idx.push(a, b, c, a, c, d);
-  }
-  /* the transom: a fan closing the aftmost section back on its own centre */
-  const base = pos.length / 3;
-  const wf = widthAt(-1), sheer = .34 * depth * .72;
-  pos.push(0, sheer - depth * .55, -len * .5); uv.push(.5, .5);
-  for (let j = 0; j <= NU; j++) {
-    const sgn = j / NU * 2 - 1;
-    pos.push(sgn * beam * .5 * wf, sheer - depth * (1 - Math.pow(Math.abs(sgn), 1.9)), -len * .5);
-    uv.push(j / NU, 0);
-  }
-  for (let j = 0; j < NU; j++) idx.push(base, base + 1 + j + 1, base + 1 + j);
-
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+   t runs 0 at the stern to 1 at the bow. */
+function hullForm(H) {
+  const at = t => {
+    const a = t < H.m, e = a ? (H.m - t) / H.m : (t - H.m) / (1 - H.m), q = (r, p) => lerp(r[1], a ? r[0] : r[2], Math.pow(e, p[a ? 0 : 1]));
+    return { wg: q(H.wg, H.pw), wc: q(H.wc, H.pc), wb: q(H.wb, H.pc), yg: q(H.yg, H.py), yc: q(H.yc, H.py), yb: q(H.yb, H.py),
+      z0: (t - .5) * H.L, fr: H.rake * smooth(.50, 1, t) - H.tuck * (1 - smooth(0, .32, t)) };
+  };
+  const zAt = (t, y) => { const o = at(t); return o.z0 + (y - o.yb) * o.fr; };
+  /* how far out her side is at height y, inside the planking */
+  const half = (t, y) => { const o = at(t); return y < o.yc ? lerp(o.wb, o.wc, sat((y - o.yb) / (o.yc - o.yb))) : lerp(o.wc, o.wg, sat((y - o.yc) / (o.yg - o.yc))); };
+  /* v: 0 the bottom edge, 1 the knuckle, 2 the rail */
+  const P = (t, v, s, out) => {
+    const o = at(t), lo = v < 1, k = lo ? v : v - 1;
+    const x = lo ? lerp(o.wb, o.wc, k) : lerp(o.wc, o.wg, k), y = lo ? lerp(o.yb, o.yc, k) : lerp(o.yc, o.yg, k);
+    return [s * Math.max(.004, x + (out || 0) * smooth(0, .12, 1 - t)), y, o.z0 + (y - o.yb) * o.fr];
+  };
+  return { at: at, zAt: zAt, half: half, P: P, H: H };
+}
+/* the shell of her, with everything that is part of the shell */
+function planked(T, F, o) {
+  const H = F.H, th = o.th, g1 = H.L / 2.4, n = o.n || 26, up = o.up || 1, dn = o.dn || .62, line = o.rail;
+  T.add(tskin('boards', (u, v) => { const a = F.at(u); return [(v * 2 - 1) * a.wb, a.yb, a.z0]; }, n, 2, g1, .4, false), dn);
+  [-1, 1].forEach(s => {
+    T.add(tskin('boards', (u, v) => F.P(u, v * .999, s, 0), n, 4, g1, o.v1, s > 0), dn);
+    /* the upper strake stands a plank's thickness proud of the lower, and that
+       step is the line you actually see down her side */
+    T.add(tskin('boards', (u, v) => F.P(u, 1 + v, s, th * .8 * (1 - v * .4) + Math.sin(v * Math.PI) * th * .5), n, 4, g1, o.v2, s > 0), up);
+    T.add(tskin('boards', (u, v) => { const a = F.P(u, 1, s, 0), b = F.P(u, 1, s, th * .8); return [lerp(a[0], b[0], v), a[1] - .001, a[2]]; }, n, 1, g1, .02, s < 0), .4);
+    T.add(tskin('boards', (u, v) => F.P(u, v * 1.999, s, -th), n, 5, g1, o.v1 + o.v2, s < 0), up * .72);
+    const run = (v, out, dy) => { const p = []; for (let i = 0; i <= n; i++) { const q = F.P(i / n, v, s, out); p.push([q[0], q[1] + (dy || 0), q[2]]); } return p; };
+    T.add(tbar('wood', run(2, -th * .3, line * .25), line * 1.7, line), up * 1.12);
+    (o.rub || [1.66]).forEach(v => T.add(tbar('wood', run(v, th * 1.5, 0), line * .7, line * .85), up * .74));
+  });
+  /* the transom, set in a little from the ends of the planks so they run on
+     past it, and the heavy beam across the top the oar is worked from */
+  const tt = o.tt || .045, a = F.at(tt), pt = (x, y) => [x, y, a.z0 + (y - a.yb) * a.fr];
+  [[1, 0], [-1, .05]].forEach(q => {
+    const f = (lo, hi, y0, y1) => (u, v) => { const w = lerp(lo, hi, v) - .01, p = pt((u * 2 - 1) * w, lerp(y0, y1, v)); p[2] += q[1]; return p; };
+    T.add(tskin('boards', f(a.wb, a.wc, a.yb, a.yc), 2, 3, a.wc * 2 / 2.4, (a.yc - a.yb) / 2.4, q[0] > 0), up * .80);
+    T.add(tskin('boards', f(a.wc, a.wg, a.yc, a.yg), 2, 3, a.wg * 2 / 2.4, (a.yg - a.yc) / 2.4, q[0] > 0), up * .92);
+  });
+  /* the stem: one heavy timber, raked, standing well up over the rail */
+  const b = F.at(1), y0 = b.yb - .04, y1 = b.yg + o.stem, pts = [];
+  for (let i = 0; i <= 7; i++) { const y = lerp(y0, y1, i / 7); pts.push([0, y, b.z0 + (y - b.yb) * b.fr + .02 + .10 * Math.pow(i / 7, 3) * o.stem]); }
+  T.add(tbar('wood', pts, o.sw, o.sw * 1.5, { side: [1, 0, 0] }), up * .82);
+  const e = pts[7], d = pts[6], cap = .17 * (y1 - y0);
+  T.add(tstick('wood', [0, e[1] - cap * .8, lerp(e[2], d[2], .8 * cap / (e[1] - d[1]))], [0, e[1] + .02, e[2] + .012], o.sw * 1.14, o.sw * 1.68), .16);   /* its copper cap, gone black */
+  /* beams right through her sides */
+  (o.beams || []).forEach(t => { const q = F.at(t), y = q.yg - line * 1.9; T.add(tstick('wood', [-q.wg - th * 1.9, y, F.zAt(t, y)], [q.wg + th * 1.9, y, F.zAt(t, y)], line * 1.7, line * 1.9), up * .9); });
 }
 
-/* The boards across her at height y, cut to the inside of the shell: the
-   section hullGeo() builds is y = sheer − D·(1 − |s|^1.9), so the width at y
-   is solved straight from it, and held a little inside so no edge shows
-   through her side. */
-function soleGeo(len, beam, depth, stern, y) {
-  const NS = 30, ST = stern;
-  const widthAt = t => (t >= 0 ? Math.pow(Math.cos(t * Math.PI / 2), .55)
-                               : Math.max(ST, Math.pow(Math.cos(t * Math.PI / 2), .70)));
-  const pos = [], nrm = [], uv = [], idx = [];
-  for (let i = 0; i <= NS; i++) {
-    const t = -.985 + i / NS * 1.955;
-    const sheer = .34 * Math.pow(Math.abs(t), 2.1) * depth * (t < 0 ? .72 : 1);
-    const f = Math.max(0, 1 - (sheer - y) / depth);
-    const hw = Math.max(0, Math.pow(f, 1 / 1.9) * beam * .5 * widthAt(t) * .95 - .02);
-    pos.push(-hw, y, t * len * .5, hw, y, t * len * .5);
-    nrm.push(0, 1, 0, 0, 1, 0);
-    uv.push(.5 - hw / beam, (t + 1) * .5, .5 + hw / beam, (t + 1) * .5);
-  }
-  for (let i = 0; i < NS; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  return g;
-}
-
+const WASEN = { L: 6.7, m: .40, wg: [.72, 1.02, .055], wc: [.58, .86, .045], wb: [.40, .56, .035], pw: [1.9, 2.4], pc: [1.8, 2.0],
+  yg: [.24, 0, .58], yc: [-.26, -.42, .02], yb: [-.74, -.92, -.54], py: [2, 2.3], rake: .95, tuck: .22 };
 const BOATS = [];
+/* the lines she is held by: one buffer for the harbour, the boat's end of
+   every line carried along with her and the shore's end left where it is */
+const LINES = { items: [], attr: null, base: null };
+
+function chochinLamp(g, x, y, z, k, seed) {
+  const mat = lib('boatLamp', () => new THREE.MeshBasicMaterial({ map: tx(texChochin(11)), color: hdr(1.55, 1.02, .55), fog: true, toneMapped: false }));
+  const geo = lib('boatLampGeo', () => {
+    const pr = [];
+    for (let i = 0; i <= 11; i++) { const t = i / 11; pr.push(new THREE.Vector2(.155 * Math.sin(Math.PI * (.10 + t * .82)) + .028, -t * .36)); }
+    return new THREE.LatheGeometry(pr, 14);
+  });
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = seed || 0; m.scale.setScalar(k); g.add(m);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * k, 2.1 * k), lib('boatHalo', () => new THREE.MeshBasicMaterial({
+    map: tx(texGlow('rgba(255,184,104,.80)', 'rgba(255,140,62,.20)')), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .22 })));
+  halo.position.set(x, y - .18 * k, z); halo.renderOrder = 4; halo.userData.billboard = true; g.add(halo);
+}
+
 function buildBoat(x, z, head, scale, seed, o) {
   o = o || {};
-  const rnd = mulberry32(seed);
-  /* One material for every hull in the harbour, and a shader that reads the
-     waterline off object height. hullGeo() puts the gunwale at y = 0, and the
-     group floats at a fixed freeboard, so the water is always at y = −0.42 in
-     this space whatever the boat's scale — which means the wet band, the
-     weed on it and the gloss it carries can all be solved in the fragment
-     rather than modelled as a second strake. */
-  const hullMat = lib('hullMat', () => {
-    const m = surface(lib('hullWood', () => texWood(59, { boards: 5, base: [34, 27, 22] })),
-      [1.6, 1.0], { color: 0x8a7a6a, normal: 1.25, roughness: .95,
-        physical: true, clearcoat: .04, ccRough: .28 });
-    m.side = THREE.DoubleSide;
-    m.onBeforeCompile = sh => {
-      sh.vertexShader = 'varying float vHy;\n' + sh.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHy = position.y;\n');
-      /* the outside of her only: hullGeo() winds the shell to face outward,
-         so a back face is the inside of the boat, and the inside is dry —
-         a gloss band down there is what made her read as half full */
-      const band =
-        '  float dry  = gl_FrontFacing ? 1.0 : 0.0;\n' +
-        '  float wet  = smoothstep(-0.36, -0.56, vHy) * dry;\n' +
-        '  float line = exp(-pow((vHy + 0.50)/0.050, 2.0)) * dry;\n';
-      sh.fragmentShader = 'varying float vHy;\n' + sh.fragmentShader
-        .replace('#include <map_fragment>',
-          '#include <map_fragment>\n' + band +
-          /* pitch and weed below, and the hard stain the water leaves at rest */
-          '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055,0.070,0.062), wet*0.80);\n' +
-          '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.130,0.155,0.095), line*0.55);\n')
-        .replace('#include <roughnessmap_fragment>',
-          '#include <roughnessmap_fragment>\n' +
-          '  roughnessFactor = mix(roughnessFactor, 0.20, wet);\n')
-        /* and the water still on her planking, as a coat over the wood */
-        .replace('#include <lights_physical_fragment>',
-          '#include <lights_physical_fragment>\n' +
-          '  material.clearcoat = mix(0.04, 0.80, wet);\n' +
-          '  material.clearcoatRoughness = mix(0.28, 0.06, wet);\n');
-    };
-    return m;
-  });
-  const post = lib('boatPost', () => surface(lib('postWood', () => texBeam({ upright: true, tone: .40 })),
-    [1, 2], { color: 0x7a6b62, normal: 1 }));
-  const g = new THREE.Group();
+  const rnd = mulberry32(seed), F = hullForm(WASEN), at = F.at, T = plot(0, 0, 0, 0, 'boat' + seed), side = x >= 0 ? 1 : -1;
+  /* her own age: from nearly new cedar to silver */
+  const age = o.age === undefined ? rnd() : o.age, c0 = [1.12, .92, .76], c1 = [.92, .93, .95], mixc = k => c0.map((v, i) => lerp(v, c1[i], age) * k);
+  T.plain = true; T.tide = -.46; T.tideK = .42; T.tint.boards = mixc(.86); T.tint.wood = mixc(.80); T.tint.thatch = [1, .96, .90];
+  const ZC = -.78;                                                    /* the canopy's middle */
+  if (o.cabin !== false) T.lights.push({ x: 0, y: .62, z: ZC - .55, nx: 0, nz: 0, A: .20, k: 1.9, omni: 1 });
+  else T.lights.push({ x: 0, y: .60, z: -2.55, nx: 0, nz: 0, A: .14, k: 1.3, omni: 1 });
 
-  const L = 7.4, B = 2.15, D = 1.05;
-  const hull = new THREE.Mesh(hullGeo(L, B, D, .46), hullMat);
-  hull.castShadow = true; g.add(hull);
+  planked(T, F, { th: .034, v1: .20, v2: .20, rail: .068, stem: .46, sw: .125, beams: [.235, .47, .715], up: 1, dn: .60 });
 
-  /* Everything bolted to her is one buffer. A boat is a dozen small sticks
-     and each one on its own is a draw call for something the size of a plank. */
-  const fit = [];
-  const widthAt = t => (t >= 0 ? Math.pow(Math.cos(t * Math.PI / 2), .55)
-                               : Math.max(.46, Math.pow(Math.cos(t * Math.PI / 2), .70)));
-  /* the gunwale, which is what actually draws the sheer against a dark sea */
-  for (let i = 0; i <= 28; i++) {
-    const t = i / 28 * 2 - 1, wf = widthAt(t);
-    const sh2 = .34 * Math.pow(Math.abs(t), 2.1) * D * (t < 0 ? .72 : 1);
-    [-1, 1].forEach(sd => fit.push(new THREE.BoxGeometry(.15, .14, L / 28)
-      .translate(sd * B * .5 * wf, sh2, t * L * .5)));
-  }
-  /* three thwarts, and the frames under them — this is what you see when you
-     look down into a boat, and an empty shell is what makes one read as a toy */
-  [-.24, .06, .34].forEach(t => {
-    const wf = widthAt(t);
-    fit.push(new THREE.BoxGeometry(B * wf - .12, .10, .34)
-      .translate(0, -.30 + .34 * Math.pow(Math.abs(t), 2.1) * D, t * L * .5));
+  /* ribs, the floor laid loose across them, and a short deck at each end */
+  const SOLE = -.37;
+  for (let t = .13; t < .86; t += .088) [-1, 1].forEach(s => {
+    const h0 = F.half(t, SOLE), h1 = F.half(t, at(t).yg - .09);
+    T.add(tstick('wood', [s * (h0 - .055), SOLE - .02, F.zAt(t, SOLE)], [s * (h1 - .062), at(t).yg - .09, F.zAt(t, at(t).yg - .09)], .055, .05), .62);
   });
-  for (let k = -3; k <= 3; k++) {
-    const t = k / 7.5, wf = widthAt(t);
-    fit.push(new THREE.BoxGeometry(B * wf - .06, .09, .12)
-      .translate(0, -D * .88, t * L * .5));
+  for (let q = -2.45; q < 2.35;) {
+    const w = .15 + rnd() * .07, t = q / WASEN.L + .5, h = Math.min(F.half(t, SOLE), F.half(Math.min(1, t + w / WASEN.L), SOLE)) - .045;
+    if (h > .08) T.add(tbox('wood', h * 2, .028, w - .014, (rnd() - .5) * .012, SOLE + rnd() * .010, q + w / 2), .70 + rnd() * .42);
+    q += w;
   }
-  /* the keelson and the two bilge stringers she is actually built around */
-  fit.push(new THREE.BoxGeometry(.16, .12, L * .86).translate(0, -D + .05, 0));
-  /* Floorboards. She floats with her waterline 0.52 below the rail and her
-     keel 1.05 below it, so an open shell has the sea standing inside her at
-     half depth, and from the quay every one of them looked swamped. A wasen
-     is decked with loose boards laid on her frames, and they sit above the
-     water: the sea under them is hidden by them, the way it is in a real one. */
-  const sole = new THREE.Mesh(lib('soleGeo', () => soleGeo(L, B, D, .46, -.40)),
-    lib('soleMat', () => surface(lib('hullWood', () => texWood(59, { boards: 5, base: [34, 27, 22] })),
-      [1.4, 2.2], { color: 0x8f8070, normal: 1.0, roughness: .92 })));
-  sole.receiveShadow = true; g.add(sole);
-  /* the stem post, standing proud at the bow the way a working boat's does */
-  fit.push(new THREE.BoxGeometry(.16, .74, .34).translate(0, .18, L * .47));
-  g.add(new THREE.Mesh(mergeGeos(fit), post));
+  const deck = (t0, t1, dy, k) => T.add(tskin('boards', (u, v) => { const t = lerp(t0, t1, v), y = at(t).yg - dy, h = F.half(t, y) - .03; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 2, 6, .55, (t1 - t0) * WASEN.L / 2.4, true), k);
+  deck(.80, .975, .085, .95); deck(.055, .165, .13, .90);
+  /* the crossbeam at the stern, and the pin the oar turns on */
+  { const y = at(.075).yg + .035, zz = F.zAt(.075, y); T.add(tbox('wood', at(.075).wg * 2 + .44, .10, .13, 0, y, zz), 1.05); T.add(tpole('wood', [-.34, y, zz], [-.34, y + .15, zz], .022, .018, 1, 7), .35); }
 
   if (o.cabin !== false) {
-    /* The woven canopy: hoops with a mat stretched over them. Both parts have
-       to be turned deliberately. A torus is born lying in XY, which is already
-       the arch across her beam — turning it puts the arch fore-and-aft, and
-       the boat ends up carrying a crate. And a cylinder is born up the Y axis
-       with its open sector starting at +X, so laying it along the keel with
-       rotateX leaves the sector facing sideways: the half that must survive
-       is the one over the top, which after that turn is theta from π/2 to
-       3π/2. Both were wrong, and a canopy is unmistakable when it is. */
-    const CR2 = .74, CL = L * .26;
-    const cs = [];
-    for (let k = -2; k <= 2; k++)
-      cs.push(new THREE.TorusGeometry(CR2, .040, 5, 16, Math.PI)
-        .translate(0, -.02, -L * .12 + k * (CL / 4)));
-    g.add(new THREE.Mesh(mergeGeos(cs), post));
-    const canopy = new THREE.Mesh(
-      new THREE.CylinderGeometry(CR2, CR2, CL, 18, 1, true, Math.PI / 2, Math.PI)
-        .rotateX(Math.PI / 2).translate(0, -.02, -L * .12),
-      lib('matMat', () => new THREE.MeshStandardMaterial({
-        map: tx(texMat()), color: 0x8b8168, roughness: .99, side: THREE.DoubleSide })));
-    canopy.castShadow = true; g.add(canopy);
-  }
-  if (o.mast !== false) {
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.075, .105, 5.6, 8), post);
-    mast.position.set(0, 2.5, L * .10); mast.castShadow = true; g.add(mast);
-    /* the sail, furled to its yard and lashed at three points */
-    const furl = new THREE.Mesh(new THREE.CylinderGeometry(.21, .19, 2.9, 9),
-      lib('sailMat', () => new THREE.MeshStandardMaterial({
-        map: tx(texMat()), color: 0xbdb49e, roughness: 1 })));
-    furl.rotation.z = Math.PI / 2; furl.position.set(0, 4.4, L * .10); g.add(furl);
-    const lash = [];
-    [-.95, 0, .95].forEach(dx => lash.push(new THREE.TorusGeometry(.23, .022, 4, 10)
-      .rotateY(Math.PI / 2).translate(dx, 4.4, L * .10)));
-    /* and the halyard, running from the yard down to the foot of the mast */
-    lash.push(new THREE.CylinderGeometry(.018, .018, 2.0, 4).translate(.10, 3.4, L * .10 + .12));
-    g.add(new THREE.Mesh(mergeGeos(lash), post));
-  }
-  /* the sculling oar, shipped over the transom where it lives */
-  const ro = [];
-  ro.push(new THREE.CylinderGeometry(.045, .055, 3.6, 6)
-    .rotateX(Math.PI / 2 - .16).rotateY(.18).translate(-.34, .12, -L * .30));
-  ro.push(new THREE.BoxGeometry(.05, .30, 1.1)
-    .rotateX(-.16).rotateY(.18).translate(-.62, -.22, -L * .62));
-  g.add(new THREE.Mesh(mergeGeos(ro), post));
-
-  /* the stern lamp: every boat in the harbour keeps one lit, and it is a
-     small chōchin rather than a bulb */
-  const lampMat = lib('boatLamp', () => new THREE.MeshBasicMaterial({
-    map: tx(texChochin(11)), color: hdr(1.75, 1.08, .54), fog: true, toneMapped: false }));
-  const lampGeo = lib('boatLampGeo', () => {
-    const pr = [];
-    for (let i = 0; i <= 9; i++) {
-      const t = i / 9;
-      pr.push(new THREE.Vector2(.155 * Math.sin(Math.PI * (.10 + t * .82)) + .028, -t * .34));
+    /* a canopy of sedge mats over bent bamboo: four mats, lapped like tiles,
+       each one sagging between its hoops and none cut straight */
+    const W = .93, HC = .92, CL = 2.45, arch = (r, th, yb) => [-Math.cos(th) * (W + r), yb + Math.pow(Math.sin(th), .72) * (HC + r)];
+    const rim = zz => at(zz / WASEN.L + .5).yg + .02;
+    for (let i = 0; i <= 5; i++) {
+      const zz = ZC - CL / 2 + i * CL / 5, p = [];
+      for (let q = 0; q <= 14; q++) { const a = arch(-.022, q / 14 * Math.PI, rim(zz)); p.push([a[0], a[1], zz + q * 1e-4]); }
+      T.add(tbar('wood', p, .034, .026, { side: [0, 0, 1] }), .92);
     }
-    return new THREE.LatheGeometry(pr, 12);
-  });
-  const lamp = new THREE.Mesh(lampGeo, lampMat);
-  lamp.position.set(0, .60, -L * .40); g.add(lamp);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3),
-    new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(255,166,88,.85)', 'rgba(255,96,32,.24)')),
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .32 }));
-  halo.position.set(0, .44, -L * .40); halo.renderOrder = 4; halo.userData.billboard = true; g.add(halo);
-  /* the pole a flat-bottomed boat is actually moved with, stowed along the
-     gunwale — a cylinder is built up the Y axis, so left unrotated it stands
-     five metres straight down through her bottom */
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, 5.2, 6), post);
-  pole.position.set(B * .30, .16, -L * .04);
-  pole.rotation.set(Math.PI / 2 - .05, 0, .06); g.add(pole);
+    [.18, .5, .82].forEach(u => { const p = []; for (let q = 0; q <= 5; q++) { const zz = ZC - CL / 2 - .06 + q * (CL + .12) / 5, a = arch(-.045, u * Math.PI, rim(zz)); p.push([a[0], a[1], zz]); } T.add(tbar('wood', p, .026, .026), .85); });
+    const M = 4, ml = CL / M + .16;
+    for (let i = 0; i < M; i++) {
+      const z0 = ZC - CL / 2 + i * CL / M - .08, r0 = .012 + (i % 2) * .023, a = seed, end = [.012 + rnd() * .03, .985 - rnd() * .03];
+      const f = d => (u, v) => {
+        const th = lerp(end[0], end[1], u) * Math.PI, zz = z0 + v * ml + .018 * Math.sin(u * 23 + a) * (v - .5) * 2;
+        const sag = -.020 * Math.pow(Math.sin((zz - ZC) / CL * 5 * Math.PI), 2) + .012 * Math.sin(u * 17 + a) * Math.sin(zz * 6 + a), q = arch(r0 + sag + d, th, rim(clamp(zz, -2.2, 1)));
+        return [q[0], q[1], zz];
+      };
+      T.add(tskin('thatch', f(.026), 26, 5, 3.0, ml / .95, true), .80 + rnd() * .34);
+      T.add(tskin('thatch', f(0), 18, 3, 3.0, ml / .95, false), .62);
+      [0, 1].forEach(e => T.add(tskin('thatch', (u, v) => f(v * .026)(u, e), 26, 1, 3.0, .03, e === 1), .66));
+    }
+    [-1, 1].forEach(s => T.add(trope([[s * .98, rim(ZC) + .10, ZC - CL / 2], [s * .99, rim(ZC) + .11, ZC], [s * .98, rim(ZC) + .10, ZC + CL / 2]], .012), .8));
+  }
 
-  /* Freeboard. hullGeo() puts the gunwale at local y = 0 and the keel at
-     −D, so a group sitting at the waterline is a boat with her rail exactly
-     awash — which is what these were: swamped, and settling by the head every
-     time a wave passed. A working wasen this size floats with about half a
-     metre of side showing, so that is where the group rides and the remaining
-     0.53 is her draft. */
-  const free = .52 * scale;
+  if (o.mast !== false) {
+    const zm = 1.12, foot = SOLE, head2 = 4.75;
+    T.add(tpole('wood', [0, foot, zm], [0, head2, zm - .10], .078, .046, 4, 9), .98);
+    T.add(tbox('wood', .24, .10, .24, 0, foot + .05, zm), .6);
+    /* the sail, dropped and rolled on its yard, slung fore-and-aft out of the
+       way and tied off wherever there was a hand and a piece of line */
+    const A = [-.46, 3.28, zm - 1.30], B = [.50, 3.74, zm + 1.32], X = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]), len = X.length(); X.normalize();
+    const Z = new THREE.Vector3().crossVectors(X, new THREE.Vector3(0, 1, 0)).normalize(), Y = new THREE.Vector3().crossVectors(Z, X), ties = [.10, .27, .46, .63, .80, .92];
+    T.add(tpole('wood', A, B, .040, .034, 1, 7), .9);
+    T.add(tskin('sail', (u, v) => {
+      const an = v * TAU, pinch = ties.reduce((m, q) => Math.min(m, Math.abs(u - q)), 1), r = (.092 + .026 * smooth(0, .05, pinch) + .016 * Math.sin(u * 41 + an * 2) + .012 * Math.sin(an * 5 + u * 13)) * smooth(-.02, .05, u) * smooth(1.02, .95, u);
+      const cy = -.085 - .045 * Math.sin(u * Math.PI), a = Math.cos(an) * r + cy, b = Math.sin(an) * r * .86, w = lerp(.03, .97, u) * len;
+      return [A[0] + X.x * w + Y.x * a + Z.x * b, A[1] + X.y * w + Y.y * a + Z.y * b, A[2] + X.z * w + Y.z * a + Z.z * b];
+    }, 44, 10, .30, .20, true), .56);
+    ties.forEach(q => { const w = lerp(.03, .97, q) * len, cx = A[0] + X.x * w, cy = A[1] + X.y * w - .06, cz = A[2] + X.z * w;
+      const g = new THREE.TorusGeometry(.098, .012, 4, 12); g.applyMatrix4(new THREE.Matrix4().makeBasis(Z, Y, X).setPosition(cx, cy, cz)); T.add(tgeo('rope', g, 6, 1), .8); });
+    const top = [0, head2 - .06, zm - .10], bowT = at(.965), y1 = bowT.yg + .22;
+    T.add(trope([top, [0, y1, F.zAt(.985, y1)]], .013, 4), .75);
+    [-1, 1].forEach(s => { const q = at(.13); T.add(trope([top, [s * q.wg, q.yg + .05, F.zAt(.13, q.yg)]], .013, 4), .75); });
+    T.add(trope(hang([.02, head2 - .3, zm - .06], [.12, SOLE + .25, zm + .14], .0, 4), .012, 4), .75);
+  }
+
+  /* the sculling oar: two lengths scarfed together at a slight angle, resting
+     on its pin with the blade trailing in the water */
+  T.add(tpole('wood', [.10, .92, -1.55], [-.40, .28, -3.35], .034, .040, 1, 8), .95);
+  T.add(tbar('wood', [[-.36, .33, -3.20], [-.52, -.10, -4.10], [-.70, -.62, -5.05]], .15, .034, { taper: t => .42 + .58 * smooth(0, .45, t) }), .80);
+  T.add(trope(hang([.08, .88, -1.62], [.30, SOLE + .04, -1.75], .0, 3), .010, 4), .7);
+  /* poles and a boathook stowed along her side */
+  [[.70, .055, .030], [.80, .10, .024], [.62, .11, .022]].forEach((q, i) => T.add(tpole('wood', [q[0], q[1] - .02, -2.35 + i * .25], [q[0] * .72, q[1] + .30, 2.45 + i * .12], q[2], q[2] * .8, 2, 7), 1.02 - i * .14));
+
+  /* working gear, and it is different in each of them */
+  const inb = (kind, px, pz) => {
+    if (kind === 0) tub(T, px, SOLE + .02, pz, .40 + rnd() * .08, rnd);
+    else if (kind === 1) coiled(T, px, SOLE + .02, pz, .60, rnd);
+    else if (kind === 2) box(T, px, SOLE + .02, pz, .50, (rnd() - .5) * .7, rnd);
+    else {                                                            /* a net, dropped in a heap */
+      const a = rnd() * 9;
+      T.add(tskin('rope', (u, v) => { const an = u * TAU, r = .40 * (1 + .16 * Math.sin(an * 3 + a) + .08 * Math.sin(an * 7 + a)) * Math.cos(v * Math.PI / 2);
+        return [px + Math.cos(an) * r, SOLE + .02 + .27 * Math.pow(Math.sin(v * Math.PI / 2), .8) * (1 + .20 * Math.sin(an * 4 + v * 6 + a)), pz - Math.sin(an) * r * 1.15]; }, 26, 7, 9, 5, false), .50);
+      for (let q = 0; q < 5; q++) T.add(tgeo('wood', new THREE.SphereGeometry(.045, 7, 5).translate(px + (rnd() - .5) * .5, SOLE + .22 + rnd() * .06, pz + (rnd() - .5) * .5)), 1.5);
+    }
+  };
+  const kinds = o.gear || [3, 0, 1];
+  inb(kinds[0], .04, .82 + (o.mast !== false ? .95 : 0)); inb(kinds[1], -.34, o.mast !== false ? .55 : 1.62);
+  if (o.cabin === false) { inb(kinds[2], .26, -.62); inb(3, -.10, -1.42); }
+  { const q = at(.90); coiled(T, 0, q.yg - .07, F.zAt(.89, q.yg), .34, rnd); }
+
+  settle(T);
+  const g = new THREE.Group(); raiseSide('boat' + seed, g);
+  if (o.cabin !== false) chochinLamp(g, .40, .88, ZC - 1.16, .86, seed);
+  else { const y = at(.10).yg; chochinLamp(g, 0, y + .72, -2.55, .85, seed); }
+  if (o.cabin === false) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .95, 6).translate(0, .52, -2.62), lib('lampStaff', () => new THREE.MeshStandardMaterial({ color: 0x2a211c, roughness: .9 }))); g.add(h); }
+
+  /* the waterline is half a metre under her rail, which is about a third of
+     her depth in the water: a light boat, riding like one */
+  const free = .45 * scale;
   g.position.set(x, free, z);
   /* yaw first, then the pitch and roll the water gives her — in the default
      order the heading is applied last and a moored boat rolls about the
      channel instead of about her own keel */
-  g.rotation.order = 'YXZ';
-  g.rotation.y = head;
-  g.scale.setScalar(scale);
-  scene.add(g);
-  /* where she is sampled: most of the way to bow and stern, and out to the
-     bilge on either side — the water under a seven-metre hull is not the
-     water under her middle */
-  BOATS.push({ g: g, x: x, z: z, head: head, free: free, roll: .80 + rnd() * .22, ph: rnd() * TAU,
-    hl: L * .5 * scale * .80, hb: B * .5 * scale * .88, y: null, p: 0, r: 0 });
+  g.rotation.order = 'YXZ'; g.rotation.y = head; g.scale.setScalar(scale);
+  scene.add(g); g.updateMatrixWorld(true);
+  const B = { g: g, x: x, z: z, head: head, free: free, roll: .80 + rnd() * .22, ph: rnd() * TAU,
+    hl: WASEN.L * .42 * scale, hb: .92 * scale, y: null, p: 0, r: 0 };
+  BOATS.push(B);
 
-  /* the mooring: a line from the bow to whichever mole she is tied against,
-     hanging in its own catenary because a rope drawn straight is a wire */
-  const bow = new THREE.Vector3(Math.sin(head) * L * .46 * scale + x, free + .30 * scale,
-                                Math.cos(head) * L * .46 * scale + z);
-  const side = x >= 0 ? 1 : -1;
-  const post2 = new THREE.Vector3(side * (MOLE_X + .6), MOLE_Y + .5, z + 1.6);
-  const segs = [];
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
-  const A = new THREE.Vector3(), Bv = new THREE.Vector3(), Dv = new THREE.Vector3(), P = new THREE.Vector3();
-  const drop = .34 * bow.distanceTo(post2) * .25;
-  for (let i = 0; i < 9; i++) {
-    const t0 = i / 9, t1 = (i + 1) / 9;
-    A.lerpVectors(bow, post2, t0); A.y -= drop * (1 - Math.pow(t0 * 2 - 1, 2));
-    Bv.lerpVectors(bow, post2, t1); Bv.y -= drop * (1 - Math.pow(t1 * 2 - 1, 2));
-    Dv.subVectors(Bv, A);
-    const len = Dv.length();
-    Q.setFromUnitVectors(UP, Dv.clone().normalize());
-    P.addVectors(A, Bv).multiplyScalar(.5);
-    M.compose(P, Q, new THREE.Vector3(1, 1, 1));
-    segs.push(new THREE.CylinderGeometry(.030, .030, len, 4).applyMatrix4(M));
-  }
-  scene.add(new THREE.Mesh(mergeGeos(segs),
-    lib('mooringMat', () => new THREE.MeshStandardMaterial({ color: 0x3a352f, roughness: .98 }))));
+  /* moored bow and stern, each line to a post on the edge of the stone */
+  [[.93, .62], [.075, -.62]].forEach((q, i) => {
+    const a = at(q[0]), l = new THREE.Vector3((i ? side * Math.sign(Math.cos(head)) : 0) * a.wg * .9, a.yg + .07, F.zAt(q[0], a.yg)), w = l.clone().applyMatrix4(g.matrixWorld);
+    const zz = w.z + Math.sign(Math.cos(head)) * q[1], P = [side * (MOLE_X + .50), MOLE_Y + .34, zz];
+    if (o.lines === false) return;
+    LINES.items.push({ b: B, l: l, rest: w, pts: hang([w.x, w.y, w.z], P, .10 + .045 * Math.abs(P[0] - w.x), 12), post: P });
+  });
 
-  pool(x, z, 3.4 * scale, 6.4 * scale, .32);
-  glint(x, z - 3.4, 2.2, 8, 'rgba(255,168,86,.50)', 'rgba(210,100,30,.18)', .14);
+  pool(x, z, 3.2 * scale, 7.6 * scale, .36);
+  if (o.cabin !== false || o.lamp) glint(x - side * .4, z + 1.2 + Math.cos(head) * -1.9, 1.5, 6.5, 'rgba(255,178,98,.46)', 'rgba(214,112,40,.15)', .13);
   return g;
 }
 
-/* Moored clear of the walk. The rig passes down the east side of the channel
-   at about x = 8, and a boat tied where the camera goes is a mast across the
-   frame at two metres — which is what the first of these was. Everything now
-   lies against a mole or a jetty, which is where a boat would be tied anyway. */
+/* ---------------------------------------------------------- the coaster
+   A bezaisen, standing in on the last of the wind: the ship that carried rice
+   and sake round this coast. High square stern, a great raked stem, one mast
+   and one enormous sail — and she is most of what says that the harbour is
+   for something. Same four curves as the small boats, drawn fuller. */
+const BEZAI = { L: 12.4, m: .45, wg: [1.62, 2.12, .13], wc: [1.22, 1.88, .10], wb: [.50, 1.12, .08], pw: [2.2, 2.2], pc: [1.8, 1.9],
+  yg: [2.65, 1.20, 2.85], yc: [.80, -.05, .95], yb: [-.60, -1.10, -.50], py: [2.1, 2.3], rake: .78, tuck: .20 };
+function buildShip(x, z, head, scale) {
+  const F = hullForm(BEZAI), at = F.at, T = plot(0, 0, 0, 0, 'ship'), rnd = mulberry32(1717);
+  T.plain = true; T.tide = .02; T.tideK = 1.1; T.tint.boards = [1.12, .96, .82]; T.tint.wood = [1.0, .86, .74];
+  planked(T, F, { th: .075, v1: .85, v2: .62, rail: .15, stem: 1.15, sw: .30, n: 30, rub: [1.30, 1.72], beams: [.16, .30, .46, .62, .77], up: .96, dn: .50, tt: .05 });
+
+  /* the waist is built up with a lattice so deck cargo can stand above her
+     sides: at this distance it is boards with their posts in front */
+  const bul = (t, h) => [at(t).wg + .02, at(t).yg + h, F.zAt(t, at(t).yg)];
+  [-1, 1].forEach(s => {
+    T.add(tskin('boards', (u, v) => { const b = bul(lerp(.15, .74, u), .10 + v * .72); return [s * b[0], b[1], b[2]]; }, 18, 1, 3, .30, s > 0), .62);
+    T.add(tskin('boards', (u, v) => { const b = bul(lerp(.15, .74, u), .10 + v * .72); return [s * (b[0] - .05), b[1], b[2]]; }, 18, 1, 3, .30, s < 0), .50);
+    const rl = []; for (let i = 0; i <= 18; i++) { const b = bul(lerp(.14, .75, i / 18), .84); rl.push([s * b[0], b[1], b[2]]); }
+    T.add(tbar('wood', rl, .16, .11), 1.1);
+    for (let i = 0; i <= 12; i++) { const a = bul(lerp(.15, .74, i / 12), .05), b = bul(lerp(.15, .74, i / 12), .82); T.add(tstick('wood', [s * (a[0] + .05), a[1], a[2]], [s * (b[0] + .05), b[1], b[2]], .10, .08), .92); }
+  });
+  const dk = t => at(t).yg - .34;
+  T.add(tskin('boards', (u, v) => { const t = lerp(.06, .95, v), h = F.half(t, dk(t)) - .07; return [(u * 2 - 1) * h, dk(t), F.zAt(t, dk(t))]; }, 3, 20, 1.7, 5, true), .82);
+
+  /* the cabin aft, lamplit, under a boarded roof */
+  const cz = F.zAt(.235, 1.9), cy = dk(.235) - .1, cw = 2.3, cl = 2.9, ch = 1.25;
+  T.add(tbox('boards', cw, ch, cl, 0, cy + ch / 2, cz, { lay: 'h' }), .72);
+  [-1, 1].forEach(a => [-1, 1].forEach(b => T.add(tbox('wood', .13, ch, .13, a * cw / 2, cy + ch / 2, cz + b * cl / 2), .9)));
+  [-.95, 0, .95].forEach((q, i) => [-1, 1].forEach(s => T.pane(i === 1 ? 1 : 0, .78, .66, s * (cw / 2 + .012), cy + .74, cz + q, s * Math.PI / 2)));
+  T.pane(2, 1.5, .82, 0, cy + .66, cz + cl / 2 + .012, 0);
+  [-1, 1].forEach(s => { const f = d => (u, v) => [s * v * (cw / 2 + .34), cy + ch + .52 - v * .50 + d, cz - cl / 2 - .3 + u * (cl + .6)];
+    T.add(tskin('boards', f(.05), 6, 3, 1.4, .62, s < 0), .98); T.add(tskin('boards', f(0), 4, 2, 1.4, .62, s > 0), .45); });
+  T.add(tbar('wood', [[0, cy + ch + .60, cz - cl / 2 - .36], [0, cy + ch + .60, cz + cl / 2 + .36]], .16, .13), .8);
+
+  /* the rudder: bigger than looks reasonable, and hung so it can be lifted */
+  const sz = F.zAt(.05, 1), ry = 3.1;
+  T.add(tskin('boards', (u, v) => [.055, lerp(-.95, .95, v), sz - .28 - u * lerp(1.75, 1.25, v)], 4, 4, .7, .8, true), .62);
+  T.add(tskin('boards', (u, v) => [-.055, lerp(-.95, .95, v), sz - .28 - u * lerp(1.75, 1.25, v)], 4, 4, .7, .8, false), .62);
+  T.add(tpole('wood', [0, -.9, sz - .42], [0, ry, sz - .10], .13, .11, 6, 9), .8);
+  T.add(tbar('wood', [[0, ry - .1, sz - .12], [0, ry + .12, sz + 1.6], [0, ry + .18, sz + 2.6]], .14, .16), .9);
+
+  /* mast, yard and sail. The cloth is full but not hard: there is not much
+     wind left at this hour, and the foot of it lifts and falls */
+  const tm = .50, zm = F.zAt(tm, 1), H = 11.6, yd = 10.6, top = [0, H, zm - .22], SW = 4.15;
+  T.add(tpole('wood', [0, dk(tm) - .2, zm], top, .25, .15, 6, 12), .96);
+  [3.2, 5.0, 6.8, 8.6].forEach(y => T.add(tpole('wood', [0, y, zm - .22 * y / H], [0, y + .13, zm - .22 * y / H], .235 - y * .006, .235 - y * .006, 1, 12), .20));
+  T.add(tpole('wood', [-SW - .35, yd, zm + .26], [SW + .35, yd + .10, zm + .26], .105, .105, 3, 8), .82);
+  const cloth = (u, v) => {
+    const a = u * 2 - 1, full = Math.sin(Math.min(1, v * .82 + .14) * Math.PI) * (1 - Math.pow(Math.abs(a), 2.6) * .62), w = SW * (1 + .05 * v - .05 * Math.sin(v * Math.PI));
+    return [a * w, yd - .06 - v * 8.05 + .42 * Math.pow(1 - Math.abs(a), .8) * smooth(.80, 1, v), zm + .34 + full * 1.55 + .05 * Math.sin(a * 21) * v * (1 - v) * 2.4];
+  };
+  /* full of wind on the moon's side and turning away on the other, darkest
+     where it hangs in under its own yard and along the foot */
+  T.add(tskin('sail', (u, v) => cloth(u, v), 34, 24, 1, -1, false), (px, py) => {
+    const a = px / SW, v = (yd - py) / 8.05;
+    return (.50 + .62 * smooth(-1.05, .75, a)) * lerp(.62, 1, smooth(0, .24, v)) * lerp(1, .70, smooth(.72, 1, v)) * (.93 + .11 * Math.sin(a * 21 + .6));
+  });
+  /* the sheet is mapped top down, and the strips run the way they hang */
+  for (let i = 0; i <= 12; i++) { const u = i / 12, c = cloth(u, 0); T.add(tring(c[0], yd + .02, zm + .27, .135, .016, 0), .8); }
+  const line = (a, b, sag, r) => T.add(trope(hang(a, b, sag, 7), r || .026, 4), .72), bw = at(.985), by = bw.yg + .75;
+  line(top, [0, by, F.zAt(1, by)], .10, .034); [-1, 1].forEach(s => { const q = at(.10); line(top, [s * q.wg, q.yg, F.zAt(.10, q.yg)], .10, .032);
+    const c = cloth(s > 0 ? 1 : 0, 1), d = at(.30); line(c, [s * d.wg, d.yg + .8, F.zAt(.30, d.yg)], .28); line([s * (SW + .3), yd, zm + .26], [s * at(.13).wg, at(.13).yg + .3, F.zAt(.13, 2)], .55); });
+  /* the black tassel at her stem, by which these ships were known */
+  { const y = at(1).yg + .55, zz = F.zAt(1, y) + .30; for (let i = 0; i < 7; i++) T.add(trope(hang([(i - 3) * .045, y, zz], [(i - 3) * .075, y - 1.25 - (i % 3) * .08, zz + .05], 0, 4), .040, 5), .14); }
+  /* rice on deck, in straw bales, stacked the way it was */
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 5 - r; q++) for (let e = 0; e < 3; e++) {
+    const bx = -1.05 + e * 1.05, bz = F.zAt(.60, 1) + .2 + (q + r * .5) * .46, y = dk(.62) + .22 + r * .37;
+    T.add(tpole('thatch', [bx - .46, y, bz], [bx + .46, y + .01, bz], .215, .215, 2, 9), .72 + rnd() * .36);
+  }
+  T.lights.push({ x: 0, y: 3.3, z: F.zAt(.05, 2.6) - .2, nx: 0, nz: 0, A: .55, k: 2.0, omni: 1 }, { x: 0, y: 2.7, z: F.zAt(.72, 2), nx: 0, nz: 0, A: .5, k: 1.7, omni: 1 });
+
+  settle(T);
+  const g = new THREE.Group(); raiseSide('ship', g);
+  chochinLamp(g, 0, 3.75, F.zAt(.05, 2.6) - .25, 2.1, 1); chochinLamp(g, .0, 3.05, F.zAt(.72, 2), 1.7, 2);
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  g.rotation.order = 'YXZ'; g.rotation.y = head; g.scale.setScalar(scale); g.position.set(x, 0, z); scene.add(g);
+  BOATS.push({ g: g, x: x, z: z, head: head, free: 0, roll: .55, ph: 1.1, hl: 5.2 * scale, hb: 1.9 * scale, y: null, p: 0, r: 0 });
+  pool(x, z + 1, 8 * scale, 15 * scale, .34);
+  glint(x + 1.5, z + 9, 3.4, 17, 'rgba(255,180,104,.44)', 'rgba(214,112,40,.14)', .20);
+  return g;
+}
+
+/* Moored clear of the walk, and clear of the jetties: everything lies along
+   one of the moles, in the open water between two of them. */
 function buildBoats() {
-  buildBoat(MOLE_X - 3.6, -10.8, .10, 1.00, 401);   /* clear of the jetty deck at −6.5 */
-  buildBoat(MOLE_X - 4.2, -13.4, -.16, .88, 402, { mast: false });
-  buildBoat(-(MOLE_X - 5.4), -14.0, 3.24, 1.05, 403);
-  buildBoat(-(MOLE_X - 4.0), -20.2, 3.02, .92, 404, { cabin: false });
-  buildBoat(MOLE_X - 6.2, -23.0, .22, .95, 405, { mast: false });
-  buildBoat(-(MOLE_X - 3.8), -6.0, 3.12, .82, 406, { mast: false, cabin: false });
+  buildBoat(MOLE_X - 1.75, -13.2, .05, 1.00, 401, { gear: [3, 0, 1] });
+  buildBoat(MOLE_X - 4.35, -16.8, -.10, .88, 402, { mast: false, gear: [2, 1, 0] });
+  buildBoat(-(MOLE_X - 5.6), -9.2, 3.26, 1.04, 403, { gear: [3, 0, 2], age: .35 });
+  buildBoat(-(MOLE_X - 1.9), -22.8, 3.10, .94, 404, { cabin: false, gear: [2, 0, 1] });
+  buildBoat(MOLE_X - 2.0, -31.6, .10, .95, 405, { mast: false, gear: [1, 2, 0] });
+  buildBoat(-(MOLE_X - 1.7), -4.0, 3.17, .84, 406, { mast: false, cabin: false, gear: [3, 1, 2], age: .8 });
+  const ship = buildShip(-18.4, -66, .62, 1.0);
+  /* and her sister, still a long way out, seen through the gate */
+  const far = ship.clone(); far.position.set(6.2, 0, -76.5); far.rotation.set(0, -.95, 0); far.scale.setScalar(.58); scene.add(far);
+  far.traverse(o => { if (/thatch/.test(o.name)) o.visible = false; });          /* nobody can count her cargo from here */
+  BOATS.push({ g: far, x: 6.2, z: -76.5, head: -.95, free: 0, roll: .5, ph: 4.2, hl: 3.0, hb: 1.1, y: null, p: 0, r: 0 });
+
+  /* what they are all tied to, and the lines themselves */
+  const T = plot(0, 0, 0, 0, 'moor'), geos = [];
+  T.plain = true;
+  LINES.items.forEach(l => {
+    const p = l.post;
+    T.add(tpole('wood', [p[0], MOLE_Y - .1, p[2]], [p[0], MOLE_Y + .56, p[2]], .115, .105, 2, 10), .60);
+    T.add(tpole('wood', [p[0], MOLE_Y + .56, p[2]], [p[0], MOLE_Y + .63, p[2]], .128, .095, 1, 10), .80);
+    wraps(T, p[0], MOLE_Y + .27, p[2], .108, 3);
+  });
+  settle(T); raiseSide('moor', scene);
+  const R = plot(0, 0, 0, 0, 'lines'), w = [], own = [];
+  R.plain = true;
+  LINES.items.forEach((l, i) => { const g = trope(l.pts, .021, 5), a = l.pts[0], b = l.pts[12];
+    for (let q = 0; q < g.pos.length; q += 3) { const t = clamp((g.pos[q] - a[0]) / (b[0] - a[0]), 0, 1); w.push(1 - t); own.push(i); } R.add(g, .82); });
+  settle(R);
+  const m = raiseSide('lines', scene)[0];
+  m.castShadow = false; m.frustumCulled = false;
+  LINES.attr = m.geometry.attributes.position; LINES.attr.setUsage(THREE.DynamicDrawUsage);
+  LINES.base = LINES.attr.array.slice(); LINES.w = w; LINES.own = own;
+}
+const _ln = new THREE.Vector3();
+/* every line's boat end goes where the boat went */
+function haulLines() {
+  if (!LINES.attr) return;
+  const A = LINES.attr.array, B = LINES.base, D = LINES.items.map(l => { l.b.g.updateMatrix(); _ln.copy(l.l).applyMatrix4(l.b.g.matrix); return [_ln.x - l.rest.x, _ln.y - l.rest.y, _ln.z - l.rest.z]; });
+  for (let i = 0; i < LINES.w.length; i++) { const d = D[LINES.own[i]], w = LINES.w[i], k = i * 3; A[k] = B[k] + d[0] * w; A[k + 1] = B[k + 1] + d[1] * w; A[k + 2] = B[k + 2] + d[2] * w; }
+  LINES.attr.needsUpdate = true;
 }
 
 /* ------------------------------------------------------- the port's gear
@@ -5565,8 +5836,8 @@ function buildGear() {
       .rotateX(Math.PI / 2).translate(x, y + s * t, z)));
   };
   const coil = (x, y, z, s) => {
-    for (let k = 0; k < 3; k++) rope.push(new THREE.TorusGeometry(s * (.52 - k * .07), s * .075, 5, 14)
-      .rotateX(Math.PI / 2).translate(x, y + s * (.08 + k * .14), z));
+    for (let k = 0; k < 3; k++) for (let q = 0; q < 3; q++) rope.push(new THREE.TorusGeometry(s * (.50 - q * .10 - k * .02), .034, 5, 16)
+      .rotateX(Math.PI / 2).translate(x + jit(.05), y + .035 + k * .058, z + jit(.05)));
   };
   const basket = (x, y, z, s) => {
     woven.push(new THREE.CylinderGeometry(s * .42, s * .30, s * .52, 12, 1, true)
@@ -5624,8 +5895,7 @@ function buildGear() {
   rack(-(MOLE_X + 1.0), MOLE_Y, -32.8, 3.4, Math.PI / 2);
   rack(-24.5, QUAY_Y, 17.0, 3.4, .18);
 
-  const gw = surface(lib('deckWood', () => texWood(53, { boards: 9, base: [40, 34, 30] })),
-    [1.4, 1.4], { color: 0x8b7d70, normal: 1.1, roughness: .96 });
+  const gw = surface(lib('boardsT', texBoards), [.42, .42], { color: 0x74706c, normal: .9, roughness: .94 });
   const gm = new THREE.Mesh(mergeGeos(wood), gw);
   gm.castShadow = true; gm.receiveShadow = true; scene.add(gm);
   scene.add(new THREE.Mesh(mergeGeos(rope),
@@ -5655,7 +5925,7 @@ function buildFloats() {
     const cl = Math.floor(i / 4);
     off[i * 2] = s * (MOLE_X - 1.4 - (cl % 3) * 1.1 - rnd() * 1.9);
     off[i * 2 + 1] = -3 - cl * 6.5 + (rnd() - .5) * 3.4;
-    ph[i] = rnd(); sc[i] = .26 + rnd() * .16;
+    ph[i] = rnd(); sc[i] = .15 + rnd() * .10;
   }
   const src = new THREE.SphereGeometry(1, 10, 8);
   const g = new THREE.InstancedBufferGeometry();
@@ -5671,8 +5941,8 @@ function buildFloats() {
     vertexShader:
       'uniform float uT;\nattribute vec2 aOff; attribute float aPh; attribute float aSc;\n' +
       SEA_GLSL + '\n' +
-      'varying vec3 vN; varying float vD;\n' +
-      'void main(){\n' +
+      'varying vec3 vN; varying vec3 vO; varying float vD;\n' +
+      'void main(){ vO = position;\n' +
       /* the sea plane lies rotated, so its local y runs against world z */
       ' float h = wv(vec2(aOff.x, -aOff.y));\n' +
       ' vec3 p = position * aSc + vec3(aOff.x, h + aSc*0.22 - 0.10, aOff.y);\n' +
@@ -5681,11 +5951,17 @@ function buildFloats() {
       ' vD = -mv.z;\n' +
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
-      'uniform vec3 uFog; varying vec3 vN; varying float vD;\n' +
+      'uniform vec3 uFog; varying vec3 vN; varying vec3 vO; varying float vD;\n' +
       'void main(){\n' +
       /* lit off the moon, which is up and to the right of everything here */
       ' float l = clamp(dot(normalize(vN), normalize(vec3(0.55, 0.72, 0.42))), 0.0, 1.0);\n' +
-      ' vec3 c = mix(vec3(0.018,0.033,0.038), vec3(0.17,0.29,0.28), pow(l, 2.1));\n' +
+      ' vec3 c = mix(vec3(0.012,0.024,0.026), vec3(0.075,0.150,0.135), pow(l, 2.1));\n' +
+      ' c += vec3(0.60,0.62,0.72) * pow(l, 42.0);\n' +                       /* the moon in the glass */
+      /* and the net it is tied into, on the slant both ways */
+      ' float lo = atan(vO.z, vO.x) * 1.9099, la = asin(clamp(vO.y, -1.0, 1.0)) * 2.4;\n' +
+      ' vec2 k = abs(fract(vec2(lo + la, lo - la)) - 0.5);\n' +
+      ' float cord = smoothstep(0.40, 0.47, max(k.x, k.y)) * (1.0 - smoothstep(18.0, 34.0, vD) * 0.6);\n' +
+      ' c = mix(c, vec3(0.115,0.092,0.066) * (0.35 + 0.65 * l), cord);\n' +
       ' float f = 1.0 - exp(-pow(vD * 0.0090, 2.0));\n' +
       ' gl_FragColor = vec4(mix(c, uFog, f), 1.0); }'
   }));
@@ -6422,11 +6698,11 @@ function initPost() {
         'vec3 sq(vec3 c){ return c / (1.0 + max(c.r, max(c.g, c.b))); }\n' +
         'vec3 un(vec3 c){ return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }\n' +
         'void main(){\n' +
-        ' vec3 c = sq(texture2D(tS, vUv).rgb), lo = c, hi = c, m = c, q = c*c; vec2 at = vUv; float z = texture2D(tD, vUv).r;\n' +
+        ' vec3 c = sq(clamp(texture2D(tS, vUv).rgb, 0.0, 400.0)), lo = c, hi = c, m = c, q = c*c; vec2 at = vUv; float z = texture2D(tD, vUv).r;\n' +
         ' for (int i = 0; i < 8; i++) {\n' +
         '  vec2 o = i < 4 ? vec2(i < 2 ? -1.0 : 1.0, (i == 0 || i == 2) ? -1.0 : 1.0)\n' +
         '                 : (i < 6 ? vec2(i == 4 ? -1.0 : 1.0, 0.0) : vec2(0.0, i == 6 ? -1.0 : 1.0));\n' +
-        '  vec2 u = vUv + o*uPx; vec3 n = sq(texture2D(tS, u).rgb);\n' +
+        '  vec2 u = vUv + o*uPx; vec3 n = sq(clamp(texture2D(tS, u).rgb, 0.0, 400.0));\n' +
         '  lo = min(lo, n); hi = max(hi, n); m += n; q += n*n;\n' +
         /* an edge belongs to whatever is in front, so it moves with that */
         '  if (i < 4) { float d = texture2D(tD, u).r; if (d < z) { z = d; at = u; } }\n' +
@@ -7523,6 +7799,7 @@ function updateWorld(dt) {
     /* and she swings a little on her line, as a moored boat does */
     b.g.rotation.set(b.p, b.head + Math.sin(clock * .17 + b.ph) * .018, b.r);
   }
+  haulLines();
 
   /* the painted reflections breathe with whatever is casting them */
   if (WORLD.glints) WORLD.glints.forEach((q, i) => {
