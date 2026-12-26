@@ -9,15 +9,33 @@ as the page scrolls.
 ## Editing the content
 
 Every word of the résumé lives in the HTML at the top of `index.html` — the hero, `#about` (summary, figures,
-skills board), `#projects` (three cards and their notes), `#experience` (five plates), `#contact`, and the
+skills board), `#projects` (three cards), `#experience` (two roles, seven plates), `#contact`, and the
 footer. Nothing in the 3D scene needs touching to change any of it.
 
-The three project cards are `[data-view="0…2"]`; the number points at a camera defined in `buildCards()`, which
-is the corner of the harbour that card is a window onto.
+Each project is one `article.card[data-project]`. Its visible face is an inline SVG system diagram (`.viz`), a
+status pill, a summary, stack tags and a **View Code ↗** link. The long write-up sits in the card's hidden
+`.proj-detail` block: clicking the card copies that block and the diagram into the shared detail drawer
+(`#pdrawer`), so a project is edited in exactly one place. SVG ids inside a diagram are re-prefixed when it is
+cloned, so markers never collide.
+
+Only the hero's small framed view (`.peek`, `data-view="3"`) is still a live WebGL viewport; it is also the
+pause/resume control for the harbour.
+
+### Contact form
+
+`#cform` works with no backend: with no endpoint it opens the visitor's mail app with the message filled in. To
+receive submissions directly, set **one** of these on the form:
+
+- `data-endpoint="https://formspree.io/f/<your-id>"` — Formspree
+- `data-endpoint="https://api.web3forms.com/submit"` and `data-access-key="<your-key>"` — Web3Forms
+
+The `_gotcha` field is a honeypot and stays hidden.
 
 ## Deploying
 
-It is a static folder — `index.html` plus `minato-assets/`. Any static host works. For GitHub Pages, push the
+It is a static folder — `index.html`, `minato-assets/`, and the root files `resume.pdf`, `og-image.png`,
+`favicon.svg` and `apple-touch-icon.png`. Any static host works. The canonical URL and the Open Graph and
+Twitter images point at `https://www.neerajkumar.dev/`; change those `<head>` tags if the site moves. For GitHub Pages, push the
 folder contents to the repo (`.nojekyll` is already there so the asset directory is served as-is); every path
 is relative, so it also works from a repository subpath.
 
@@ -47,9 +65,12 @@ is relative, so it also works from a repository subpath.
 - Lights the whole harbour off a prefiltered radiance map generated at load, so stone, tile, lacquer and water
   all have a sky to reflect rather than being lit only where a lamp reaches — and lays a soft contact shadow
   into the water under every mass that stands in it.
-- Renders the three **project cards as live viewports**: each frame is a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport, so the cards move when the harbour does.
+- Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
+- Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
+- Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.
+- Falls back to a **still harbour** when no hardware GPU is available (`failIfMajorPerformanceCaveat`), so software-rendered machines get a fast, readable page instead of a slideshow.
 - Layers editorial typography and alpha-preserving WebP foreground cut-outs over the 3D world, with section-specific fade and blur transitions.
-- Includes chapter navigation, a responsive mobile layout, reduced-motion behaviour, a no-WebGL fallback that keeps the whole reading experience, and a custom cursor for precise pointer devices.
+- Includes a full-screen menu (section jumps, résumé, links, copy email, motion switch) with `aria-expanded`, Escape to close, a focus trap and focus restore; a labelled section rail with tooltips; copy-email with a toast; a responsive mobile layout; and a custom cursor that only exists on precise pointers.
 
 ## How it is made
 
@@ -80,6 +101,7 @@ Useful while working on the scene:
 | `?post=0` | Bypass the bloom/grade chain and render straight to the frame. |
 | `?shadow=0` | Turn off the shadow map. |
 | `?nogl=1` | Simulate a machine with no WebGL and exercise the fallback. |
+| `?gl=force` | Skip the software-renderer check and run WebGL anyway. |
 | `?adapt=0` | Pin the resolution governor so it stops trading pixels for frame rate. |
 
 `window.__minato` exposes the rig, world handles, camera and renderer once the harbour is up.
@@ -89,6 +111,10 @@ Useful while working on the scene:
 ```text
 minato/
 ├── index.html
+├── resume.pdf            ← downloaded as B-Neeraj-Kumar-Resume.pdf
+├── og-image.png          ← 1200×630 social card
+├── favicon.svg
+├── apple-touch-icon.png  ← 180×180
 ├── PROMPT.md
 ├── README.md
 └── minato-assets/

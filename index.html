@@ -1,12 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="is-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>B. Neeraj Kumar — Full Stack Developer</title>
-<meta name="description" content="B. Neeraj Kumar — full stack developer in Visakhapatnam. Java, Spring Boot, Node.js, NestJS, React.js and MySQL. Portfolio set in a live WebGL harbour.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070912'/%3E%3Cpath d='M4 22h24v2H4z' fill='%238f7bf0' fill-opacity='.7'/%3E%3Crect x='4' y='8' width='24' height='2.6' fill='%23e2402c'/%3E%3Crect x='7' y='13' width='18' height='2' fill='%23e2402c'/%3E%3Crect x='9' y='10' width='2.4' height='13' fill='%23e2402c'/%3E%3Crect x='20.6' y='10' width='2.4' height='13' fill='%23e2402c'/%3E%3C/svg%3E">
+<title>B. Neeraj Kumar — Full Stack Developer &amp; MuleSoft Application Developer</title>
+<meta name="description" content="B. Neeraj Kumar — full stack developer and MuleSoft application developer in Hyderabad. Java (JDK 17), Spring Boot, NestJS, React.js, MySQL and Mule 4. Portfolio set in a live WebGL harbour.">
+<meta name="author" content="B. Neeraj Kumar">
+<meta name="theme-color" content="#070912">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://www.neerajkumar.dev/">
+
+<!-- social sharing: these need absolute URLs, so they name the production host -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="B. Neeraj Kumar">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://www.neerajkumar.dev/">
+<meta property="og:title" content="B. Neeraj Kumar — Full Stack Developer">
+<meta property="og:description" content="Full stack and MuleSoft application developer in Hyderabad. Java (JDK 17), Spring Boot, NestJS, React.js and MySQL — from the schema and the access rules up to the screen.">
+<meta property="og:image" content="https://www.neerajkumar.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="B. Neeraj Kumar — Full Stack &amp; MuleSoft Developer, beside a vermilion torii under a full moon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="B. Neeraj Kumar — Full Stack Developer">
+<meta name="twitter:description" content="Full stack and MuleSoft application developer in Hyderabad. Java (JDK 17), Spring Boot, NestJS, React.js and MySQL.">
+<meta name="twitter:image" content="https://www.neerajkumar.dev/og-image.png">
+<meta name="twitter:image:alt" content="B. Neeraj Kumar — Full Stack &amp; MuleSoft Developer, beside a vermilion torii under a full moon">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"B. Neeraj Kumar","url":"https://www.neerajkumar.dev/",
+ "jobTitle":"Full Stack Developer & MuleSoft Application Developer","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressRegion":"Telangana","addressCountry":"IN"},
+ "alumniOf":"Andhra University College of Engineering",
+ "knowsAbout":["Java","Spring Boot","NestJS","Node.js","React.js","MySQL","MuleSoft","REST APIs","JWT","RBAC"],
+ "sameAs":["https://github.com/joy-boy-999s","https://www.linkedin.com/in/b-neeraj-kumar"]}
+</script>
 <link rel="stylesheet" href="minato-assets/fonts.css">
+<!-- without script nothing ever lifts the loading lock, so hand the page back -->
+<noscript><style>
+  html.is-loading, html.is-loading body{ overflow:auto !important; }
+  #pre{ display:none !important; }
+  [data-rv]{ opacity:1 !important; transform:none !important; }
+  .mask-line > span{ transform:none !important; }
+</style></noscript>
 <style>
 /* ============================================================= tokens */
 :root{
@@ -28,7 +65,16 @@
   --ease-io:cubic-bezier(.65,0,.35,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; scrollbar-gutter:stable; }
+/* Locked from the first paint, not from the first script: the class ships in
+   the markup, so there is never a frame where the page under the preloader
+   can scroll or show a scrollbar. JS lifts it only after the fade is over. */
+html.is-loading, html.is-loading body{ overflow:hidden; }
+html.dlg-open, html.dlg-open body{ overflow:hidden; }
+:focus-visible{ outline:1px solid var(--sakura); outline-offset:3px; }
+:focus:not(:focus-visible){ outline:none; }
+[tabindex="-1"]:focus{ outline:none; }   /* a section that took focus from a jump link */
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
 body{
   margin:0; background:var(--ink); color:var(--bone);
   font-family:'Onest',system-ui,-apple-system,'Helvetica Neue',sans-serif;
@@ -94,12 +140,17 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .word-reveal.rv-in .word{ opacity:1; transform:none; }
 
 /* ============================================================= preloader */
+/* Solid, and above everything the page owns — nav, rail, drawers, cursor —
+   so nothing can show through it while the harbour is being built. */
 #pre{
-  position:fixed; inset:0; z-index:100; background:#070912;
+  position:fixed; inset:0; z-index:200; background:#070912; opacity:1;
   display:flex; align-items:center; justify-content:center;
   transition:opacity .8s var(--ease), visibility .8s;
 }
 #pre.done{ opacity:0; visibility:hidden; pointer-events:none; }
+/* the bar and rail wait under the sheet rather than being painted early and
+   relying on it to cover them */
+html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .pre-in{ width:min(420px,74vw); text-align:center; }
 .pre-mark{ margin:0 auto 26px; width:46px; height:46px; opacity:.92; }
 .pre-mark svg{ width:100%; height:100%; display:block; }
@@ -117,24 +168,22 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
    right edge of a phone. --vw is the layout viewport, written on every resize. */
 .nav{
   position:fixed; top:0; left:0; width:var(--vw, 100%); height:var(--nav-h); z-index:50;
-  display:flex; align-items:center; gap:24px; padding:0 var(--pad);
-  transition:transform .55s var(--ease);
+  display:flex; align-items:center; gap:clamp(12px,1.6vw,24px); padding:0 var(--pad);
+  transition:transform .55s var(--ease), opacity .6s var(--ease);
 }
-/* The sticky wash sits on its own layer rather than on the bar: a
-   backdrop-filter promotes its element to the containing block for any fixed
-   descendant, and the bar holds the mobile menu sheet. */
+/* The sticky wash sits on its own layer rather than on the bar, and it does
+   not stop on a hard line. It runs past the bar and is masked out over its
+   last stretch, so a lantern or the moon drifting up under it is taken by a
+   gradient instead of being guillotined by the bar's bottom edge. */
 .nav::before{
-  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:rgba(7,9,18,.62);
+  content:''; position:absolute; left:0; right:0; top:0; bottom:-30px; z-index:-1; pointer-events:none;
+  background:linear-gradient(rgba(7,9,18,.70), rgba(7,9,18,.58) 62%, rgba(7,9,18,0));
   backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-mask-image:linear-gradient(#000 58%, transparent);
+          mask-image:linear-gradient(#000 58%, transparent);
   opacity:0; transition:opacity .5s linear;
 }
 .nav.stuck::before{ opacity:1; }
-.nav::after{
-  content:''; position:absolute; left:var(--pad); right:var(--pad); bottom:0; height:1px;
-  background:var(--line-soft); opacity:0; transition:opacity .5s;
-}
-.nav.stuck::after{ opacity:1; }
 .nav.hide{ transform:translate3d(0,-101%,0); }
 .brand{ display:flex; align-items:center; gap:11px; flex:0 0 auto; }
 .brand svg{ width:34px; height:34px; display:block; }
@@ -152,10 +201,34 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .nav-link:hover .alt{ transform:none; }
 .nav-link.on{ color:var(--bone); }
 .nav-link.on::after{ content:''; position:absolute; left:0; bottom:0; width:100%; height:1px; background:var(--sakura); }
-.nav-burger{ margin-left:clamp(18px,2.6vw,42px); width:26px; height:16px; position:relative; flex:0 0 auto; }
-.nav-burger i{ position:absolute; right:0; height:1.5px; background:var(--bone); transition:width .45s var(--ease-out), transform .45s var(--ease-out); }
-.nav-burger i:nth-child(1){ top:4px; width:26px; }
-.nav-burger i:nth-child(2){ top:11px; width:17px; }
+/* the résumé, as a quiet pill beside the links */
+.nav-cv{
+  display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; height:34px; padding:0 14px;
+  margin-left:clamp(4px,1vw,14px); border:1px solid var(--line); border-radius:100px;
+  font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
+  transition:background .4s var(--ease), color .4s, border-color .4s;
+}
+.nav-cv svg{ width:12px; height:12px; }
+.nav-cv:hover{ background:var(--bone); color:#070912; border-color:var(--bone); }
+/* pause / resume the harbour */
+.nav-motion{
+  position:relative; flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+  border:1px solid var(--line); display:grid; place-items:center; color:var(--bone-dim);
+  transition:color .35s, border-color .35s, background .35s;
+}
+.nav-motion::before{ content:''; position:absolute; inset:-5px; }   /* 44px of tap target */
+.nav-motion svg{ width:12px; height:12px; grid-area:1/1; }
+.nav-motion:hover{ color:var(--bone); border-color:rgba(228,232,244,.42); }
+.nav-motion[aria-pressed="true"]{ color:var(--amber); border-color:rgba(255,178,87,.45); }
+.ic-play{ display:none; }
+[aria-pressed="true"] .ic-play{ display:block; }
+[aria-pressed="true"] .ic-pause{ display:none; }
+.no-webgl .nav-motion, .no-webgl .dgroup--motion{ display:none; }
+.no-webgl .peek{ pointer-events:none; }
+.nav-burger{ width:44px; height:44px; margin-right:-9px; position:relative; flex:0 0 auto; }
+.nav-burger i{ position:absolute; right:9px; height:1.5px; background:var(--bone); transition:width .45s var(--ease-out), transform .45s var(--ease-out); }
+.nav-burger i:nth-child(1){ top:18px; width:26px; }
+.nav-burger i:nth-child(2){ top:25px; width:17px; }
 .nav-burger:hover i:nth-child(2){ width:26px; }
 .nav-burger:hover i:nth-child(1){ width:17px; }
 
@@ -163,14 +236,17 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .hero{ position:relative; min-height:100svh; padding:0 var(--pad); display:flex; flex-direction:column; }
 .hero::before{ content:''; position:absolute; left:0; right:0; top:0; height:46%; pointer-events:none;
   background:linear-gradient(rgba(5,7,15,.58), rgba(5,7,15,.22) 46%, transparent); }
-.hero-top{ padding-top:calc(var(--nav-h) + clamp(12px,2.6vh,34px)); max-width:min(560px,46vw); position:relative; z-index:2; }
-.hero-top .eyebrow{ display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+/* Tightened so the whole hero — copy, actions and all four numbered chips —
+   lands above the fold at 1280–1440 × 900 with room to spare. */
+.hero-top{ padding-top:calc(var(--nav-h) + clamp(4px,1.6vh,22px)); max-width:min(560px,46vw); position:relative; z-index:2; }
+.hero-top .eyebrow{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
 .hero-top .eyebrow .dot{ width:5px; height:5px; border-radius:50%; background:var(--sakura); box-shadow:0 0 10px var(--sakura); }
-.hero h1{ margin-bottom:18px; }
-.hero-sub{ max-width:330px; text-shadow:0 1px 26px rgba(4,6,14,.95); }
-.hero-spacer{ flex:1 1 auto; min-height:clamp(140px,26vh,300px); }
-.hero-foot{ padding-bottom:clamp(22px,4.2vh,42px); position:relative; z-index:2; }
-.hero-cue{ display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-bottom:14px;
+.hero h1{ margin-bottom:16px; }
+.hero-sub{ max-width:350px; text-shadow:0 1px 26px rgba(4,6,14,.95); }
+.hero-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.hero-spacer{ flex:1 1 auto; min-height:clamp(36px,9vh,130px); }
+.hero-foot{ padding-bottom:clamp(18px,3.2vh,34px); position:relative; z-index:2; }
+.hero-cue{ display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-bottom:12px;
   font-size:9px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); }
 .hero-cue .track{ width:54px; height:1px; background:var(--line); position:relative; overflow:hidden; }
 .hero-cue .track i{ position:absolute; inset:0; background:var(--bone); transform-origin:left;
@@ -197,23 +273,36 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
    down the quay at the sea gate */
 .peek{
   position:absolute; z-index:2; right:clamp(78px,11vw,190px); top:clamp(132px,25vh,238px);
-  width:clamp(150px,16vw,262px); display:block;
+  width:clamp(150px,16vw,262px); display:block; padding:0; text-align:left;
   transition:transform .8s var(--ease-out);
 }
-.peek-fr{ display:block; aspect-ratio:16/10;
+.peek-fr{ position:relative; display:block; aspect-ratio:16/10; overflow:hidden;
   background:transparent;
   outline:1px solid rgba(228,232,244,.16); outline-offset:-1px;
   box-shadow:0 34px 70px -30px rgba(0,0,0,.9); transition:outline-color .5s; }
 .peek:hover{ transform:translate3d(0,-5px,0); }
-.peek:hover .peek-fr{ outline-color:rgba(228,232,244,.42); }
+.peek:hover .peek-fr, .peek:focus-visible .peek-fr{ outline-color:rgba(228,232,244,.42); }
+.peek:focus-visible{ outline:none; }
+/* the still is only ever shown when there is no live view to punch through
+   to — anything painted in the frame otherwise sits over the harbour */
+.peek-still{ display:none; position:absolute; inset:0; width:100%; height:100%; }
+.no-webgl .peek-still{ display:block; }
 .peek-play{ position:absolute; top:0; right:0; left:0; bottom:auto; aspect-ratio:16/10;
   display:grid; place-items:center; pointer-events:none; }
-.peek-play svg{ width:clamp(30px,3.2vw,46px); height:auto; filter:drop-shadow(0 2px 12px rgba(0,0,0,.7));
-  transition:transform .55s var(--ease-out); }
+.peek-play svg{ grid-area:1/1; width:clamp(30px,3.2vw,46px); height:auto; filter:drop-shadow(0 2px 12px rgba(0,0,0,.7));
+  transition:transform .55s var(--ease-out), opacity .4s; }
+/* playing: the pause mark only surfaces on hover; paused: the play mark stays */
+.peek .peek-play .ic-pause{ opacity:0; }
+.peek:hover .peek-play .ic-pause, .peek:focus-visible .peek-play .ic-pause{ opacity:1; }
 .peek:hover .peek-play svg{ transform:scale(1.14); }
 .peek-cap{ display:flex; align-items:baseline; gap:9px; margin-top:9px; }
 .peek-cap b{ font-size:11px; font-weight:400; letter-spacing:.24em; color:var(--bone-dim); }
 .peek-cap i{ font-style:normal; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.peek-cap .peek-paused, .peek-cap .peek-off{ display:none; }
+.peek[aria-pressed="true"] .peek-live{ display:none; }
+.peek[aria-pressed="true"] .peek-paused{ display:inline; color:var(--amber); }
+.no-webgl .peek-cap .peek-live, .no-webgl .peek-cap .peek-paused, .no-webgl .peek-play{ display:none; }
+.no-webgl .peek-cap .peek-off{ display:inline; }
 @media (max-width:820px){ .peek{ display:none; } }
 
 .hero-side{
@@ -225,6 +314,11 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 
 /* ============================================================= sections */
 .sec{ position:relative; padding:clamp(88px,15vh,190px) var(--pad); }
+/* The chapter rail lives in the right margin from 821px up; content keeps a
+   gutter clear of it so no paragraph ever runs underneath the ticks. */
+@media (min-width:821px){
+  .sec, .foot{ padding-right:calc(var(--pad) + var(--rail-gap, 30px)); }
+}
 /* A chapter's scrim holds its own copy off the harbour. It is inset so its
    edges never land as a seam, and masked at the top so it stops washing a
    screenful of scene above the chapter it belongs to. */
@@ -266,60 +360,165 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .gate-stats div b{ display:block; font-size:clamp(22px,2.1vw,32px); font-weight:300; letter-spacing:-.02em; }
 .gate-stats div span{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
 
-/* — chapter II: the lantern street, as live windows
-   Each frame is a hole punched in the page: the harbour is rendered straight
-   into this rectangle through its own camera, with a scissored viewport, so
-   the card is a live window onto a different corner of the port rather than a
-   photograph of one. */
-.cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(10px,1.4vw,22px); align-items:start; }
-.card{ position:relative; cursor:pointer; }
-.card:nth-child(1){ transform:translateY(0); }
-.card:nth-child(2){ transform:translateY(clamp(26px,5vw,74px)); }
-.card:nth-child(3){ transform:translateY(clamp(52px,10vw,148px)); }
-.card-fr{
-  position:relative; aspect-ratio:4/5;
-  /* No background at all. The frame is a hole punched in the page: the
-     harbour is rendered straight into this rectangle through its own camera,
-     with a scissored viewport, and anything painted here would sit on top of
-     that view rather than behind it. The .no-webgl rule below puts a still
-     back for the one case where there is nothing to punch through to. */
-  background:transparent;
-  outline:1px solid var(--line-soft); outline-offset:-1px;
-  transition:outline-color .5s var(--ease);
-  isolation:isolate;
+/* — chapter II: projects, as engineered plates
+   None of this work runs as a public demo, so a card does not pretend to be a
+   window onto a live app. The upper plate is a small hand-drawn system
+   diagram — the shape of the thing — and the body says what it is, what it is
+   built from, and where the code lives. The whole card opens the detail
+   drawer; the View Code link sits above that hit area and goes to GitHub. */
+.proj-head{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:clamp(28px,5vw,90px); align-items:end; margin-bottom:clamp(30px,5vh,56px); }
+.proj-head h2{ max-width:14ch; }
+.cards{ display:grid; gap:14px; }
+.card{
+  position:relative; display:flex; flex-direction:column; min-width:0;
+  background:rgba(8,11,22,.86); border:1px solid var(--line-soft);
+  transition:border-color .5s var(--ease), background .5s var(--ease);
 }
-.card:hover .card-fr{ outline-color:rgba(228,232,244,.30); }
-.card-fr::after{ content:''; position:absolute; inset:0;
-  background:linear-gradient(transparent 52%, rgba(5,7,15,.82)); pointer-events:none; }
-.card-lab{ position:absolute; left:16px; right:16px; bottom:14px; z-index:2;
-  display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
-.card-lab b{ font-size:clamp(13px,1.15vw,17px); font-weight:400; letter-spacing:.02em; text-transform:uppercase; }
-.card-lab .jp{ font-size:11px; letter-spacing:.3em; color:rgba(228,232,244,.62); }
-.card-ar{ position:absolute; top:14px; right:14px; z-index:2; width:26px; height:26px;
-  opacity:0; transform:translate3d(-4px,4px,0); transition:.5s var(--ease-out); }
-.card:hover .card-ar{ opacity:1; transform:none; }
-.card-meta{ display:flex; justify-content:space-between; margin-top:12px;
-  font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.card:hover{ border-color:rgba(228,232,244,.26); background:rgba(10,13,26,.9); }
+.card:focus-within{ border-color:rgba(240,160,198,.42); }
+.card-fr{
+  position:relative; flex:1 1 auto; min-height:190px; overflow:hidden;
+  border-bottom:1px solid var(--line-soft);
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(143,123,240,.10), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, rgba(226,64,44,.06), transparent 62%),
+    linear-gradient(rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
+    #080b16;
+}
+.card-fr .viz{ position:absolute; inset:14px 16px; width:calc(100% - 32px); height:calc(100% - 28px); }
+.card-body{ display:flex; flex-direction:column; gap:12px; padding:18px clamp(16px,1.6vw,24px) 18px; }
+.card-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.card-idx{ font-size:10px; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; }
+.card-title{ margin:0; font-size:clamp(18px,1.6vw,24px); font-weight:400; letter-spacing:-.005em; line-height:1.2; }
+.card-open{ padding:0; text-align:left; font:inherit; color:var(--bone); }
+/* the title's button is the card's hit area: stretched over the whole card
+   and under the View Code link, so one card is one button and one link */
+.card-open::after{ content:''; position:absolute; inset:0; z-index:1; }
+.card-open:focus-visible{ outline:none; }
+.card-sum{ margin:0; font-size:13px; line-height:1.62; color:#a2abc2; max-width:62ch; }
+.card-acts{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:4px; }
+.vc{
+  position:relative; z-index:2; display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 16px;
+  border:1px solid var(--line); border-radius:100px; background:rgba(7,9,18,.4);
+  font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
+  transition:background .4s var(--ease), color .4s, border-color .4s;
+}
+.vc:hover, .vc:focus-visible{ background:var(--bone); color:#070912; border-color:var(--bone); }
+.more{ display:inline-flex; align-items:center; gap:8px; font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--muted); transition:color .4s, gap .5s var(--ease-out); }
+.more::after{ content:''; width:18px; height:1px; background:currentColor; }
+.card:hover .more{ color:var(--bone); gap:12px; }
+.proj-foot{ margin-top:clamp(18px,3vh,30px); }
+.proj-foot .arrowlink{ margin-top:0; }
+/* mosaic: the full stack project is the large plate, the two APIs stack beside it */
+@media (min-width:821px){
+  .cards{ grid-template-columns:minmax(0,1.32fr) minmax(0,1fr); grid-template-rows:auto auto; }
+  .card:first-child{ grid-row:1 / 3; }
+  .card:first-child .card-fr{ min-height:320px; }
+  .card:not(:first-child) .card-fr{ flex:0 0 auto; height:clamp(176px,18vw,232px); }
+}
+@media (max-width:820px){
+  .proj-head{ grid-template-columns:1fr; gap:16px; }
+  .card-fr{ flex:0 0 auto; aspect-ratio:400/220; min-height:0; }
+  .card:first-child .card-fr{ aspect-ratio:560/360; }
+  .card-fr .viz{ inset:10px; width:calc(100% - 20px); height:calc(100% - 20px); }
+}
+
+/* the diagrams. Drawn in the page's own ink: bone hairlines, vermilion for
+   the guards a request has to pass, violet for data at rest, amber for
+   anything live or paid. */
+.viz{ display:block; overflow:visible; font-family:'Onest',system-ui,sans-serif; }
+.viz text{ fill:#a9b2c8; font-size:11px; font-weight:300; }
+.viz .vz-k{ font-size:8px; font-weight:500; letter-spacing:.22em; fill:#767f96; }
+.viz .vz-t{ font-size:14px; font-weight:400; fill:#e4e8f4; }
+.viz .vz-s{ font-size:11px; fill:#9aa3ba; }
+.viz .vz-l{ font-size:9.5px; letter-spacing:.06em; }
+.viz .vz-e{ font-size:12px; font-weight:500; fill:#f0a0c6; letter-spacing:.03em; }
+.viz .vz-m{ fill:#e2402c; font-weight:500; }
+.viz .vz-amber{ fill:#ffb257; }
+.viz .vz-n{ fill:rgba(12,16,32,.94); stroke:rgba(228,232,244,.2); }
+.viz .vz-n--r{ stroke:rgba(255,178,87,.5); }
+.viz .vz-box{ fill:rgba(10,13,26,.6); stroke:rgba(228,232,244,.26); stroke-dasharray:2 3; }
+.viz .vz-p{ fill:rgba(14,18,36,.96); stroke:rgba(228,232,244,.22); }
+.viz .vz-p--v{ stroke:rgba(226,64,44,.72); }
+.viz .vz-p--s{ stroke:rgba(240,160,198,.66); }
+.viz .vz-p--i{ stroke:rgba(143,123,240,.72); }
+.viz .vz-db path, .viz .vz-db ellipse{ fill:rgba(16,14,40,.96); stroke:rgba(143,123,240,.72); }
+.viz .vz-f{ fill:none; stroke:rgba(169,178,200,.55); stroke-width:1.2; }
+.viz .vz-live{ stroke:#ffb257; stroke-dasharray:4 5; animation:vz-flow 1.4s linear infinite; }
+.viz .vz-ring{ fill:none; stroke:rgba(228,232,244,.16); }
+.viz .vz-ring--core{ fill:rgba(143,123,240,.08); stroke:rgba(143,123,240,.62); }
+.viz .vz-st{ fill:none; stroke:rgba(228,232,244,.3); }
+.viz .vz-st--ok{ stroke:rgba(255,178,87,.7); fill:rgba(255,178,87,.08); }
+@keyframes vz-flow{ to{ stroke-dashoffset:-18; } }
+.motion-off .viz .vz-live{ animation:none; }
+
+/* the small vocabulary shared by cards, drawers, the hero and the contact block */
+.btn{
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:44px; padding:0 20px; border:1px solid var(--line); border-radius:100px;
+  background:rgba(7,9,18,.42); white-space:nowrap;
+  font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
+  transition:background .4s var(--ease), color .4s, border-color .4s;
+}
+.btn svg{ width:12px; height:12px; flex:0 0 auto; }
+.btn:hover{ border-color:rgba(228,232,244,.55); background:rgba(228,232,244,.07); }
+.btn--solid{ background:var(--bone); border-color:var(--bone); color:#070912; }
+.btn--solid:hover{ background:#fff; border-color:#fff; }
+.pill{ display:inline-flex; align-items:center; gap:8px; font-size:9.5px; font-weight:500; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--bone-dim); }
+.pill i{ width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px rgba(255,178,87,.6); }
+.pill--wip i{ background:var(--sakura); box-shadow:0 0 8px rgba(240,160,198,.55); }
+.tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
+.tags li{ font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-dim);
+  padding:5px 9px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(228,232,244,.025); }
+/* the availability light: the one green on the page, because "open" has to
+   read at a glance and nothing in the harbour palette says it */
+.status{ display:inline-flex; align-items:center; gap:10px; margin:0; font-size:10.5px; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--bone-dim); }
+.status i{ width:7px; height:7px; border-radius:50%; background:#6fd3a4; flex:0 0 auto;
+  animation:status-pulse 2.6s var(--ease-out) infinite; }
+@keyframes status-pulse{
+  0%{ box-shadow:0 0 0 0 rgba(111,211,164,.45); }
+  70%,100%{ box-shadow:0 0 0 8px rgba(111,211,164,0); }
+}
 
 /* If WebGL will not start, the page stays a page: the harbour becomes a still
    and the wordmark moves from the 3-D layer into the document. */
 .word-fb{ display:none; }
-.no-webgl #gl, .no-webgl .peek-play, .no-webgl .card-ar{ display:none; }
-.no-webgl .card-fr{ background:linear-gradient(158deg,#16203c,#0a0d18 60%,#241430); }
+.no-webgl #gl, .no-webgl .peek-play{ display:none; }
 .no-webgl .peek-fr{ background:linear-gradient(160deg,#18203a,#0b0e1a 55%,#241428); }
 /* fixed, or the gradient is measured against a 6000-pixel body box and the
-   moon ends up somewhere down by the colophon */
+   moon ends up somewhere down by the colophon. It hangs where the 3-D moon
+   would, right of the headline, never behind the eyebrow or the H1. */
 .no-webgl body{ background:
-  radial-gradient(10vw 10vw at 26% 15%, rgba(255,236,206,.92), rgba(226,190,150,.42) 46%, transparent 70%),
+  radial-gradient(9vw 9vw at 71% 26%, rgba(255,236,206,.86), rgba(226,190,150,.36) 46%, transparent 70%),
   radial-gradient(46vw 30vw at 62% 62%, rgba(143,123,240,.30), rgba(72,52,132,.14) 52%, transparent 76%),
   radial-gradient(120% 84% at 50% 0%, rgba(196,126,178,.20), transparent 62%), #070912;
   background-attachment:fixed; }
+@media (max-width:820px){
+  .no-webgl body{ background:
+    radial-gradient(22vw 22vw at 76% 58%, rgba(255,236,206,.7), rgba(226,190,150,.26) 46%, transparent 70%),
+    radial-gradient(80vw 50vw at 50% 70%, rgba(143,123,240,.26), rgba(72,52,132,.12) 52%, transparent 76%),
+    radial-gradient(140% 70% at 50% 0%, rgba(196,126,178,.18), transparent 62%), #070912;
+    background-attachment:fixed; }
+}
 .no-webgl .word-fb{
   display:block; position:absolute; left:0; right:0; bottom:16%; z-index:1;
   font-family:'Wordmark','Onest',sans-serif; font-weight:600; font-size:14.6vw; line-height:.78;
   letter-spacing:.03em; text-align:center; pointer-events:none;
   background:linear-gradient(#eef1fa, #9aa4c0); -webkit-background-clip:text; background-clip:text;
   color:transparent;
+}
+/* phones stack the chips two by two, so a wordmark pinned 16% off the bottom
+   lands on them: there it joins the column instead, between the spacer and
+   the chips, which is where the 3-D one reads */
+@media (max-width:820px){
+  .no-webgl .hero-spacer{ order:1; }
+  .no-webgl .word-fb{ order:2; position:relative; left:auto; right:auto; bottom:auto;
+    margin:0 0 clamp(18px,3.4vh,34px); }
+  .no-webgl .hero-foot{ order:3; }
 }
 .no-webgl .hero::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:34%;
   pointer-events:none; background:linear-gradient(transparent, rgba(5,7,15,.72) 52%, rgba(5,7,15,.96)); }
@@ -329,43 +528,48 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
      cards: this page already spends its contrast on the harbour, and a second
      set of boxes with their own fills would be one layer too many. The hairline
      comes from the gap showing the container's own line colour through. */
-.skills, .proj-notes{
+.skills{
   display:grid; gap:1px; background:var(--line-soft);
   border:1px solid var(--line-soft);
   margin-top:clamp(34px,6vh,72px);
+  grid-template-columns:repeat(3,minmax(0,1fr));
 }
-.skills{ grid-template-columns:repeat(3,minmax(0,1fr)); }
-.proj-notes{ grid-template-columns:repeat(3,minmax(0,1fr)); }
-.skills > div, .proj-notes > div{ background:rgba(7,9,18,.80); padding:20px clamp(18px,1.7vw,26px) 22px; }
-.skills h4, .proj-notes h4{
+.skills > div{ background:rgba(7,9,18,.80); padding:20px clamp(18px,1.7vw,26px) 22px; }
+.skills h3{
   margin:0 0 11px; font-size:10px; font-weight:500; letter-spacing:.22em;
   text-transform:uppercase; color:var(--sakura);
 }
-.skills p, .proj-notes p{ margin:0; font-size:13px; line-height:1.66; color:#a6afc6; }
-.proj-notes{ margin-top:clamp(40px,7vh,96px); }
+.skills p{ margin:0; font-size:13px; line-height:1.66; color:#a6afc6; }
 @media (max-width:1080px){
-  .skills, .proj-notes{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .skills{ grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:820px){
-  .skills, .proj-notes{ grid-template-columns:1fr; }
-}
-
-/* the tag beside a project's name, where the scene used to carry a place name */
-.card-lab .tag{
-  font-size:10px; letter-spacing:.18em; text-transform:uppercase;
-  color:rgba(228,232,244,.62);
+  .skills{ grid-template-columns:1fr; }
 }
 
 /* — chapter III: the shipwright's list */
 .cur-head{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.72fr); gap:clamp(28px,5vw,90px); align-items:end; margin-bottom:clamp(34px,6vh,72px); }
 .cur-head h2{ max-width:13ch; }
 .cur{ border-top:1px solid var(--line-soft); }
+/* each employer opens its own run of plates with one ruled line: when,
+   what, where — the plates under it are what was actually built there */
+.role{
+  display:grid; grid-template-columns:minmax(150px,.3fr) minmax(0,1fr) auto; gap:clamp(14px,2.4vw,40px);
+  align-items:baseline; padding:18px 0 16px; margin-top:clamp(26px,4vh,44px);
+  border-top:1px solid var(--line);
+}
+.cur-head + .role{ margin-top:0; }
+.role-when{ font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--sakura); font-variant-numeric:tabular-nums; }
+.role-what h3{ margin:0; font-size:clamp(16px,1.35vw,20px); font-weight:400; letter-spacing:-.003em; }
+.role-what p{ margin:5px 0 0; font-size:12px; letter-spacing:.04em; color:#8a93aa; text-shadow:0 1px 16px rgba(4,6,14,.9); }
+.role-tag{ font-size:9.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone-dim);
+  padding:5px 10px; border:1px solid var(--line-soft); border-radius:100px; white-space:nowrap; }
 .les{
   position:relative; display:grid; align-items:center;
   grid-template-columns:64px minmax(0,1.05fr) minmax(0,1.25fr) 86px;
   gap:clamp(14px,2.4vw,40px);
   padding:clamp(20px,2.4vw,30px) 0; border-bottom:1px solid var(--line-soft);
-  cursor:pointer; transition:padding .5s var(--ease-out);
+  cursor:default; transition:padding .5s var(--ease-out);
 }
 .les::before{ content:''; position:absolute; left:calc(var(--pad) * -1); right:0; top:0; bottom:0;
   background:linear-gradient(90deg, rgba(240,160,198,.10), transparent 46%);
@@ -375,22 +579,30 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .les .k{ font-size:11px; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; transition:color .4s; }
 .les:hover .k{ color:var(--sakura); }
 .les h3{ font-size:clamp(16px,1.5vw,23px); font-weight:400; letter-spacing:-.005em; }
-.les h3 em{ font-style:normal; font-family:'NotoJP',sans-serif; font-size:.72em; color:var(--muted); margin-left:12px; letter-spacing:.24em; }
 .les p{ margin:0; font-size:13px; line-height:1.6; color:#949db4; text-shadow:0 1px 16px rgba(4,6,14,.92); }
 .les .t{ text-align:right; font-size:11px; letter-spacing:.14em; color:#8f98ae; font-variant-numeric:tabular-nums; text-shadow:0 1px 16px rgba(4,6,14,.92); }
 .les .bar{ position:absolute; left:0; bottom:-1px; height:1px; width:100%; background:var(--sakura);
   transform:scaleX(0); transform-origin:left; transition:transform .7s var(--ease-out); }
 .les:hover .bar{ transform:scaleX(1); }
+/* the experience chapter hands over to the closing one without a screen of
+   dead harbour in between */
+#experience{ padding-bottom:clamp(56px,9vh,110px); }
 
-/* — chapter IV: afterglow */
-.fin{ min-height:100svh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
-.fin .eyebrow{ margin-bottom:26px; }
-.fin h2{ font-size:clamp(38px,7.4vw,124px); line-height:.94; letter-spacing:-.03em; text-transform:uppercase; }
-.fin p{ max-width:44ch; margin:26px auto 0; }
+/* — chapter IV: afterglow. Horizontal and read left to right like every
+     other chapter: the title, the one line, the ways to answer, and a form
+     beside them for anyone who would rather not open their mail. */
+.fin{ padding-top:clamp(64px,10vh,120px); padding-bottom:clamp(72px,11vh,130px); }
+.fin-grid{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr); gap:clamp(30px,5vw,90px); align-items:start; }
+.fin-title{ display:flex; align-items:flex-start; gap:clamp(14px,1.6vw,26px); }
+.h-fin{ font-size:clamp(36px,5.2vw,84px); line-height:.96; letter-spacing:-.025em; max-width:11ch; }
+.fin-jp{ writing-mode:vertical-rl; font-size:clamp(14px,1.3vw,20px); letter-spacing:.5em; color:rgba(228,232,244,.46);
+  padding-top:.4em; flex:0 0 auto; }
+.fin-copy > .body-lg{ max-width:46ch; margin:26px 0 22px; }
+.fin-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:26px; }
 .cta{
-  position:relative; display:inline-flex; align-items:center; gap:14px; margin-top:44px;
-  padding:17px 30px; border:1px solid var(--line); border-radius:100px; overflow:hidden;
-  font-size:11px; font-weight:500; letter-spacing:.22em; text-transform:uppercase;
+  position:relative; display:inline-flex; align-items:center; gap:14px; min-height:44px;
+  padding:15px 26px; border:1px solid var(--line); border-radius:100px; overflow:hidden; isolation:isolate;
+  font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
   transition:color .45s var(--ease), border-color .45s;
 }
 .cta i{ position:absolute; inset:0; background:var(--bone); transform:translate3d(0,101%,0);
@@ -399,6 +611,22 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .cta:hover{ color:#070912; border-color:var(--bone); }
 .cta:hover i{ transform:none; }
 .cta:hover svg path{ stroke:#070912; }
+/* the form: ruled fields, no boxes, the same hairline grammar as the boards */
+.cform{ display:grid; gap:4px; padding:clamp(20px,2vw,30px); background:rgba(7,9,18,.78); border:1px solid var(--line-soft); }
+.cf-row{ display:flex; flex-direction:column; gap:6px; padding:10px 0; border-bottom:1px solid var(--line-soft); }
+.cf-row label{ font-size:9.5px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+.cf-row input, .cf-row textarea{
+  width:100%; min-height:40px; background:transparent; border:0; padding:8px 0 6px; color:var(--bone);
+  font:inherit; font-size:16px; font-weight:300; resize:vertical; outline:none;   /* 16px: iOS will not zoom on focus */
+}
+.cf-row:focus-within{ border-bottom-color:var(--sakura); }
+.cf-row:focus-within label{ color:var(--sakura); }
+.cf-row [aria-invalid="true"]{ color:#ffb4a8; }
+.cf-hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.cf-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:16px; }
+.cf-note{ margin:0; font-size:11.5px; color:#7d869c; flex:1 1 180px; }
+.cf-note.err{ color:#ffb4a8; }
+.cf-note.ok{ color:#9fe3c2; }
 
 /* — footer */
 .foot{ position:relative; padding:clamp(50px,8vh,96px) var(--pad) clamp(26px,4vh,40px);
@@ -406,29 +634,152 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .foot-grid,.foot-base{ position:relative; }
 .foot-grid{ display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.6fr)); gap:clamp(22px,4vw,60px); }
 .foot h4{ margin:0 0 16px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
-.foot ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
-.foot li a{ font-size:13px; color:#939cb2; transition:color .35s; }
-.foot li a:hover{ color:var(--bone); }
+.foot ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.foot li a, .foot-copy{ display:inline-flex; align-items:center; min-height:32px; font-size:13px; color:#939cb2; transition:color .35s; padding:0; text-align:left; }
+.foot li a:hover, .foot-copy:hover{ color:var(--bone); }
+@media (hover:none), (pointer:coarse){
+  .foot li a, .foot-copy{ min-height:44px; min-width:44px; }
+  .foot ul{ gap:0; }
+}
+/* plain text, not links: education is a fact about me, not a place to go */
+.foot-static li{ font-size:13px; line-height:1.5; color:#8a93aa; padding:6px 0; }
 .foot-brand p{ margin:16px 0 0; max-width:34ch; font-size:13px; color:#7d869c; }
 .foot-base{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
   margin-top:clamp(38px,6vh,74px); padding-top:20px; border-top:1px solid var(--line-soft);
   font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
 
-/* ============================================================= progress rail */
-.rail{ position:fixed; right:calc(var(--pad) - 4px); top:50%; transform:translateY(-50%); z-index:45;
-  display:flex; flex-direction:column; gap:12px; align-items:center; }
-.rail button{ width:22px; height:10px; display:grid; place-items:center; }
+/* ============================================================= progress rail
+   Pulled into the outer margin, past the content's own gutter, so the ticks
+   never sit on a line of reading. Each one names its chapter on hover and
+   on keyboard focus. */
+.rail{ position:fixed; right:max(6px, calc(var(--pad) * .3)); top:50%; transform:translateY(-50%); z-index:45;
+  display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+.rail button{ position:relative; width:30px; height:20px; display:grid; place-items:center end; padding:0; }
 .rail i{ display:block; width:14px; height:1px; background:rgba(228,232,244,.26); transition:.5s var(--ease-out); }
 .rail button.on i{ width:22px; background:var(--bone); }
-.rail button:hover i{ width:22px; background:var(--bone-dim); }
+.rail button:hover i, .rail button:focus-visible i{ width:22px; background:var(--bone-dim); }
+.rail button:focus-visible{ outline:none; }
+.rail button::after{
+  content:attr(data-label); position:absolute; right:calc(100% + 8px); top:50%;
+  transform:translate3d(6px,-50%,0); opacity:0; pointer-events:none; white-space:nowrap;
+  padding:5px 10px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(7,9,18,.88);
+  font-size:9.5px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--bone);
+  transition:opacity .3s var(--ease), transform .4s var(--ease-out);
+}
+.rail button:hover::after, .rail button:focus-visible::after{ opacity:1; transform:translate3d(0,-50%,0); }
 
 /* ============================================================= cursor */
-.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px;
+.cur-dot{ position:fixed; z-index:150; top:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px;
   border:1px solid rgba(228,232,244,.42); border-radius:50%; pointer-events:none;
   transition:width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out),
              background .35s, border-color .35s, opacity .3s; opacity:0; }
 .cur-dot.act{ width:52px; height:52px; margin:-26px 0 0 -26px; background:rgba(228,232,244,.07); border-color:rgba(228,232,244,.6); }
 @media (hover:hover) and (pointer:fine){ .cur-dot{ opacity:1 } }
+@media (hover:none), (pointer:coarse){ .cur-dot{ display:none !important; } }
+
+/* ============================================================= dialogs
+   The menu drawer and the project drawer share one grammar: a dark sheet
+   over the harbour, Escape and the close button both dismiss, focus moves in
+   on open and returns to whatever opened it. */
+.drawer, .pdrawer{ position:fixed; inset:0; z-index:120; }
+.drawer[hidden], .pdrawer[hidden]{ display:none; }
+.dlg-x{
+  display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 4px 0 14px;
+  font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--bone-dim);
+  transition:color .3s;
+}
+.dlg-x svg{ width:14px; height:14px; }
+.dlg-x:hover{ color:var(--bone); }
+
+.drawer{
+  background:rgba(5,7,15,.94);
+  backdrop-filter:blur(18px) saturate(1.1); -webkit-backdrop-filter:blur(18px) saturate(1.1);
+  opacity:0; transition:opacity .45s var(--ease);
+  overflow-y:auto; overscroll-behavior:contain;
+}
+.drawer.open{ opacity:1; }
+.drawer-in{ position:relative; min-height:100%; display:flex; flex-direction:column; padding:0 var(--pad) clamp(28px,5vh,56px); }
+.drawer-head{ display:flex; align-items:center; justify-content:space-between; height:var(--nav-h); flex:0 0 auto; }
+.drawer-grid{ flex:1 1 auto; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr); gap:clamp(30px,6vw,110px); align-items:center; padding:clamp(10px,3vh,40px) 0; }
+.drawer-nav{ display:flex; flex-direction:column; border-top:1px solid var(--line-soft); }
+.drawer-nav a{
+  display:grid; grid-template-columns:56px minmax(0,1fr) auto; align-items:baseline; gap:16px;
+  padding:clamp(14px,2.4vh,24px) 0; border-bottom:1px solid var(--line-soft);
+  transform:translate3d(0,14px,0); opacity:0;
+  transition:transform .7s var(--ease-out), opacity .6s var(--ease-out), color .3s, padding .5s var(--ease-out);
+}
+.drawer.open .drawer-nav a{ transform:none; opacity:1; }
+.drawer.open .drawer-nav a:nth-child(2){ transition-delay:.05s; }
+.drawer.open .drawer-nav a:nth-child(3){ transition-delay:.1s; }
+.drawer.open .drawer-nav a:nth-child(4){ transition-delay:.15s; }
+.drawer-nav .n{ font-size:11px; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; }
+.drawer-nav .t{ font-size:clamp(30px,4.6vw,64px); line-height:1.02; text-transform:uppercase; letter-spacing:-.015em; }
+.drawer-nav .s{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.drawer-nav a:hover{ padding-left:14px; }
+.drawer-nav a:hover .n, .drawer-nav a:focus-visible .n{ color:var(--sakura); }
+.drawer-side{ display:flex; flex-direction:column; gap:28px; }
+.dgroup h4{ margin:0 0 12px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+.dlinks{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.dlinks a, .dlinks button{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px;
+  border-bottom:1px solid var(--line-soft); font-size:15px; color:var(--bone-dim); text-align:left; padding:0; transition:color .3s, padding .4s var(--ease-out); }
+.dlinks a:hover, .dlinks button:hover{ color:var(--bone); padding-left:6px; }
+.switch{ display:inline-flex; align-items:center; gap:14px; min-height:44px; padding:0; color:var(--bone-dim); font-size:14px; }
+.switch-track{ position:relative; width:38px; height:20px; border-radius:20px; border:1px solid var(--line); background:rgba(255,178,87,.16); transition:background .3s; }
+.switch-track i{ position:absolute; top:3px; left:21px; width:12px; height:12px; border-radius:50%; background:var(--amber); transition:left .35s var(--ease-out), background .3s; }
+.switch[aria-pressed="true"] .switch-track{ background:transparent; }
+.switch[aria-pressed="true"] .switch-track i{ left:3px; background:var(--muted); }
+.drawer-jp{ display:none; }
+
+.pdrawer-scrim{ position:absolute; inset:0; background:rgba(3,4,10,.56); opacity:0; transition:opacity .45s var(--ease); }
+.pdrawer.open .pdrawer-scrim{ opacity:1; }
+.pdrawer-panel{
+  position:absolute; top:0; right:0; bottom:0; width:min(600px,100%);
+  display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain;
+  background:rgba(9,12,24,.9); border-left:1px solid var(--line);
+  backdrop-filter:blur(22px) saturate(1.15); -webkit-backdrop-filter:blur(22px) saturate(1.15);
+  box-shadow:-40px 0 90px -40px rgba(0,0,0,.9);
+  transform:translate3d(100%,0,0); transition:transform .6s var(--ease-out);
+}
+.pdrawer.open .pdrawer-panel{ transform:none; }
+.pdrawer-bar{ position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:64px; padding:0 clamp(20px,3vw,36px); background:#090c18; border-bottom:1px solid var(--line-soft); }
+.pdrawer-viz{ position:relative; margin:clamp(18px,2.4vw,28px) clamp(20px,3vw,36px) 0; aspect-ratio:560/340;
+  border:1px solid var(--line-soft);
+  background:
+    linear-gradient(rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px, #080b16; }
+.pdrawer-viz .viz{ position:absolute; inset:12px; width:calc(100% - 24px); height:calc(100% - 24px); }
+.pdrawer-body{ padding:clamp(18px,2.4vw,28px) clamp(20px,3vw,36px) clamp(30px,5vh,48px); }
+.pd-kicker{ display:none; }
+.pd-title{ margin:0 0 6px; font-size:clamp(26px,3vw,40px); line-height:1.05; text-transform:uppercase; letter-spacing:-.015em; font-weight:400; }
+.pd-sec{ padding:18px 0; border-bottom:1px solid var(--line-soft); }
+.pd-sec h4{ margin:0 0 10px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--sakura); }
+.pd-sec p, .pd-sec li{ font-size:14px; line-height:1.66; color:#b2bacd; }
+.pd-sec p{ margin:0; }
+.pd-sec ul{ margin:0; padding:0 0 0 18px; display:grid; gap:7px; }
+.pd-sec li::marker{ color:var(--muted); }
+.pd-sec code, .card code{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; color:var(--bone);
+  background:rgba(228,232,244,.06); padding:1px 5px; border-radius:3px; }
+.tags--lg{ margin:22px 0 24px; }
+.pd-cta{ align-self:flex-start; }
+
+/* the toast: one quiet line at the foot of the frame */
+.toast{
+  position:fixed; left:50%; bottom:max(22px, env(safe-area-inset-bottom)); z-index:160;
+  transform:translate3d(-50%,16px,0); opacity:0; pointer-events:none;
+  padding:11px 18px; border:1px solid var(--line); border-radius:100px; background:rgba(9,12,24,.94);
+  font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
+  transition:opacity .35s var(--ease), transform .5s var(--ease-out);
+}
+.toast.on{ opacity:1; transform:translate3d(-50%,0,0); }
+.toast::before{ content:''; display:inline-block; width:6px; height:6px; margin-right:10px; border-radius:50%; background:#6fd3a4; vertical-align:middle; }
+
+/* motion off: the harbour's own clock stops, and so does every decorative
+   loop the page runs on top of it */
+html.motion-off .fg-el--sway > img,
+html.motion-off .hero-cue .track i,
+html.motion-off .status i{ animation-play-state:paused; }
 
 /* ============================================================= responsive */
 @media (max-width:1080px){
@@ -438,42 +789,37 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
   .les{ grid-template-columns:44px minmax(0,1fr) 74px; }
   .les p{ display:none; }
   .foot-grid{ grid-template-columns:1fr 1fr; }
+  .fin-grid{ grid-template-columns:1fr; }
+  .cform{ max-width:620px; }
+  .role{ grid-template-columns:1fr auto; }
+  .role-when{ grid-column:1 / -1; }
+  .drawer-grid{ grid-template-columns:1fr; align-items:start; }
 }
 @media (max-width:820px){
-  .nav-links{
-    display:flex; position:fixed; top:0; right:0; bottom:0; width:min(84vw,360px);
-    padding:calc(var(--nav-h) + 28px) var(--pad) 34px; flex-direction:column; align-items:flex-start; gap:0;
-    background:rgba(5,7,15,.98); border-left:1px solid var(--line-soft);
-    transform:translate3d(100%,0,0); opacity:0; visibility:hidden; pointer-events:none;
-    transition:transform .65s var(--ease-out), opacity .4s, visibility 0s linear .65s;
-  }
-  .nav.menu-open .nav-links{
-    transform:none; opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s;
-  }
-  .nav-links .nav-link{
-    width:100%; height:auto; padding:17px 0; overflow:visible; border-bottom:1px solid var(--line-soft);
-    font-size:17px; line-height:1.2;
-  }
-  .nav-links .nav-link span{ height:auto; line-height:1.2; transform:none !important; }
-  .nav-links .nav-link .alt{ position:static; margin-top:6px; font-size:10px; color:var(--muted); }
-  /* A transform *or* a backdrop-filter makes an element the containing block
-     for its fixed descendants, and this sheet is a child of the bar — so
-     neither may apply while it is open, and the hide transform has to go the
-     instant it opens rather than easing out under it. */
-  .nav.menu-open{ transform:none; transition:none; }
-  .nav-burger{ margin-left:auto; }
-  .nav-burger.active i:nth-child(1){ top:7px; width:26px; transform:rotate(45deg); }
-  .nav-burger.active i:nth-child(2){ top:7px; width:26px; transform:rotate(-45deg); }
-  html.nav-open,html.nav-open body{ overflow:hidden; }
+  /* the inline links give way to the drawer, which carries them and more */
+  .nav-links{ display:none; }
+  .nav-cv{ margin-left:auto; }
   .rail{ display:none; }
   .hero-side{ display:none; }
   .chapters{ grid-template-columns:repeat(2,1fr); gap:18px 14px; }
   .chip p{ font-size:10px; }
-  .cards{ grid-template-columns:1fr; gap:14px; }
-  .card:nth-child(2),.card:nth-child(3){ transform:none; }
   .gate-stats{ flex-wrap:wrap; gap:20px 34px; }
   .foot-grid{ grid-template-columns:1fr; }
   .hero-cue{ display:none; }
+  .drawer-nav a{ grid-template-columns:40px minmax(0,1fr); }
+  .drawer-nav .s{ display:none; }
+}
+@media (max-width:560px){
+  .nav-cv{ display:none; }
+  .nav-motion{ margin-left:auto; }
+  .hero-actions .btn{ flex:1 1 auto; }
+  .fin-acts .cta{ width:100%; justify-content:center; }
+  .fin-acts .btn{ flex:1 1 auto; }
+  .cta span{ font-size:10px; letter-spacing:.12em; }
+  .role{ grid-template-columns:1fr; gap:8px; }
+  .role-tag{ justify-self:start; }
+  .card-acts{ flex-wrap:wrap; }
+  .pd-sec p, .pd-sec li{ font-size:13.5px; }
 }
 
 /* ================================================== section layouts (B set)
@@ -486,15 +832,16 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
      numbered index sits under it, and the live window becomes a low,
      right-hand counterweight. The harbour itself remains untouched. */
 body[data-layout-hero="b"] .hero-top{ margin-left:0; max-width:min(590px,46vw); }
-body[data-layout-hero="b"] .hero-foot{ width:min(480px,40vw); margin-left:0; }
+body[data-layout-hero="b"] .hero-foot{ width:min(640px,50vw); margin-left:0; }
 body[data-layout-hero="b"] .hero-cue{ justify-content:flex-start; }
-body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-body[data-layout-hero="b"] .chip{ position:relative; flex-direction:column; gap:0; }
-body[data-layout-hero="b"] .chip .num{ font-size:clamp(29px,3.1vw,48px); }
-body[data-layout-hero="b"] .chip .tx{
-  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
-  clip-path:inset(50%); white-space:nowrap;
-}
+body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,1.4vw,22px); }
+/* number over label over one line: the index reads on its own at a glance,
+   rather than as four bare numerals */
+body[data-layout-hero="b"] .chip{ position:relative; flex-direction:column; gap:10px; cursor:default; }
+body[data-layout-hero="b"] .chip .num{ font-size:clamp(26px,2.5vw,40px); }
+body[data-layout-hero="b"] .chip .tx{ padding-top:0; }
+body[data-layout-hero="b"] .chip b{ margin-bottom:5px; }
+body[data-layout-hero="b"] .chip p{ font-size:11px; max-width:22ch; }
 body[data-layout-hero="b"] .peek{
   left:auto; right:var(--pad); top:auto; bottom:clamp(38px,7vh,96px);
 }
@@ -521,17 +868,6 @@ body[data-layout-story="b"] .gate-stats{ display:grid; grid-template-columns:rep
 body[data-layout-story="b"] .gate-stats div{ min-height:108px; padding:18px; border-left:1px solid var(--line-soft); }
 body[data-layout-story="b"] .gate-stats div:last-child{ border-right:1px solid var(--line-soft); }
 
-/* — harbour B · mosaic: one immersive live window beside two stacked ones. */
-body[data-layout-gallery="b"] .cards{
-  grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);
-  grid-template-rows:repeat(2,minmax(0,1fr));
-  gap:14px; align-items:stretch;
-}
-body[data-layout-gallery="b"] .card{ transform:none; display:flex; flex-direction:column; min-height:0; }
-body[data-layout-gallery="b"] .card-fr{ aspect-ratio:auto; flex:1 1 auto; min-height:0; }
-body[data-layout-gallery="b"] .card:first-child{ grid-row:1 / 3; }
-body[data-layout-gallery="b"] .card:first-child .card-fr{ flex:0 0 auto; height:min(72vh,760px); }
-body[data-layout-gallery="b"] .card:not(:first-child) .card-fr{ min-height:200px; }
 
 /* — chapters B · atlas: a two-then-three plate grid instead of a syllabus. */
 body[data-layout-curriculum="b"] .cur-head{ grid-template-columns:minmax(0,.72fr) minmax(0,1.2fr); align-items:start; }
@@ -551,20 +887,6 @@ body[data-layout-curriculum="b"] .les h3{ font-size:clamp(20px,2vw,30px); }
 body[data-layout-curriculum="b"] .les p{ display:block; max-width:34ch; }
 body[data-layout-curriculum="b"] .les .t{ text-align:left; margin-top:auto; }
 
-/* — closing B · gallery: the title hangs vertically on the right while the
-     chapter mark, the last line and the call to action run down the left. */
-body[data-layout-closing="b"] .fin{
-  display:grid; grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr); grid-template-rows:auto auto auto;
-  align-content:center; align-items:end; text-align:left;
-  column-gap:clamp(40px,7vw,120px); row-gap:clamp(16px,2.6vh,30px);
-}
-body[data-layout-closing="b"] .fin .eyebrow{ grid-column:1; grid-row:1; margin:0; }
-body[data-layout-closing="b"] .fin h2{
-  grid-column:2; grid-row:1 / 4; align-self:center; justify-self:end;
-  font-size:clamp(52px,6vw,82px); writing-mode:vertical-rl;
-}
-body[data-layout-closing="b"] .fin p{ grid-column:1; grid-row:2; margin:0; }
-body[data-layout-closing="b"] .fin .cta{ grid-column:1; grid-row:3; justify-self:start; margin-top:4px; }
 
 /* — footer B · manifesto: the statement leads, the navigation becomes a
      compact ruled index beneath it. */
@@ -573,10 +895,11 @@ body[data-layout-footer="b"] .foot-brand{
   grid-column:1 / -1; display:grid; grid-template-columns:70px minmax(0,1fr); align-items:center;
   padding-bottom:34px; margin-bottom:8px; border-bottom:1px solid var(--line-soft);
 }
-body[data-layout-footer="b"] .foot-brand svg{ width:54px; height:54px; }
+body[data-layout-footer="b"] .foot-brand > svg{ width:54px; height:54px; align-self:start; margin-top:4px; }
 body[data-layout-footer="b"] .foot-brand p{
   margin:0; max-width:48ch; font-size:clamp(18px,2vw,30px); line-height:1.35; color:var(--bone-dim);
 }
+.foot-brand-tx .btn{ margin-top:22px; }
 body[data-layout-footer="b"] .foot-grid > div:nth-child(n+3){
   padding-left:clamp(18px,2.2vw,34px); border-left:1px solid var(--line-soft);
 }
@@ -588,12 +911,11 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
    the live harbour and the reading: the scene itself is untouched, this is
    only the planting that grows along the quay in front of it.
 
-   The cut-outs are the nearest plane on the page, so they sit in front of the
-   reading rather than behind it. .page caps everything it holds at tier 10,
-   which is under the fixed furniture (rail 45, nav 50), so the chapter's live
-   near plane is moved out to #fg-sky at 52 — over the layout and the
-   navigation both, and still under the passes that treat the frame as one
-   image: vignette 55, grain 60, cursor 80.
+   The cut-outs frame the harbour, but they never stand on the reading. The
+   chapter's live near plane is moved out to #fg-sky at tier 4: over the
+   canvas (0), under .page (10) and everything it holds — headings, figures,
+   boards, the footer's index — and under the fixed furniture (rail 45,
+   nav 50). Nothing in it takes a pointer.
 
    A stage is only ever shown while its own chapter holds the viewport, and
    only in the fixed bottom-anchored form: parked back in its section it is
@@ -612,8 +934,9 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .sec, .foot{ overflow-x:clip; overflow-y:visible; }
 #fg-sky{
   position:fixed; left:0; top:0; width:0; height:0;
-  z-index:52; pointer-events:none;
+  z-index:4; pointer-events:none;
 }
+#fg-sky *, .fg *{ pointer-events:none; }
 .sec > *:not(.fg), .foot > *:not(.fg){ position:relative; z-index:2; }
 .fg-el{ position:absolute; display:block; opacity:0; }
 .fg-el > img{
@@ -623,6 +946,10 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
      and they are read as silhouette here rather than as artwork: taken down
      this far they frame the harbour instead of competing with it. */
   filter:saturate(.60) brightness(.62) hue-rotate(-10deg);
+  /* softened where it rises toward the copy: the top of every piece fades
+     off instead of ending on a hard silhouette line under a paragraph */
+  -webkit-mask-image:linear-gradient(to top, #000 62%, rgba(0,0,0,.55));
+          mask-image:linear-gradient(to top, #000 62%, rgba(0,0,0,.55));
 }
 .fg-el--flip > img{ transform:scaleX(-1); }
 [data-fg-in="up"]   { transform:translate3d(0,13%,0); }
@@ -660,7 +987,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 
 /* — I · the sea gate: the harbour wall runs along the lower-left frame, a
      pine holds the far edge, and one bank of grass closes the foot */
-[data-fg="harbour"] .fg-wall  { left:0; bottom:-96px; width:clamp(340px,35vw,560px); }
+[data-fg="harbour"] .fg-wall  { left:-3%; bottom:-140px; width:clamp(300px,28vw,470px); }
 [data-fg="harbour"] .fg-pine  { right:-6%; bottom:-124px; width:clamp(150px,15vw,260px); }
 [data-fg="harbour"] .fg-grass { left:2%;   bottom:-208px; width:clamp(340px,44vw,740px); }
 
@@ -689,12 +1016,12 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 [data-fg="afterglow"] .fg-sakura { left:-15%; bottom:-70px; width:clamp(280px,33vw,580px); }
 
 /* — colophon: one restrained planting along the lower edge, nothing above it */
-[data-fg="foot"] .fg-bush   { left:-8%;  bottom:-158px; width:clamp(180px,20vw,330px); }
-[data-fg="foot"] .fg-grass  { right:-7%; bottom:-146px; width:clamp(195px,22vw,370px); }
+[data-fg="foot"] .fg-bush   { left:-10%; bottom:-176px; width:clamp(170px,18vw,300px); }
+[data-fg="foot"] .fg-grass  { right:-9%; bottom:-170px; width:clamp(180px,20vw,340px); }
 [data-fg="foot"] .fg-stones { left:36%;  bottom:-104px; width:clamp(190px,22vw,370px); }
 
 @media (max-width:1080px){
-  [data-fg="harbour"] .fg-wall    { width:clamp(390px,42vw,600px); }
+  [data-fg="harbour"] .fg-wall    { width:clamp(320px,36vw,500px); }
   [data-fg="lanterns"] .fg-sakura { width:clamp(400px,46vw,660px); }
   [data-fg="lanterns"] .fg-leaves { width:clamp(310px,35vw,500px); }
   [data-fg="craft"] .fg-wall      { width:clamp(360px,45vw,640px); }
@@ -730,6 +1057,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   body[data-layout-story="b"] .gate-grid h2{ max-width:16ch; }
   body[data-layout-curriculum="b"] .les:nth-child(n){ grid-column:span 3; }
   body[data-layout-curriculum="b"] .les:last-child{ grid-column:span 6; }
+  body[data-layout-curriculum="b"] .cur--pair .les:last-child{ grid-column:span 3; }
 }
 @media (max-width:820px){
   body[data-layout-hero="b"] .hero-top{ margin-left:0; max-width:none; }
@@ -750,21 +1078,11 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   body[data-layout-story="b"] .gate-stats div:nth-child(-n+2){ border-bottom:1px solid var(--line-soft); }
   body[data-layout-story="b"] .gate-stats div:last-child{ border-right:0; }
 
-  body[data-layout-gallery="b"] .cards{ grid-template-columns:1fr; grid-template-rows:auto; }
-  body[data-layout-gallery="b"] .card:first-child{ grid-row:auto; }
-  body[data-layout-gallery="b"] .card-fr{ flex:0 0 auto; height:auto; }
-  body[data-layout-gallery="b"] .card:first-child .card-fr{ height:auto; aspect-ratio:4 / 5; }
-  body[data-layout-gallery="b"] .card:not(:first-child) .card-fr{ aspect-ratio:16 / 10; min-height:0; }
 
   body[data-layout-curriculum="b"] .cur{ grid-template-columns:1fr; }
   body[data-layout-curriculum="b"] .les:nth-child(n){ grid-column:auto; min-height:0; padding:20px; }
   body[data-layout-curriculum="b"] .les:hover{ padding-left:20px; }
 
-  body[data-layout-closing="b"] .fin{ display:flex; align-items:center; text-align:center; gap:0; }
-  body[data-layout-closing="b"] .fin .eyebrow{ margin:0 0 26px; }
-  body[data-layout-closing="b"] .fin h2{ writing-mode:horizontal-tb; font-size:clamp(38px,7.4vw,124px); }
-  body[data-layout-closing="b"] .fin p{ margin:26px auto 0; }
-  body[data-layout-closing="b"] .fin .cta{ margin-top:40px; }
 
   body[data-layout-footer="b"] .foot-grid{ grid-template-columns:1fr; }
   body[data-layout-footer="b"] .foot-brand{ grid-column:auto; grid-template-columns:minmax(0,1fr); row-gap:16px; }
@@ -799,6 +1117,8 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 <div class="cur-dot" id="cursor"></div>
 
 <!-- ============================================================ preloader -->
+<!-- Fully opaque, and the page under it is scroll-locked from the first paint
+     (html.is-loading) until the fade below has completely finished. -->
 <div id="pre">
   <div class="pre-in">
     <div class="pre-mark">
@@ -809,7 +1129,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       </svg>
     </div>
     <div class="pre-jp jp">港の灯</div>
-    <div class="pre-bar"><i id="pre-fill"></i></div>
+    <div class="pre-bar" role="progressbar" aria-label="Loading the harbour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pre-fill"></i></div>
     <div class="pre-meta">
       <span>Flooding the harbour</span><b><span id="pre-pct">0</span>%</b>
     </div>
@@ -818,7 +1138,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 
 <!-- ============================================================ nav -->
 <header class="nav" id="nav">
-  <a class="brand" href="#top" data-cursor>
+  <a class="brand" href="#top" data-cursor aria-label="B. Neeraj Kumar — back to top">
     <svg viewBox="0 0 46 46" fill="none" aria-hidden="true">
       <path d="M4 12h38M8 17.4h30" stroke="#e2402c" stroke-width="1.9"/>
       <path d="M13.4 13v21M32.6 13v21" stroke="#e2402c" stroke-width="1.9"/>
@@ -827,28 +1147,93 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     </svg>
     <span class="brand-tx"><b>B. NEERAJ KUMAR</b><i>FULL STACK DEVELOPER</i></span>
   </a>
-  <nav class="nav-links" id="navlinks">
-    <a class="nav-link" href="#about" data-cursor><span>About</span><span class="alt">summary</span></a>
-    <a class="nav-link" href="#projects" data-cursor><span>Projects</span><span class="alt">three</span></a>
-    <a class="nav-link" href="#experience" data-cursor><span>Experience</span><span class="alt">schemax</span></a>
-    <a class="nav-link" href="#contact" data-cursor><span>Contact</span><span class="alt">say hello</span></a>
+  <nav class="nav-links" id="navlinks" aria-label="Sections">
+    <a class="nav-link" href="#about" data-cursor><span>About</span><span class="alt" aria-hidden="true">summary</span></a>
+    <a class="nav-link" href="#projects" data-cursor><span>Projects</span><span class="alt" aria-hidden="true">code</span></a>
+    <a class="nav-link" href="#experience" data-cursor><span>Experience</span><span class="alt" aria-hidden="true">ibm · schemax</span></a>
+    <a class="nav-link" href="#contact" data-cursor><span>Contact</span><span class="alt" aria-hidden="true">say hello</span></a>
   </nav>
-  <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>
+  <a class="nav-cv" href="resume.pdf" download="B-Neeraj-Kumar-Resume.pdf" data-cursor>
+    <span>Résumé</span>
+    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
+  </a>
+  <button class="nav-motion" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause harbour animation" data-cursor>
+    <svg class="ic-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 3v8M9.5 3v8" stroke="currentColor" stroke-width="1.5"/></svg>
+    <svg class="ic-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 3 11 7l-6.5 4z" fill="currentColor"/></svg>
+  </button>
+  <button class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-cursor><i></i><i></i></button>
 </header>
+
+<!-- ============================================================ menu drawer
+     One full-screen utility sheet at every breakpoint: section jumps, the
+     résumé, the outside links, the email, and the harbour's motion switch. -->
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-in">
+    <div class="drawer-head">
+      <span class="eyebrow" id="drawer-title">Menu — 港の灯</span>
+      <button class="dlg-x" type="button" data-close aria-label="Close menu" data-cursor>
+        <span>Close</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+    </div>
+    <div class="drawer-grid">
+      <nav class="drawer-nav" aria-label="Jump to section">
+        <a href="#about" data-cursor><span class="n">01</span><span class="t">About</span><span class="s">Summary &amp; skills</span></a>
+        <a href="#projects" data-cursor><span class="n">02</span><span class="t">Projects</span><span class="s">Three repositories</span></a>
+        <a href="#experience" data-cursor><span class="n">03</span><span class="t">Experience</span><span class="s">IBM · Schemax</span></a>
+        <a href="#contact" data-cursor><span class="n">04</span><span class="t">Contact</span><span class="s">Say hello</span></a>
+      </nav>
+      <div class="drawer-side">
+        <div class="dgroup">
+          <h4>Résumé</h4>
+          <a class="btn btn--solid" href="resume.pdf" download="B-Neeraj-Kumar-Resume.pdf" data-cursor>
+            <span>Download résumé</span>
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
+          </a>
+        </div>
+        <div class="dgroup">
+          <h4>Elsewhere</h4>
+          <ul class="dlinks">
+            <li><a href="https://github.com/joy-boy-999s" target="_blank" rel="noopener noreferrer" data-cursor>GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.linkedin.com/in/b-neeraj-kumar" target="_blank" rel="noopener noreferrer" data-cursor>LinkedIn <span aria-hidden="true">↗</span></a></li>
+            <li><button type="button" data-copy-email data-cursor>Copy email</button></li>
+          </ul>
+        </div>
+        <div class="dgroup dgroup--motion">
+          <h4>Harbour</h4>
+          <button class="switch" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause harbour animation" data-cursor>
+            <span class="switch-track"><i></i></span>
+            <span class="switch-tx" data-motion-label>Animation on</span>
+          </button>
+        </div>
+        <p class="status"><i aria-hidden="true"></i>Open to Full Stack &amp; SDE roles</p>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="page" id="top">
 
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0">
   <div class="hero-top">
-    <div class="eyebrow" data-rv="fade"><span class="dot"></span> Full Stack Developer — Visakhapatnam, India</div>
+    <div class="eyebrow" data-rv="fade"><span class="dot"></span> Full Stack &amp; MuleSoft Developer — Hyderabad, India</div>
     <h1 class="display h-hero">
       <span class="mask-line"><span>I build the</span></span>
       <span class="mask-line"><span>whole thing,</span></span>
       <span class="mask-line"><span>end to end.</span></span>
     </h1>
-    <p class="hero-sub body" data-rv="up">Java, Spring Boot, NestJS and React.js — from the schema and the
-      access rules up to the screen someone actually uses.</p>
+    <p class="hero-sub body" data-rv="up">Java (JDK 17), Spring Boot, NestJS, React.js and MySQL — from the schema
+      and the access rules up to the screen someone actually uses.</p>
+    <div class="hero-actions" data-rv="up">
+      <a class="btn btn--solid" href="resume.pdf" download="B-Neeraj-Kumar-Resume.pdf" data-cursor>
+        <span>Download résumé</span>
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
+      </a>
+      <a class="btn" href="https://github.com/joy-boy-999s" target="_blank" rel="noopener noreferrer" data-cursor>
+        <span>GitHub</span>
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg>
+      </a>
+    </div>
   </div>
 
   <div class="hero-spacer"></div>
@@ -856,28 +1241,47 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   <div class="hero-foot">
     <div class="hero-cue" data-rv="fade"><span>Scroll to begin</span><span class="track"><i></i></span></div>
     <div class="chapters" id="chips">
-      <div class="chip" data-chip="0" data-rv="up" data-cursor><span class="num">01</span>
-        <span class="tx"><b>Full Stack</b><p>Java, Spring Boot, Node.js, NestJS, React.js and MySQL.</p></span></div>
-      <div class="chip" data-chip="1" data-rv="up" data-cursor><span class="num">02</span>
-        <span class="tx"><b>APIs &amp; Auth</b><p>REST design, JWT, bcrypt and role-based access control.</p></span></div>
-      <div class="chip" data-chip="2" data-rv="up" data-cursor><span class="num">03</span>
-        <span class="tx"><b>Frontend</b><p>React.js and Ant Design — reusable, fast, cleanly structured.</p></span></div>
-      <div class="chip" data-chip="3" data-rv="up" data-cursor><span class="num">04</span>
-        <span class="tx"><b>Delivery</b><p>Agile SDLC end to end, documented in Swagger and tested.</p></span></div>
+      <div class="chip" data-chip="0" data-rv="up"><span class="num">01</span>
+        <span class="tx"><b>Full Stack</b><p>Java, Spring Boot, NestJS, React.js and MySQL.</p></span></div>
+      <div class="chip" data-chip="1" data-rv="up"><span class="num">02</span>
+        <span class="tx"><b>APIs &amp; Auth</b><p>REST, OpenAPI 3.0, JWT, bcrypt and RBAC.</p></span></div>
+      <div class="chip" data-chip="2" data-rv="up"><span class="num">03</span>
+        <span class="tx"><b>Integration</b><p>Mule 4, DataWeave 2.0 and CloudHub.</p></span></div>
+      <div class="chip" data-chip="3" data-rv="up"><span class="num">04</span>
+        <span class="tx"><b>Delivery</b><p>Agile SDLC, documented and regression-tested.</p></span></div>
     </div>
   </div>
 
-  <a class="peek" href="#contact" data-view="3" data-rv="fade" data-cursor aria-label="About this site: a live WebGL harbour">
-    <!-- data-frame, or the live view is blitted over the whole anchor and runs
+  <!-- the floating window: a second live camera carried over the hero, aimed
+       down the quay at the sea gate. It is also the harbour's motion switch. -->
+  <button class="peek" type="button" data-view="3" data-rv="fade" data-motion-toggle aria-pressed="false" aria-label="Pause harbour animation" data-cursor>
+    <!-- data-frame, or the live view is blitted over the whole control and runs
          on down behind the caption instead of stopping at the frame -->
-    <span class="peek-fr" data-frame></span>
-    <span class="peek-play"><svg viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#e4e8f4"/></svg></span>
-    <span class="peek-cap"><b class="jp">港</b><i>Live in WebGL</i></span>
-  </a>
+    <span class="peek-fr" data-frame>
+      <!-- the still that stands in when there is no GPU to draw the harbour -->
+      <svg class="peek-still" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="ps-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1640"/><stop offset=".62" stop-color="#3a2456"/><stop offset=".63" stop-color="#120f26"/><stop offset="1" stop-color="#090b16"/></linearGradient>
+          <radialGradient id="ps-moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4f1ea"/><stop offset=".7" stop-color="#d9d6e6"/><stop offset="1" stop-color="#d9d6e6" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="160" height="100" fill="url(#ps-sky)"/>
+        <circle cx="116" cy="30" r="13" fill="url(#ps-moon)" opacity=".9"/>
+        <path d="M0 62h160" stroke="#8f7bf0" stroke-opacity=".35"/>
+        <path d="M54 34h52M58 40h44M62 36v30M98 36v30" stroke="#e2402c" stroke-width="2.2" fill="none"/>
+        <path d="M110 70h12M106 76h20M112 82h8" stroke="#f4f1ea" stroke-opacity=".35"/>
+        <path d="M10 72h30M24 80h44M88 88h40" stroke="#8f7bf0" stroke-opacity=".25"/>
+      </svg>
+    </span>
+    <span class="peek-play" aria-hidden="true">
+      <svg class="ic-pause" viewBox="0 0 22 22" fill="none"><path d="M8.2 6v10M13.8 6v10" stroke="#e4e8f4" stroke-width="2"/></svg>
+      <svg class="ic-play" viewBox="0 0 22 22" fill="none"><path d="M8 5.6 16.4 11 8 16.4z" fill="#e4e8f4"/></svg>
+    </span>
+    <span class="peek-cap"><b class="jp">港</b><i class="peek-live">Live in WebGL</i><i class="peek-paused">Paused</i><i class="peek-off">Still · no GPU</i></span>
+  </button>
 
   <div class="word-fb" aria-hidden="true">NEERAJ</div>
 
-  <div class="hero-side" data-rv="up">
+  <div class="hero-side" data-rv="up" aria-hidden="true">
     <span class="v jp">港の灯</span>
   </div>
 </section>
@@ -902,42 +1306,41 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   <div class="gate-grid">
     <h2 class="display h-sec" data-rv="up">Scalable, secure, and actually shipped.</h2>
     <div class="gate-copy">
-      <p class="lead" data-rv="up">I am a full stack developer working across Java, Spring Boot, Node.js, NestJS,
-        React.js and MySQL, building web applications that have to hold real data and real users. Most of my work
-        sits where the API meets the interface: REST design, authentication and authorization with JWT, role-based
-        access control, and database-driven application design.</p>
-      <p class="body" data-rv="up">On the frontend I work in React.js and Ant Design with a bias toward reusable
-        components, performance and a clean structure that survives the second year. I have carried features
-        through the whole software development lifecycle — requirement analysis, development, testing, debugging,
-        deployment and maintenance — in Agile teams.</p>
+      <p class="lead" data-rv="up">I am a full stack developer and MuleSoft application developer with 1.5+ years of
+        production experience across Java (JDK 17), Spring Boot, Node.js, NestJS, React.js, TypeScript and MySQL.
+        Most of my work sits where the API meets the interface: REST design, JWT authentication, role-based access
+        control, and relational schemas that hold real data and real users.</p>
+      <p class="body" data-rv="up">Right now I am at IBM — contracted through Alchemy Techsol to the Truist Bank
+        account — leading Mule 4 runtime upgrades to JDK 17 on CloudHub across API-led Experience, Process and
+        System layers. Before that I shipped two production products at Schemax through the whole SDLC in Agile
+        teams: requirement analysis, design, Swagger docs, Postman regression suites, code review, deployment and
+        production support.</p>
       <a class="arrowlink" href="#projects" data-rv="fade" data-cursor>
         <span>See the work</span>
-        <span class="ar"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
+        <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
       </a>
     </div>
   </div>
   <div class="gate-stats" data-rv="up">
-    <div><b>2025</b><span>SDE-I since</span></div>
+    <div><b>1.5+</b><span>Years in production</span></div>
     <div><b>2</b><span>Products shipped</span></div>
-    <div><b>3</b><span>Personal projects</span></div>
+    <div><b>JDK 17</b><span>Mule 4 upgrade · now</span></div>
     <div><b>7.48</b><span>B.Tech CGPA</span></div>
   </div>
 
   <div class="skills" data-rv="up">
-    <div><h4>Languages</h4><p>Java · JavaScript · TypeScript · Python</p></div>
-    <div><h4>Frontend</h4><p>React.js · Ant Design · HTML5 · CSS3 · Responsive web design</p></div>
-    <div><h4>Backend</h4><p>Spring Boot · Node.js · NestJS · Express.js · REST APIs</p></div>
-    <div><h4>Auth &amp; Security</h4><p>JWT · bcrypt · Role-based access control · Nodemailer</p></div>
-    <div><h4>Data</h4><p>MySQL · SQL · Database schema design</p></div>
-    <div><h4>Tooling</h4><p>Git · GitHub · Postman · Swagger (OpenAPI)</p></div>
+    <div><h3>Languages</h3><p>Java (JDK 17) · JavaScript · TypeScript · Python · SQL · DataWeave 2.0</p></div>
+    <div><h3>Backend</h3><p>Spring Boot · Node.js · NestJS · Express.js · REST · Microservices · WebSockets · MVC</p></div>
+    <div><h3>Frontend</h3><p>React.js · Ant Design · HTML5 · CSS3 · Component-driven, responsive UI</p></div>
+    <div><h3>MuleSoft &amp; Cloud</h3><p>Anypoint Platform · Anypoint Studio · Mule 4 · API-led connectivity · CloudHub · Runtime Manager</p></div>
+    <div><h3>Data &amp; Auth</h3><p>MySQL · relational schema design · JWT · RBAC · bcrypt · server-side validation</p></div>
+    <div><h3>APIs, Testing &amp; Tools</h3><p>Swagger (OpenAPI 3.0) · Postman · integration &amp; regression testing · Git · GitHub</p></div>
   </div>
 </section>
 
 <!-- ============================================================ chapter II -->
 <section class="sec" id="projects" data-cam="2">
-  <!-- foreground: two low pieces at the corners and nothing else. The cherry
-       that used to hang here reached up into the project notes, and a branch
-       over the one paragraph explaining a project is a branch that goes. -->
+  <!-- foreground: two low pieces at the corners and nothing else -->
   <div class="fg" data-fg="lanterns" aria-hidden="true">
     <span class="fg-el fg-lantern" data-fg-in="up">
       <img src="minato-assets/foreground/png/stone-lantern.webp" alt="" width="1024" height="1499" loading="lazy" decoding="async">
@@ -947,39 +1350,284 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     </span>
   </div>
   <div class="sec-head" data-rv="fade">
-    <span class="k"><b>02</b> — Projects</span><span class="rule"></span><span class="k">Built on my own time</span>
+    <span class="k"><b>02</b> — Projects</span><span class="rule"></span><span class="k">Code on GitHub</span>
   </div>
+  <div class="proj-head">
+    <h2 class="display h-sec" data-rv="up">Read the code, not a screenshot.</h2>
+    <p class="body-lg" data-rv="up">None of these run as a public demo, so each card shows how the system is put
+      together instead. Open one for the decisions behind it, or go straight to the repository.</p>
+  </div>
+
   <div class="cards" id="cards">
-    <article class="card" data-rv="up" data-view="0" data-cursor>
-      <div class="card-fr" data-frame>
-        <span class="card-ar"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
-        <div class="card-lab"><b>In-One</b><span class="tag">Social platform</span></div>
+    <!-- ======================================== 01 · Nihal Ice Factory -->
+    <article class="card" data-rv="up" data-project>
+      <div class="card-fr">
+        <svg class="viz" viewBox="0 0 560 340" role="img" aria-label="Architecture: a React UI calls a NestJS API through a JWT guard, a role guard and a per-plant access check; services write to MySQL through TypeORM inside transactions, create and verify Razorpay payments, and stream live inventory back to the UI over server-sent events.">
+          <defs>
+            <marker id="vz1-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#a9b2c8"/></marker>
+            <marker id="vz1-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#ffb257"/></marker>
+          </defs>
+          <text class="vz-k" x="20" y="28">NX MONOREPO · NIHAL_ICE_FACTORY</text>
+          <g transform="translate(20 116)">
+            <rect class="vz-n" width="120" height="108" rx="6"/>
+            <text class="vz-k" x="12" y="22">PACKAGES/UI</text>
+            <text class="vz-t" x="12" y="46">React + Vite</text>
+            <text class="vz-s" x="12" y="68">Dashboards</text>
+            <text class="vz-s" x="12" y="86">Shop · Invoices</text>
+          </g>
+          <path class="vz-f" d="M140 150H196" marker-end="url(#vz1-a)"/>
+          <text class="vz-s vz-l" x="168" y="142" text-anchor="middle">REST · JWT</text>
+          <path class="vz-f vz-live" d="M196 196H140" marker-end="url(#vz1-b)"/>
+          <text class="vz-s vz-l vz-amber" x="168" y="214" text-anchor="middle">SSE</text>
+          <g transform="translate(198 50)">
+            <rect class="vz-box" width="190" height="262" rx="8"/>
+            <text class="vz-k" x="14" y="24">PACKAGES/SERVICES</text>
+            <text class="vz-t" x="14" y="46">NestJS API</text>
+            <g transform="translate(14 64)">
+              <rect class="vz-p vz-p--v" width="162" height="30" rx="15"/><text class="vz-s" x="14" y="19.5">JwtAuthGuard</text>
+              <path class="vz-f" d="M81 30v12" marker-end="url(#vz1-a)"/>
+              <rect class="vz-p vz-p--v" y="44" width="162" height="30" rx="15"/><text class="vz-s" x="14" y="63.5">RolesGuard · @Roles</text>
+              <path class="vz-f" d="M81 74v12" marker-end="url(#vz1-a)"/>
+              <rect class="vz-p vz-p--s" y="88" width="162" height="30" rx="15"/><text class="vz-s" x="14" y="107.5">Per-plant access</text>
+              <path class="vz-f" d="M81 118v12" marker-end="url(#vz1-a)"/>
+              <rect class="vz-p vz-p--i" y="132" width="162" height="30" rx="15"/><text class="vz-s" x="14" y="151.5">Service · transaction</text>
+              <text class="vz-k" x="0" y="190">SWAGGER · VALIDATIONPIPE</text>
+            </g>
+          </g>
+          <path class="vz-f" d="M388 150H436" marker-end="url(#vz1-a)"/>
+          <text class="vz-s vz-l" x="412" y="142" text-anchor="middle">TypeORM</text>
+          <g transform="translate(438 108)" class="vz-db">
+            <path d="M0 12v62a52 11 0 0 0 104 0V12"/>
+            <ellipse cx="52" cy="12" rx="52" ry="11"/>
+            <text class="vz-t" x="52" y="50" text-anchor="middle">MySQL</text>
+            <text class="vz-s" x="52" y="68" text-anchor="middle">batches · slots</text>
+          </g>
+          <path class="vz-f" d="M388 270H436" marker-end="url(#vz1-a)"/>
+          <text class="vz-s vz-l" x="412" y="262" text-anchor="middle">orders</text>
+          <g transform="translate(438 240)">
+            <rect class="vz-n vz-n--r" width="104" height="56" rx="6"/>
+            <text class="vz-t" x="12" y="24">Razorpay</text>
+            <text class="vz-s" x="12" y="42">HMAC verified</text>
+          </g>
+        </svg>
       </div>
-      <div class="card-meta"><span>React · NestJS · MySQL · WebSockets</span><span>01 / 03</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="pill"><i aria-hidden="true"></i>Full Stack · GitHub</span><span class="card-idx">01 / 03</span></div>
+        <h3 class="card-title"><button class="card-open" type="button" aria-haspopup="dialog" aria-controls="pdrawer" data-cursor>Nihal Ice Factory</button></h3>
+        <p class="card-sum">Plant operations and sales for an ice factory — batch inventory, slot reservations, Razorpay
+          checkout and dashboards, with every user scoped to the plants they are granted.</p>
+        <ul class="tags" aria-label="Stack"><li>NestJS</li><li>React</li><li>TypeORM</li><li>MySQL</li><li>JWT · RBAC</li><li>SSE</li></ul>
+        <div class="card-acts">
+          <a class="vc" href="https://github.com/joy-boy-999s/nihal_ice_factory" target="_blank" rel="noopener noreferrer" data-cursor>View Code <span aria-hidden="true">↗</span></a>
+          <span class="more" aria-hidden="true">Details</span>
+        </div>
+      </div>
+      <div class="proj-detail" hidden>
+        <p class="pd-kicker">Project 01 / 03 · Full Stack · GitHub</p>
+        <h3 class="pd-title">Nihal Ice Factory</h3>
+        <div class="pd-sec">
+          <h4>What it solves</h4>
+          <p>Runs the day-to-day of an ice factory across more than one plant: production batches, slot-level stock,
+            reservations, sales, customer discount tiers and online payment — with each user only ever seeing the
+            plants they have been granted.</p>
+        </div>
+        <div class="pd-sec">
+          <h4>Architecture &amp; data</h4>
+          <ul>
+            <li>Nx monorepo: a React + Vite UI, a NestJS API, and shared libraries for DTOs, API clients and backend
+              filters, so both sides compile against one set of types.</li>
+            <li>MySQL through TypeORM with a repository per module. Selling slots runs inside a QueryRunner
+              transaction and rolls back as a unit.</li>
+            <li>Live stock is pushed to the dashboard over server-sent events from the inventory module.</li>
+            <li>OpenAPI docs generated from the controllers, and a global ValidationPipe on every DTO.</li>
+          </ul>
+        </div>
+        <div class="pd-sec">
+          <h4>Auth &amp; security</h4>
+          <ul>
+            <li>Passport JWT strategy, plus a RolesGuard driven by a <code>@Roles</code> decorator for admin-only routes.</li>
+            <li>Per-plant access grants (<code>user_plant_access</code>, unique on user and plant) checked before any batch
+              or slot operation.</li>
+            <li>Razorpay orders are created on the server, and payment signatures are verified there with HMAC-SHA256.</li>
+          </ul>
+        </div>
+        <div class="pd-sec">
+          <h4>Decisions &amp; features</h4>
+          <ul>
+            <li>Shelf life is fixed when a batch is marked ready, so the slot grid can flag near-expiry and expired stock.</li>
+            <li>Reservations carry their own expiry (thirty minutes by default) and can be released or sold.</li>
+            <li>A sale that spans two plants is rejected outright rather than half-applied.</li>
+            <li>Winston logging, a shared exception filter and response model, and CI running <code>nx affected</code>
+              lint, test and build.</li>
+          </ul>
+        </div>
+        <ul class="tags tags--lg" aria-label="Stack"><li>NestJS</li><li>TypeScript</li><li>React</li><li>Vite</li><li>TypeORM</li><li>MySQL</li><li>Passport JWT</li><li>RBAC</li><li>SSE</li><li>Razorpay</li><li>Swagger</li><li>Chart.js</li><li>Nx</li><li>GitHub Actions</li></ul>
+        <a class="btn btn--solid pd-cta" href="https://github.com/joy-boy-999s/nihal_ice_factory" target="_blank" rel="noopener noreferrer" data-cursor><span>View code on GitHub</span><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      </div>
     </article>
-    <article class="card" data-rv="up" data-view="1" data-cursor>
-      <div class="card-fr" data-frame>
-        <span class="card-ar"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
-        <div class="card-lab"><b>NxtWatch</b><span class="tag">Video streaming</span></div>
+
+    <!-- ======================================== 02 · AdminVault (Spring Boot) -->
+    <article class="card" data-rv="up" data-project>
+      <div class="card-fr">
+        <svg class="viz" viewBox="0 0 400 220" role="img" aria-label="Clean architecture rings — web controllers, application ports, domain — beside the authentication endpoints: login, register, refresh and logout, behind a stateless JWT filter chain.">
+          <text class="vz-k" x="14" y="22">SPRING BOOT 3.4 · JAVA 17</text>
+          <rect class="vz-ring" x="14" y="34" width="176" height="172" rx="14"/>
+          <text class="vz-k" x="26" y="52">WEB · CONTROLLERS</text>
+          <rect class="vz-ring" x="28" y="62" width="148" height="130" rx="11"/>
+          <text class="vz-k" x="40" y="80">APPLICATION · PORTS</text>
+          <rect class="vz-ring vz-ring--core" x="44" y="92" width="116" height="84" rx="8"/>
+          <text class="vz-t" x="102" y="130" text-anchor="middle">domain</text>
+          <text class="vz-s" x="102" y="148" text-anchor="middle">no JPA imports</text>
+          <g transform="translate(206 34)">
+            <rect class="vz-n" width="180" height="128" rx="6"/>
+            <text class="vz-k" x="12" y="20">/API/AUTH</text>
+            <text class="vz-s" x="12" y="44"><tspan class="vz-m">POST</tspan>  /login</text>
+            <text class="vz-s" x="12" y="64"><tspan class="vz-m">POST</tspan>  /register</text>
+            <text class="vz-s" x="12" y="84"><tspan class="vz-m">POST</tspan>  /refresh</text>
+            <text class="vz-s" x="12" y="104"><tspan class="vz-m">POST</tspan>  /logout</text>
+          </g>
+          <g transform="translate(206 172)">
+            <rect class="vz-p vz-p--v" width="180" height="34" rx="17"/>
+            <text class="vz-s" x="14" y="21.5">JWT filter · STATELESS</text>
+          </g>
+        </svg>
       </div>
-      <div class="card-meta"><span>React · REST · JWT</span><span>02 / 03</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="pill pill--wip"><i aria-hidden="true"></i>Spring Boot API · In progress</span><span class="card-idx">02 / 03</span></div>
+        <h3 class="card-title"><button class="card-open" type="button" aria-haspopup="dialog" aria-controls="pdrawer" data-cursor>AdminVault</button></h3>
+        <p class="card-sum">An IT asset and ticketing backend in Spring Boot, laid out in clean-architecture layers.
+          Stateless JWT auth is complete; the domain modules are being built on top of it.</p>
+        <ul class="tags" aria-label="Stack"><li>Java 17</li><li>Spring Security</li><li>JPA</li><li>MySQL</li></ul>
+        <div class="card-acts">
+          <a class="vc" href="https://github.com/joy-boy-999s/adminvault" target="_blank" rel="noopener noreferrer" data-cursor>View Code <span aria-hidden="true">↗</span></a>
+          <span class="more" aria-hidden="true">Details</span>
+        </div>
+      </div>
+      <div class="proj-detail" hidden>
+        <p class="pd-kicker">Project 02 / 03 · Spring Boot API · In progress</p>
+        <h3 class="pd-title">AdminVault</h3>
+        <div class="pd-sec">
+          <h4>What it solves</h4>
+          <p>A backend for running an organisation's IT — companies, employees, assets, support tickets and mail
+            accounts — written the way enterprise Spring code is laid out. Authentication is finished; the domain
+            services are being filled in on top of it.</p>
+        </div>
+        <div class="pd-sec">
+          <h4>Architecture &amp; data</h4>
+          <ul>
+            <li>Ports-and-adapters layout: domain models, application use-case and repository ports, infrastructure
+              adapters for JPA, security and config, and thin web controllers.</li>
+            <li>JPA persistence entities are kept apart from the domain models, so the domain never imports a
+              persistence annotation.</li>
+            <li>MySQL through Spring Data JPA and Hibernate, with Flyway wired in for migrations.</li>
+            <li>Springdoc OpenAPI describes the endpoints.</li>
+          </ul>
+        </div>
+        <div class="pd-sec">
+          <h4>Auth &amp; security</h4>
+          <ul>
+            <li>A stateless Spring Security filter chain with a JWT authentication filter ahead of the
+              username-and-password filter.</li>
+            <li>Access and refresh tokens, BCrypt password hashing, and method-level security enabled.</li>
+            <li>Login, register, refresh and logout endpoints under <code>/api/auth</code>; User, Admin and Super Admin roles.</li>
+          </ul>
+        </div>
+        <div class="pd-sec">
+          <h4>Status</h4>
+          <p>Auth is complete. Asset, ticket, employee, company and mail controllers are scaffolded, and their
+            services and Flyway migrations are the next work.</p>
+        </div>
+        <ul class="tags tags--lg" aria-label="Stack"><li>Java 17</li><li>Spring Boot 3.4</li><li>Spring Security</li><li>JWT</li><li>BCrypt</li><li>Spring Data JPA</li><li>Hibernate</li><li>MySQL</li><li>Flyway</li><li>Springdoc OpenAPI</li><li>Maven</li><li>Lombok</li></ul>
+        <a class="btn btn--solid pd-cta" href="https://github.com/joy-boy-999s/adminvault" target="_blank" rel="noopener noreferrer" data-cursor><span>View code on GitHub</span><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      </div>
     </article>
-    <article class="card" data-rv="up" data-view="2" data-cursor>
-      <div class="card-fr" data-frame>
-        <span class="card-ar"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
-        <div class="card-lab"><b>Expense Tracker</b><span class="tag">Room finance</span></div>
+
+    <!-- ======================================== 03 · BudgetBase room finance API -->
+    <article class="card" data-rv="up" data-project>
+      <div class="card-fr">
+        <svg class="viz" viewBox="0 0 400 220" role="img" aria-label="Schema: users belong to rooms; join requests move from pending to approved or rejected; spendings belong to a room and record who spent and who paid.">
+          <text class="vz-k" x="14" y="22">NESTJS · TYPEORM · MYSQL</text>
+          <g transform="translate(14 34)">
+            <rect class="vz-n" width="170" height="74" rx="6"/>
+            <text class="vz-e" x="12" y="20">users</text><text class="vz-k" x="158" y="20" text-anchor="end">UUID</text>
+            <text class="vz-s" x="12" y="42">email · unique</text>
+            <text class="vz-s" x="12" y="60">room_id → rooms</text>
+          </g>
+          <g transform="translate(216 34)">
+            <rect class="vz-n" width="170" height="74" rx="6"/>
+            <text class="vz-e" x="12" y="20">rooms</text><text class="vz-k" x="158" y="20" text-anchor="end">UUID</text>
+            <text class="vz-s" x="12" y="42">invite_code · unique</text>
+            <text class="vz-s" x="12" y="60">capacity · members</text>
+          </g>
+          <g transform="translate(14 128)">
+            <rect class="vz-n" width="170" height="78" rx="6"/>
+            <text class="vz-e" x="12" y="20">join_requests</text>
+            <rect class="vz-st" x="12" y="34" width="54" height="18" rx="9"/><text class="vz-s" x="39" y="47" text-anchor="middle">pending</text>
+            <path class="vz-f" d="M68 43h14"/>
+            <rect class="vz-st vz-st--ok" x="84" y="34" width="66" height="18" rx="9"/><text class="vz-s" x="117" y="47" text-anchor="middle">approved</text>
+            <text class="vz-k" x="12" y="68">ADMIN · ROLESGUARD</text>
+          </g>
+          <g transform="translate(216 128)">
+            <rect class="vz-n" width="170" height="78" rx="6"/>
+            <text class="vz-e" x="12" y="20">spendings</text>
+            <text class="vz-s" x="12" y="42">amount DECIMAL(10,2)</text>
+            <text class="vz-s" x="12" y="60">spent_by · paid_by</text>
+          </g>
+          <path class="vz-f" d="M184 71H214"/>
+          <path class="vz-f" d="M184 167h16V96h14"/>
+          <path class="vz-f" d="M301 108v18"/>
+        </svg>
       </div>
-      <div class="card-meta"><span>NestJS · MySQL · JWT</span><span>03 / 03</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="pill"><i aria-hidden="true"></i>Backend API · OpenAPI</span><span class="card-idx">03 / 03</span></div>
+        <h3 class="card-title"><button class="card-open" type="button" aria-haspopup="dialog" aria-controls="pdrawer" data-cursor>BudgetBase — Room Finance API</button></h3>
+        <p class="card-sum">Shared-room expense tracking: invite-code rooms, admin-approved join requests, and a
+          ledger that records who spent and who paid.</p>
+        <ul class="tags" aria-label="Stack"><li>NestJS</li><li>MySQL</li><li>JWT</li><li>Google OAuth</li></ul>
+        <div class="card-acts">
+          <a class="vc" href="https://github.com/joy-boy-999s/budget-base-services" target="_blank" rel="noopener noreferrer" data-cursor>View Code <span aria-hidden="true">↗</span></a>
+          <span class="more" aria-hidden="true">Details</span>
+        </div>
+      </div>
+      <div class="proj-detail" hidden>
+        <p class="pd-kicker">Project 03 / 03 · Backend API · OpenAPI</p>
+        <h3 class="pd-title">BudgetBase — Room Finance API</h3>
+        <div class="pd-sec">
+          <h4>What it solves</h4>
+          <p>People sharing a room need one honest ledger. A room gets an admin, an invite code and a capacity;
+            people ask to join, the admin approves, and every expense is logged with who spent it and who paid for it.</p>
+        </div>
+        <div class="pd-sec">
+          <h4>Architecture &amp; data</h4>
+          <ul>
+            <li>NestJS modules for users, room management and spendings over MySQL with TypeORM, keyed on UUIDs.</li>
+            <li>Rooms carry a unique name and invite code, a capacity and a member count. Join requests move from
+              pending to approved or rejected, and approving one assigns the room and counts the member.</li>
+            <li>Spendings store a category enum and a <code>DECIMAL(10,2)</code> amount, with spent-by and paid-by
+              recorded separately and queried per room and per member.</li>
+            <li>Swagger documents the routes.</li>
+          </ul>
+        </div>
+        <div class="pd-sec">
+          <h4>Auth &amp; security</h4>
+          <ul>
+            <li>Passport JWT, with a RolesGuard on admin actions: approving join requests, deleting users and the
+              admin dashboard.</li>
+            <li>Google OAuth 2.0 sign-in alongside email and password.</li>
+            <li>Password reset by a six-digit OTP that is bcrypt-hashed at rest, expires after fifteen minutes,
+              counts attempts, and is sent with Nodemailer.</li>
+          </ul>
+        </div>
+        <ul class="tags tags--lg" aria-label="Stack"><li>NestJS</li><li>TypeScript</li><li>TypeORM</li><li>MySQL</li><li>Passport JWT</li><li>RBAC</li><li>Google OAuth 2.0</li><li>bcrypt</li><li>Nodemailer</li><li>Swagger</li></ul>
+        <a class="btn btn--solid pd-cta" href="https://github.com/joy-boy-999s/budget-base-services" target="_blank" rel="noopener noreferrer" data-cursor><span>View code on GitHub</span><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      </div>
     </article>
   </div>
-  <div class="proj-notes" data-rv="up">
-    <div><h4>In-One</h4><p>A full stack social platform with authentication, profile management and messaging.
-      Real-time chat over WebSockets, REST APIs in NestJS on MySQL, and a reusable React.js and Ant Design
-      component layer underneath it.</p></div>
-    <div><h4>NxtWatch</h4><p>Video listing and playback built in React.js against REST APIs, with routes
-      protected by JWT authentication and component rendering tuned for a smoother interface.</p></div>
-    <div><h4>Expense Tracker</h4><p>Backend APIs for shared-room expense tracking, settlements and member
-      activity, with authentication and authorization workflows over a scalable API structure.</p></div>
+  <div class="proj-foot" data-rv="fade">
+    <a class="arrowlink" href="https://github.com/joy-boy-999s" target="_blank" rel="noopener noreferrer" data-cursor>
+      <span>More on GitHub</span>
+      <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
+    </a>
   </div>
 </section>
 
@@ -1001,42 +1649,80 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     <span class="k"><b>03</b> — Experience</span><span class="rule"></span><span class="k">Feb 2025 — Present</span>
   </div>
   <div class="cur-head">
-    <h2 class="display h-sec" data-rv="up">Software Development Engineer I, Schemax Tech.</h2>
-    <p class="body-lg" data-rv="up">Full stack work on two products in production — a human resource management
-      system and the supplier side of an apparel ERP. Below is what I actually built.</p>
+    <h2 class="display h-sec" data-rv="up">Enterprise integration now. Full stack before it.</h2>
+    <p class="body-lg" data-rv="up">A MuleSoft application developer on IBM's Truist Bank engagement, contracted
+      through Alchemy Techsol — after shipping two production products as SDE-I at Schemax. Below is what I
+      actually built.</p>
   </div>
-  <div class="cur" id="cur">
+
+  <div class="role" data-rv="up">
+    <span class="role-when">May 2026 — Present</span>
+    <div class="role-what">
+      <h3>Software Engineer — MuleSoft Application Developer</h3>
+      <p>Alchemy Techsol India · contractor at IBM · Client: Truist Bank · Hyderabad</p>
+    </div>
+    <span class="role-tag">Current</span>
+  </div>
+  <div class="cur cur--pair">
     <div class="les" data-les="0" data-cursor>
       <span class="k">01</span>
-      <h3>HRMS Modules</h3>
-      <p>Employee management, recruitment, attendance, leave management and role mapping, built end to end.</p>
-      <span class="t">React · NestJS</span><i class="bar"></i>
+      <h3>JDK 17 Runtime Migration</h3>
+      <p>Leading the end-to-end move of enterprise Mule 4 applications on CloudHub to JDK 17 — tracing deprecated
+        APIs, dependency conflicts, connector compatibility and the configuration each flow needs.</p>
+      <span class="t">Mule 4 · CloudHub · JDK 17</span><i class="bar"></i>
     </div>
     <div class="les" data-les="1" data-cursor>
       <span class="k">02</span>
-      <h3>Role-Based Access</h3>
-      <p>Access control across employee data and system entry points, tightening who can reach what.</p>
-      <span class="t">NestJS · JWT</span><i class="bar"></i>
+      <h3>API-led Regression</h3>
+      <p>Phased CloudHub rollouts across Experience, Process and System APIs, regression- and integration-tested
+        over REST flows, DataWeave 2.0, routing and error handling — and written up for handover.</p>
+      <span class="t">DataWeave 2.0 · Anypoint</span><i class="bar"></i>
     </div>
+  </div>
+
+  <div class="role" data-rv="up">
+    <span class="role-when">Feb 2025 — Apr 2026</span>
+    <div class="role-what">
+      <h3>Software Development Engineer I — Full Stack</h3>
+      <p>Schemax Expert Techno Crafts · Visakhapatnam · HRMS and Xapperal ERP</p>
+    </div>
+    <span class="role-tag">Two products</span>
+  </div>
+  <div class="cur" id="cur">
     <div class="les" data-les="2" data-cursor>
       <span class="k">03</span>
-      <h3>Supplier System</h3>
-      <p>Xapperal ERP: supplier create, update and activation, plus supplier-to-user mapping workflows.</p>
-      <span class="t">Node.js · MySQL</span><i class="bar"></i>
+      <h3>HRMS Modules</h3>
+      <p>Employee management, recruitment, attendance, leave and role mapping — shipped end to end in React.js,
+        NestJS and MySQL.</p>
+      <span class="t">React · NestJS · MySQL</span><i class="bar"></i>
     </div>
     <div class="les" data-les="3" data-cursor>
       <span class="k">04</span>
-      <h3>Orders &amp; Packing</h3>
-      <p>Purchase orders with Excel upload, validation, approval, rejection and revision tracking; packing
-        lists through lot, batch and dispatch.</p>
-      <span class="t">NestJS · Excel</span><i class="bar"></i>
+      <h3>JWT &amp; Role-Based Access</h3>
+      <p>JWT authentication and granular RBAC enforced across the API, with server-side validation in front of
+        employee data.</p>
+      <span class="t">NestJS · JWT · RBAC</span><i class="bar"></i>
     </div>
     <div class="les" data-les="4" data-cursor>
       <span class="k">05</span>
-      <h3>API Documentation</h3>
-      <p>Swagger across both products and Postman suites behind it — the thing that made frontend and backend
-        stop guessing at each other.</p>
-      <span class="t">Swagger · Postman</span><i class="bar"></i>
+      <h3>Purchase Order Lifecycle</h3>
+      <p>Xapperal ERP supplier system: supplier workflows and purchase orders from Excel upload through automated
+        validation, approval, rejection and revision tracking.</p>
+      <span class="t">NestJS · MySQL · Excel</span><i class="bar"></i>
+    </div>
+    <div class="les" data-les="5" data-cursor>
+      <span class="k">06</span>
+      <h3>Packing &amp; Dispatch</h3>
+      <p>Packing lists through lot management, batch handling and real-time dispatch tracking, with a complete
+        audit trail behind every change.</p>
+      <span class="t">NestJS · MySQL</span><i class="bar"></i>
+    </div>
+    <div class="les" data-les="6" data-cursor>
+      <span class="k">07</span>
+      <h3>API Contracts &amp; UI Kit</h3>
+      <p>Swagger (OpenAPI 3.0) docs and Postman suites that cut frontend–backend integration defects, and reusable
+        React and Ant Design components that cut UI duplication.</p>
+      <span class="t">Swagger · Postman · Ant Design</span><i class="bar"></i>
     </div>
   </div>
 </section>
@@ -1055,14 +1741,60 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       <img src="minato-assets/foreground/png/tall-grass.webp" alt="" width="1717" height="916" loading="lazy" decoding="async">
     </span>
   </div>
-  <div class="eyebrow" data-rv="fade">04 — Get in touch</div>
-  <h2 class="display" data-rv="up">Let's build</h2>
-  <p class="body-lg" data-rv="up">I am open to full stack roles and interesting problems. The fastest way to
-    reach me is email — I answer everything.</p>
-  <a class="cta" href="mailto:b.neerajkumar.999@gmail.com" data-rv="fade" data-cursor>
-    <i></i><span>b.neerajkumar.999@gmail.com</span>
-    <svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg>
-  </a>
+  <div class="sec-head" data-rv="fade">
+    <span class="k"><b>04</b> — Contact</span><span class="rule"></span><span class="k">Get in touch</span>
+  </div>
+  <div class="fin-grid">
+    <div class="fin-copy">
+      <div class="fin-title">
+        <h2 class="display h-fin" data-rv="up">Let's build something solid.</h2>
+        <span class="fin-jp jp" aria-hidden="true">港の灯</span>
+      </div>
+      <p class="body-lg" data-rv="up">I am open to full stack, backend and integration roles, and to interesting
+        problems. The fastest way to reach me is email — I answer everything.</p>
+      <p class="status" data-rv="fade"><i aria-hidden="true"></i>Open to Full Stack &amp; SDE roles · Based in Hyderabad</p>
+      <div class="fin-acts" data-rv="up">
+        <a class="cta" href="mailto:b.neerajkumar.999@gmail.com" data-cursor>
+          <i></i><span>b.neerajkumar.999@gmail.com</span>
+          <svg viewBox="0 0 14 14" fill="none" width="13" height="13" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg>
+        </a>
+        <button class="btn" type="button" data-copy-email data-cursor>
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 4.5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>Copy email</span>
+        </button>
+        <a class="btn" href="resume.pdf" download="B-Neeraj-Kumar-Resume.pdf" data-cursor>
+          <span>Résumé</span>
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- No backend. Leave data-endpoint empty and the form composes an email
+         in the visitor's own mail app. Paste a Formspree form URL into
+         data-endpoint to deliver it instead — or the Web3Forms submit URL
+         (https://api.web3forms.com/submit) plus your key in data-access-key. -->
+    <form class="cform" id="cform" data-endpoint="" data-access-key="" novalidate data-rv="up">
+      <div class="cf-row">
+        <label for="cf-name">Name</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120">
+      </div>
+      <div class="cf-row">
+        <label for="cf-email">Email</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+      </div>
+      <div class="cf-row">
+        <label for="cf-msg">Message</label>
+        <textarea id="cf-msg" name="message" rows="4" required maxlength="4000"></textarea>
+      </div>
+      <input class="cf-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="cf-foot">
+        <button class="btn btn--solid" type="submit" data-cursor><span>Send message</span>
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <p class="cf-note" id="cf-note" aria-live="polite">Opens your email app with this message filled in.</p>
+      </div>
+    </form>
+  </div>
 </section>
 
 <!-- ============================================================ footer -->
@@ -1083,8 +1815,14 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
         <path d="M13.4 13v21M32.6 13v21" stroke="#e2402c" stroke-width="1.9"/>
         <path d="M3 37.5h40" stroke="#8f7bf0" stroke-width="1.4" stroke-opacity=".85"/>
       </svg>
-      <p>Full stack developer in Visakhapatnam, building web applications that hold real data
-        and real users — and, when nobody is looking, harbours in WebGL.</p>
+      <div class="foot-brand-tx">
+        <p>Full stack developer in Hyderabad, building web applications and integrations that hold real data
+          and real users — and, when nobody is looking, harbours in WebGL.</p>
+        <a class="btn btn--solid" href="resume.pdf" download="B-Neeraj-Kumar-Resume.pdf" data-cursor>
+          <span>Download résumé</span>
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
+        </a>
+      </div>
     </div>
     <div><h4>Sections</h4><ul>
       <li><a href="#about" data-cursor>About</a></li>
@@ -1092,21 +1830,22 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       <li><a href="#experience" data-cursor>Experience</a></li>
       <li><a href="#contact" data-cursor>Contact</a></li>
     </ul></div>
-    <div><h4>Education</h4><ul>
-      <li><a href="#about" data-cursor>B.Tech, Electronics &amp; Communication</a></li>
-      <li><a href="#about" data-cursor>Andhra University College of Engineering</a></li>
-      <li><a href="#about" data-cursor>2020 — 2024 · CGPA 7.48</a></li>
-      <li><a href="#about" data-cursor>MERN Stack Program, NxtWave</a></li>
+    <div><h4>Education</h4><ul class="foot-static">
+      <li>B.Tech, Electronics &amp; Communication Engineering</li>
+      <li>Andhra University College of Engineering</li>
+      <li>2020 — 2024 · CGPA 7.48 / 10</li>
+      <li>Certification: MERN Stack Developer Program, NxtWave</li>
     </ul></div>
     <div><h4>Elsewhere</h4><ul>
+      <li><a href="https://github.com/joy-boy-999s" target="_blank" rel="noopener noreferrer" data-cursor>GitHub <span aria-hidden="true">↗</span></a></li>
+      <li><a href="https://www.linkedin.com/in/b-neeraj-kumar" target="_blank" rel="noopener noreferrer" data-cursor>LinkedIn <span aria-hidden="true">↗</span></a></li>
       <li><a href="mailto:b.neerajkumar.999@gmail.com" data-cursor>Email</a></li>
-      <li><a href="https://www.linkedin.com/in/b-neeraj-kumar" target="_blank" rel="noopener noreferrer" data-cursor>LinkedIn</a></li>
-      <li><a href="https://joy-boy-999s.github.io/portfolio" target="_blank" rel="noopener noreferrer" data-cursor>GitHub Pages</a></li>
+      <li><button type="button" class="foot-copy" data-copy-email data-cursor>Copy email</button></li>
     </ul></div>
   </div>
   <div class="foot-base">
     <span>© 2026 B. Neeraj Kumar</span>
-    <span>Visakhapatnam, Andhra Pradesh</span>
+    <span>Hyderabad, Telangana</span>
     <span>Three.js · WebGL · No build step</span>
   </div>
 </footer>
@@ -1114,11 +1853,28 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 </div><!-- /.page -->
 
 <!-- The near plane of the active chapter is parked here rather than inside its
-     section: .page is a stacking context at z-index 10, so nothing living in it
-     can rise past the nav. #fg-sky sits above the whole layout instead. -->
+     section. It sits under .page (tier 4 against 10), so every cut-out stands
+     behind the reading and never across a line of it. -->
 <div id="fg-sky" aria-hidden="true"></div>
 
-<div class="rail" id="rail"></div>
+<div class="rail" id="rail" role="navigation" aria-label="Section progress"></div>
+
+<!-- ============================================================ project drawer -->
+<div class="pdrawer" id="pdrawer" role="dialog" aria-modal="true" aria-labelledby="pd-title" hidden>
+  <div class="pdrawer-scrim" data-close></div>
+  <div class="pdrawer-panel">
+    <div class="pdrawer-bar">
+      <span class="eyebrow" id="pd-kicker">Project</span>
+      <button class="dlg-x" type="button" data-close aria-label="Close project details" data-cursor>
+        <span>Close</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+    </div>
+    <div class="pdrawer-viz" id="pd-viz" aria-hidden="true"></div>
+    <div class="pdrawer-body" id="pd-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="minato-assets/three.min.js"></script>
 <script>
@@ -2374,8 +3130,24 @@ const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);
    hardware */
 const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
 
+/* A context that only exists in software (SwiftShader, llvmpipe, a blocklisted
+   GPU) would grind the whole page to a few frames a second for a harbour
+   nobody can see move. Ask for one that fails on a major performance caveat
+   first; if that is refused, take the still. ?gl=force skips the check. */
+function hasFastGL() {
+  if (qs('gl', '') === 'force') return true;
+  try {
+    const probe = document.createElement('canvas');
+    const o = { failIfMajorPerformanceCaveat: true };
+    const g = probe.getContext('webgl2', o) || probe.getContext('webgl', o);
+    if (!g) return false;
+    const lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    return true;
+  } catch (e) { return false; }
+}
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
+  if (!hasFastGL()) throw new Error('no hardware-accelerated webgl');
   renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !WANT_POST, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
   /* updateStyle stays on: the stylesheet sizes the canvas at 100% of the
@@ -3456,7 +4228,7 @@ function stoneLantern(x, z, s, y) {
 const CHOCHIN_PTS = [];                /* {x,y,z,s,ph} — filled by the lines */
 const CHOCHIN_ROPE = [];
 
-function chochinLine(a, b, n, seed) {
+function chochinLine(a, b, n, seed, ts) {
   const rnd = mulberry32(seed || 9);
   /* the rope is a catenary and every lantern hangs from where the rope
      actually is — spacing them along a chord and dropping them all to one
@@ -3477,8 +4249,10 @@ function chochinLine(a, b, n, seed) {
     M.compose(P, Q, ONE);
     CHOCHIN_ROPE.push(new THREE.CylinderGeometry(.028, .028, len, 5).applyMatrix4(M));
   }
-  for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n, p = at(t);
+  /* evenly spaced unless the caller names the exact points along the rope */
+  const list = ts || Array.from({ length: n }, (_, i) => (i + .5) / n);
+  for (let i = 0; i < list.length; i++) {
+    const p = at(list[i]);
     CHOCHIN_PTS.push({ x: p[0], y: p[1], z: p[2], s: .92 + rnd() * .28, ph: rnd() });
   }
 }
@@ -3508,7 +4282,7 @@ function buildChochin() {
   const mat = new THREE.MeshBasicMaterial({
     map: tx(texChochin(7)), color: hdr(2.05, 1.30, .66), fog: true, toneMapped: false });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uT = WORLD.uT;
+    sh.uniforms.uT = WORLD.uT; sh.uniforms.uNear = WORLD.uNear;
     sh.vertexShader = 'uniform float uT;\nattribute float aPhase;\n' +
       'varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.vertexShader
       .replace('#include <begin_vertex>',
@@ -3527,7 +4301,7 @@ function buildChochin() {
         '#include <project_vertex>\n' +
         '  vNrm = normalize(normalMatrix * normal);\n' +
         '  vPos = mvPosition.xyz;\n');
-    sh.fragmentShader = 'varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform vec2 uNear; varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.fragmentShader
       .replace('#include <map_fragment>',
         '#include <map_fragment>\n' +
         /* how much paper the eye is looking through: 1 face on, 0 at the rim */
@@ -3536,6 +4310,11 @@ function buildChochin() {
         '  float belly = smoothstep(0.055, 0.21, vUv.y) * (1.0 - smoothstep(0.80, 0.955, vUv.y));\n' +
         '  float core  = exp(-pow((vUv.y - 0.56)/0.30, 2.0)) * 0.34;\n' +
         '  float lit   = (belly*0.90 + core) * mix(0.50, 1.0, pow(face, 0.55)) * vFl;\n' +
+        /* a lantern within a few metres of the lens is a blown-out disc that
+           the bloom turns into an orb; dim it as it closes */
+        /* uNear is how close "too close" is: further on a portrait screen,
+           where a lantern a few metres off fills the whole text column */
+        '  lit *= mix(0.30, 1.0, smoothstep(uNear.x, uNear.y, -vPos.z));\n' +
         '  diffuseColor.rgb *= max(lit, 0.028);\n');
   };
 
@@ -3571,15 +4350,17 @@ function buildChochin() {
   hg.setAttribute('aPhase', new THREE.InstancedBufferAttribute(hp, 1));
   hg.instanceCount = N;
   const halo = new THREE.Mesh(hg, new THREE.ShaderMaterial({
-    uniforms: { uT: WORLD.uT, uTex: { value: tx(texGlow('rgba(255,182,102,.88)', 'rgba(255,112,38,.24)')) } },
+    uniforms: { uT: WORLD.uT, uNear: WORLD.uNear, uTex: { value: tx(texGlow('rgba(255,182,102,.88)', 'rgba(255,112,38,.24)')) } },
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     vertexShader:
       'attribute vec3 aOff; attribute float aSz; attribute float aPhase;\n' +
-      'uniform float uT; varying vec2 vUv; varying float vFl;\n' +
+      'uniform float uT; uniform vec2 uNear; varying vec2 vUv; varying float vFl;\n' +
       'void main(){ vUv = uv;\n' +
       ' vFl = 0.86 + 0.14*sin(uT*(2.3+aPhase*1.9) + aPhase*11.0);\n' +
       /* built in view space, so it faces the lens without a quaternion copy */
       ' vec4 mv = modelViewMatrix * vec4(aOff, 1.0);\n' +
+      /* and the halo goes with the paper: no warm orb parked on the lens */
+      ' vFl *= smoothstep(uNear.x + 0.5, uNear.y + 1.0, -mv.z);\n' +
       ' mv.xy += position.xy * aSz;\n' +
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
@@ -3607,10 +4388,12 @@ function buildLanterns() {
   /* high enough that the walk passes *under* them: hung at eye level the
      nearest lantern on a string is a metre across and owns the whole frame */
   const H = QUAY_Y + 7.8;
-  /* six on the front run, not eight. The gate sits about seven degrees right
-     of the axis from where chapter I stands, and at eight the lantern either
-     side of the middle lands exactly there. */
-  chochinLine([-13.5, H, 3], [13.5, H, 3], 6, 101);
+  /* The front run keeps its six slots but leaves the middle pair empty. From
+     the hero camera those two hang ten metres out, dead ahead and just over
+     eye level: one sat against the headline and the other across the moon,
+     and on the walk into chapter I they rose straight up under the bar. The
+     rope still spans the wharf; the four outer lanterns frame the frame. */
+  chochinLine([-13.5, H, 3], [13.5, H, 3], 6, 101, [1 / 12, 3 / 12, 9 / 12, 11 / 12]);
   chochinLine([-13.5, H + .5, 14], [13.5, H + .5, 14], 8, 102);
   chochinLine([-13.5, H, 22], [13.5, H, 22], 8, 103);
   /* The street runs start six metres down the mole rather than at the wharf.
@@ -5001,6 +5784,22 @@ function layoutWord() {
 const $  = s => document.querySelector(s);
 const $$ = s => [].slice.call(document.querySelectorAll(s));
 const nav = $('#nav'), preEl = $('#pre'), preFill = $('#pre-fill'), prePct = $('#pre-pct');
+const preBar = preEl.querySelector('[role="progressbar"]');
+/* The page is handed back only once the preloader has finished fading: the
+   lock comes off, the scrollbar returns and the hero starts its entrance, in
+   that order, with nothing showing through a half-faded sheet. */
+function unlockPage(after) {
+  const done = () => {
+    document.documentElement.classList.remove('is-loading');
+    document.body.classList.remove('is-locked');
+    if (after) after();
+  };
+  if (REDUCE) { done(); return; }
+  let fired = false;
+  const once = () => { if (fired) return; fired = true; done(); };
+  preEl.addEventListener('transitionend', e => { if (e.target === preEl && e.propertyName === 'opacity') once(); });
+  setTimeout(once, 900);                       /* a backstop for a transition that never reports */
+}
 
 function wireReveals() {
   splitHeadingWords();
@@ -5185,71 +5984,260 @@ function wireHeroExit() {
   apply();
 }
 
+/* ------------------------------------------------------------- dialogs
+   The menu drawer and the project drawer are the same object: a sheet that
+   takes focus when it opens, keeps Tab inside itself, closes on Escape, on
+   its close control or on its scrim, makes everything behind it inert, and
+   hands focus back to whatever opened it. */
+const DLG = { open: null };
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([tabindex="-1"]),' +
+                  'textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function makeDialog(el, o) {
+  o = o || {};
+  let opener = null, hideT = 0;
+  const behind = () => $$('.page, #nav, #rail');
+  const ctl = {
+    isOpen: () => el.classList.contains('open'),
+    open(from) {
+      if (DLG.open && DLG.open !== ctl) DLG.open.close(true);
+      opener = from || document.activeElement;
+      clearTimeout(hideT);
+      el.hidden = false;
+      void el.offsetWidth;                       /* land the closed state first, so the sheet has something to ease from */
+      el.classList.add('open');
+      behind().forEach(n => { n.inert = true; });
+      document.documentElement.classList.add('dlg-open');
+      DLG.open = ctl;
+      if (o.onOpen) o.onOpen();
+      const first = el.querySelector('[data-autofocus]') || el.querySelector(FOCUSABLE);
+      if (first) first.focus({ preventScroll: true });
+    },
+    /* quiet: a link inside the sheet is moving focus somewhere itself */
+    close(quiet) {
+      if (!ctl.isOpen()) return;
+      el.classList.remove('open');
+      behind().forEach(n => { n.inert = false; });
+      document.documentElement.classList.remove('dlg-open');
+      if (DLG.open === ctl) DLG.open = null;
+      if (o.onClose) o.onClose();
+      hideT = setTimeout(() => { if (!ctl.isOpen()) el.hidden = true; }, REDUCE ? 0 : 640);
+      if (!quiet && opener && opener.focus) opener.focus({ preventScroll: true });
+    }
+  };
+  el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => ctl.close()));
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = [].slice.call(el.querySelectorAll(FOCUSABLE)).filter(n => n.getClientRects().length);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  return ctl;
+}
+
 function wireNav() {
   let last = 0;
   const rail = $('#rail');
-  const names = ['Top', 'About', 'Projects', 'Experience', 'Contact', 'Colophon'];
+  const names = ['Top', 'About', 'Projects', 'Experience', 'Contact', 'Footer'];
   SECS.forEach((s, i) => {
     const b = document.createElement('button');
-    b.innerHTML = '<i></i>'; b.title = names[i] || '';
-    b.setAttribute('aria-label', names[i] || 'section');
-    b.addEventListener('click', () => scrollTo({ top: anchors[i], behavior: REDUCE ? 'auto' : 'smooth' }));
+    b.type = 'button';
+    b.innerHTML = '<i></i>';
+    b.dataset.label = names[i] || 'Section';               /* the hover / focus tooltip */
+    b.setAttribute('aria-label', 'Go to ' + (names[i] || 'section'));
+    b.addEventListener('click', () => scrollTo({ top: anchors[i] || 0, behavior: REDUCE ? 'auto' : 'smooth' }));
     rail.appendChild(b);
   });
   const dots = $$('#rail button');
   const links = $$('.nav-link');
+
+  /* the menu: one full-screen utility drawer at every width. On desktop the
+     burger used to do nothing at all; now it is the same sheet a phone gets. */
   const burger = $('.nav-burger');
-  const closeMenu = () => {
-    nav.classList.remove('menu-open');
-    burger.classList.remove('active');
-    burger.setAttribute('aria-expanded', 'false');
-    document.documentElement.classList.remove('nav-open');
-  };
-  const setMenu = open => {
-    /* clear the scroll-hide before the sheet opens: leaving it set would ease
-       the bar back down on close, promoting it again under the outgoing sheet */
-    if (open) nav.classList.remove('hide');
-    nav.classList.toggle('menu-open', open);
-    burger.classList.toggle('active', open);
-    burger.setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('nav-open', open);
-  };
-  burger.setAttribute('aria-controls', 'navlinks');
-  burger.setAttribute('aria-expanded', 'false');
-  burger.addEventListener('click', () => {
-    if (vpW() > 820) return;
-    setMenu(!nav.classList.contains('menu-open'));
+  const drawer = makeDialog($('#drawer'), {
+    onOpen: () => { burger.setAttribute('aria-expanded', 'true'); nav.classList.remove('hide'); },
+    onClose: () => burger.setAttribute('aria-expanded', 'false')
   });
-  links.forEach(link => link.addEventListener('click', closeMenu));
-  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-  addEventListener('resize', () => { if (vpW() > 820) closeMenu(); }, { passive:true });
-  /* Which chapter each link actually points at, read off its href. The old
-     rule was positional — link i lit for section i+1 — which silently assumed
-     one link per section in matching order. With five links over four chapters
-     every entry past the third lit for its neighbour: standing in Afterglow
-     highlighted Stories. Reading the destination cannot drift. */
+  burger.addEventListener('click', () => drawer.open(burger));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && DLG.open) { e.preventDefault(); DLG.open.close(); }
+  });
+
+  /* Which chapter each link actually points at, read off its href rather than
+     its position, so a link can never light up for its neighbour. */
   const linkSec = links.map(l => SECS.indexOf(document.querySelector(l.getAttribute('href'))));
+  const mark = a => {
+    dots.forEach((d, i) => {
+      d.classList.toggle('on', i === a);
+      if (i === a) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    });
+    links.forEach((l, i) => l.classList.toggle('on', linkSec[i] === a));
+  };
+  mark(0);
   window.addEventListener('scroll', () => {
     const y = scrollY;
     nav.classList.toggle('stuck', y > 40);
-    /* and don't even mark it hidden while the menu is open, or the class lands
-       the moment the sheet closes and the bar blinks away under the thumb */
-    nav.classList.toggle('hide',
-      !nav.classList.contains('menu-open') && y > last + 4 && y > vpH() * .8);
+    /* never hide the bar while a sheet is open over it */
+    nav.classList.toggle('hide', !DLG.open && y > last + 4 && y > vpH() * .8);
     last = y;
     const a = Math.round(progressFor(y));
-    if (a !== activeSec) {
-      activeSec = a;
-      dots.forEach((d, i) => d.classList.toggle('on', i === a));
-      links.forEach((l, i) => l.classList.toggle('on', linkSec[i] === a));
-    }
+    if (a !== activeSec) { activeSec = a; mark(a); }
   }, { passive: true });
+  /* every in-page link, wherever it lives — including the drawer's. A sheet
+     that is open is closed first, or the scroll lock would swallow the jump,
+     and focus follows the reader to the section they asked for. */
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const t = document.querySelector(a.getAttribute('href'));
+    const href = a.getAttribute('href');
+    const t = document.querySelector(href);
     if (!t) return;
     e.preventDefault();
-    scrollTo({ top: a.getAttribute('href') === '#top' ? 0 : t.offsetTop - 40, behavior: REDUCE ? 'auto' : 'smooth' });
+    if (DLG.open) DLG.open.close(true);
+    scrollTo({ top: href === '#top' ? 0 : t.offsetTop - 40, behavior: REDUCE ? 'auto' : 'smooth' });
+    if (href !== '#top') {
+      if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+      t.focus({ preventScroll: true });
+    }
   }));
+}
+
+/* ------------------------------------------------------------- projects
+   Each card carries its own write-up, hidden, in the page. Opening a card
+   copies that write-up and the card's diagram into the one shared drawer. */
+function wireProjects() {
+  const el = $('#pdrawer'); if (!el) return;
+  const body = $('#pd-body'), viz = $('#pd-viz'), kicker = $('#pd-kicker');
+  const panel = el.querySelector('.pdrawer-panel');
+  let current = null;
+  const dlg = makeDialog(el, {
+    onClose: () => { if (current) current.setAttribute('aria-expanded', 'false'); current = null; }
+  });
+  $$('[data-project]').forEach(card => {
+    const btn = card.querySelector('.card-open'), src = card.querySelector('.proj-detail');
+    if (!btn || !src) return;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => {
+      body.innerHTML = src.innerHTML;
+      const k = body.querySelector('.pd-kicker');
+      kicker.textContent = k ? k.textContent : 'Project';
+      const t = body.querySelector('.pd-title');
+      if (t) t.id = 'pd-title';
+      const svg = card.querySelector('.card-fr .viz');
+      /* the copy gets its own marker ids, so the page never holds two of one */
+      viz.innerHTML = svg ? svg.outerHTML.replace(/(id="|url\(#)([\w-]+)/g, '$1pd-$2') : '';
+      const v = viz.querySelector('svg');
+      if (v) { v.removeAttribute('role'); v.removeAttribute('aria-label'); }
+      viz.hidden = !svg;
+      panel.scrollTop = 0;
+      current = btn;
+      btn.setAttribute('aria-expanded', 'true');
+      dlg.open(btn);
+    });
+  });
+}
+
+/* --------------------------------------------------- copy email · the toast */
+const EMAIL = 'b.neerajkumar.999@gmail.com';
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function copyText(txt) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+  return new Promise((ok, no) => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-200px;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    ta.remove();
+    done ? ok() : no(new Error('copy refused'));
+  });
+}
+function wireCopyEmail() {
+  $$('[data-copy-email]').forEach(b => b.addEventListener('click', () => {
+    const label = b.querySelector('span') || b;
+    if (!label.dataset.idle) label.dataset.idle = label.textContent;
+    copyText(EMAIL).then(() => {
+      toast('Email copied');
+      label.textContent = 'Copied';
+      clearTimeout(b._t);
+      b._t = setTimeout(() => { label.textContent = label.dataset.idle; }, 1800);
+    }, () => toast('Couldn’t reach the clipboard — ' + EMAIL));
+  }));
+}
+
+/* ----------------------------------------------------------- motion switch
+   Pausing stops the harbour's own clock — water, lanterns, petals, gulls,
+   the pointer drift — and every decorative CSS loop with it. The camera still
+   follows the scroll, because that motion is the reader's own. Reduced-motion
+   readers start paused; the choice is remembered either way. */
+const MOTION = { paused: false, dirty: true, lastProg: -1 };
+function setMotion(paused, save) {
+  MOTION.paused = !!paused;
+  MOTION.dirty = true;
+  document.documentElement.classList.toggle('motion-off', MOTION.paused);
+  $$('[data-motion-toggle]').forEach(b => b.setAttribute('aria-pressed', String(MOTION.paused)));
+  $$('[data-motion-label]').forEach(l => { l.textContent = MOTION.paused ? 'Animation paused' : 'Animation on'; });
+  if (save) { try { localStorage.setItem('minato:motion', MOTION.paused ? 'off' : 'on'); } catch (e) { /* private mode */ } }
+}
+function wireMotion() {
+  let stored = null;
+  try { stored = localStorage.getItem('minato:motion'); } catch (e) { stored = null; }
+  setMotion(stored ? stored === 'off' : REDUCE, false);
+  $$('[data-motion-toggle]').forEach(b => b.addEventListener('click', () => {
+    setMotion(!MOTION.paused, true);
+    toast(MOTION.paused ? 'Harbour paused' : 'Harbour moving');
+  }));
+}
+
+/* ------------------------------------------------------------ contact form
+   No backend. With no endpoint set it composes the message in the visitor's
+   own mail app; with a Formspree or Web3Forms endpoint on the form it posts
+   there instead. A filled honeypot is thanked and dropped. */
+function wireContactForm() {
+  const f = $('#cform'); if (!f) return;
+  const note = $('#cf-note');
+  const ep = (f.dataset.endpoint || '').trim(), key = (f.dataset.accessKey || '').trim();
+  const say = (msg, cls) => { note.textContent = msg; note.className = 'cf-note' + (cls ? ' ' + cls : ''); };
+  if (ep) say('Sends straight to my inbox.');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    const name = String(fd.get('name') || '').trim(), email = String(fd.get('email') || '').trim();
+    const message = String(fd.get('message') || '').trim();
+    const fields = { name: f.elements.name, email: f.elements.email, message: f.elements.message };
+    const bad = [];
+    if (!name) bad.push('name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad.push('email');
+    if (message.length < 2) bad.push('message');
+    Object.keys(fields).forEach(k => fields[k].setAttribute('aria-invalid', String(bad.indexOf(k) > -1)));
+    if (bad.length) {
+      say(bad.indexOf('email') > -1 && bad.length === 1 ? 'That email address does not look right.' : 'Please fill in your ' + bad.join(', ') + '.', 'err');
+      fields[bad[0]].focus();
+      return;
+    }
+    if (fd.get('_gotcha')) { say('Thanks — sent.', 'ok'); f.reset(); return; }
+    if (!ep) {
+      const subject = 'Hello from ' + name;
+      const text = message + '\n\n— ' + name + ' (' + email + ')';
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+      say('Your email app should open with this filled in. If it does not, copy my address above.', 'ok');
+      return;
+    }
+    const payload = { name: name, email: email, message: message, _subject: 'Portfolio: message from ' + name };
+    if (key) payload.access_key = key;
+    const submit = f.querySelector('[type="submit"]');
+    submit.disabled = true; say('Sending…');
+    fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); say('Sent — I will reply soon.', 'ok'); f.reset(); })
+      .catch(() => say('That did not go through. Email me directly instead.', 'err'))
+      .then(() => { submit.disabled = false; });
+  });
 }
 
 function wireFocus() {
@@ -5264,19 +6252,23 @@ function wireFocus() {
   });
 }
 
+/* The custom cursor is for a precise pointer only. A touch screen — or any
+   device without hover — keeps its own, and the dot is never drawn. */
 function wireCursor() {
   const dot = $('#cursor');
-  if (COARSE) { dot.style.display = 'none'; return; }
+  if (COARSE || !matchMedia('(pointer: fine)').matches) { dot.style.display = 'none'; return; }
   let x = vpW() / 2, y = vpH() / 2, tx2 = x, ty = y;
   addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     tx2 = e.clientX; ty = e.clientY;
     RIG.tmx = (e.clientX / vpW()) * 2 - 1;
     RIG.tmy = -((e.clientY / vpH()) * 2 - 1);
   }, { passive: true });
-  $$('[data-cursor]').forEach(el => {
-    el.addEventListener('mouseenter', () => dot.classList.add('act'));
-    el.addEventListener('mouseleave', () => dot.classList.remove('act'));
-  });
+  /* delegated, so the drawers' controls — filled in after boot — grow it too */
+  document.addEventListener('pointerover', e => {
+    const t = e.target;
+    dot.classList.toggle('act', !!(t && t.closest && t.closest('[data-cursor], a[href], button, input, textarea')));
+  }, { passive: true });
   (function tick() {
     x = lerp(x, tx2, .18); y = lerp(y, ty, .18);
     dot.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
@@ -5449,6 +6441,7 @@ function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP) * PERF.scale);
   renderer.setSize(w, h, true);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (WORLD.uNear) WORLD.uNear.value.set(3.5, w / h < 1 ? 17 : 10);
   const pw = renderer.domElement.width, ph = renderer.domElement.height;
   if (WANT_POST && POST.scene) {
     POST.scene.setSize(pw, ph);
@@ -5466,6 +6459,7 @@ function resize() {
     if (POST.scene.samples !== want) { POST.scene.samples = want; POST.scene.dispose(); }
   }
   CARDS.forEach(C => { C.dirty = true; });
+  MOTION.dirty = true;
   if (WANT_SHADOW && WORLD.key) WORLD.key.shadow.needsUpdate = true;
   if (WORLD.embers) WORLD.embers.material.uniforms.uSize.value = h * renderer.getPixelRatio() * .5;
   if (WISP.mesh) WISP.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();
@@ -5596,10 +6590,16 @@ function frame(now) {
   if (!running) return;
   const raw = (now - tPrev) / 1000 || 0;
   const dt = Math.min(raw, .05);              /* animation never jumps … */
-  tPrev = now; clock += dt;
+  tPrev = now;
+  /* Paused, the harbour's own clock stops: the water, the lamps, the petals
+     and the drift hold still. The camera still answers the scroll — that
+     motion is the reader's — and nothing is redrawn while it is at rest. */
+  const still = MOTION.paused;
+  const adt = still ? 0 : dt;
+  clock += adt;
   fadeIn = INTRO.t0 ? sat((now - INTRO.t0) / 700) : 1;
 
-  if (!PERF.locked && clock > 2.2) {
+  if (!still && !PERF.locked && clock > 2.2) {
     PERF.acc += raw; PERF.n++;      /* … but the governor reads the truth */
     if (PERF.n >= 40 || PERF.acc > .9) {
       const avg = PERF.acc / PERF.n; PERF.acc = 0; PERF.n = 0;
@@ -5608,17 +6608,21 @@ function frame(now) {
     }
   }
   RIG.prog = progressFor(scrollY);
-  RIG.smooth = REDUCE ? RIG.prog : damp(RIG.smooth, RIG.prog, 5.2, dt);
-  RIG.mx = damp(RIG.mx, RIG.tmx, 2.6, dt);
-  RIG.my = damp(RIG.my, RIG.tmy, 2.6, dt);
+  RIG.smooth = (REDUCE || still) ? RIG.prog : damp(RIG.smooth, RIG.prog, 5.2, dt);
+  if (!still) {                               /* the hand-held drift holds where it is */
+    RIG.mx = damp(RIG.mx, RIG.tmx, 2.6, dt);
+    RIG.my = damp(RIG.my, RIG.tmy, 2.6, dt);
+  }
   if (INTRO.t0) {
-    const el = (now - INTRO.t0) / 1000;
+    const el = still ? 99 : (now - INTRO.t0) / 1000;
     RIG.intro = sat(el / 2.4);
     WORD.reveal = Math.min(1.2, el / 1.5);
   }
+  if (still && !MOTION.dirty && RIG.prog === MOTION.lastProg && fadeIn >= 1) { queue(); return; }
+  MOTION.dirty = false; MOTION.lastProg = RIG.prog;
 
   applyCamera();
-  updateWorld(dt);
+  updateWorld(adt);
   render();
   queue();
 }
@@ -5628,7 +6632,7 @@ function queue() { TIMER ? setTimeout(() => frame(performance.now()), 16) : requ
 /* ======================================================== 14 · booting */
 const JOBS = [
   ['Reading the type', () => document.fonts && document.fonts.load('600 320px Wordmark')],
-  ['Charting the harbour', () => { initGL(); WORLD.uT = { value: 0 }; buildRig(); buildLights(); }],
+  ['Charting the harbour', () => { initGL(); WORLD.uT = { value: 0 }; WORLD.uNear = { value: new THREE.Vector2(3.5, 10) }; buildRig(); buildLights(); }],
   ['Hanging the sky', () => { buildEnv(); buildSky(); buildMoon(); }],
   ['Letting in the tide', () => buildSea()],
   ['Cutting the stone', () => buildQuay()],
@@ -5676,6 +6680,7 @@ const JOBS = [
 function boot() {
   makeGrain();
   wireReveals(); wireForegroundStages(); wireNav(); wireHeroExit(); wireFocus(); wireCursor();
+  wireMotion(); wireProjects(); wireCopyEmail(); wireContactForm();
   document.body.classList.add('is-locked');
   let i = 0;
   const step = () => {
@@ -5685,6 +6690,7 @@ function boot() {
       const p = i / JOBS.length;
       preFill.style.right = ((1 - p) * 100).toFixed(1) + '%';
       prePct.textContent = Math.round(p * 100);
+      preBar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (i < JOBS.length) setTimeout(step, 16); else setTimeout(start, 220);
     };
     let r;
@@ -5701,8 +6707,10 @@ function boot() {
 function fallback(err) {
   document.documentElement.classList.add('no-webgl');
   document.body.classList.add('no-webgl');
-  document.body.classList.remove('is-locked');
+  const peek = $('.peek');
+  if (peek) { peek.disabled = true; peek.setAttribute('aria-label', 'A still of the harbour — WebGL is unavailable here'); }
   preEl.classList.add('done');
+  unlockPage();
   $$('[data-rv], .mask-line').forEach(e => e.classList.add('rv-in'));
   window.__minato = { fallback: true, error: String(err && err.message || err) };
 }
@@ -5712,7 +6720,7 @@ function start() {
   addEventListener('orientationchange', () => setTimeout(resize, 250));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { running = false; }
-    else if (!running) { running = true; tPrev = performance.now(); queue(); }
+    else if (!running) { running = true; MOTION.dirty = true; tPrev = performance.now(); queue(); }
   });
   resize();
 
@@ -5723,15 +6731,15 @@ function start() {
     scrollTo(0, anchors[n]);
     RIG.smooth = RIG.prog = progressFor(anchors[n]);
     $$('[data-rv], .mask-line').forEach(e => e.classList.add('rv-in'));
+    document.documentElement.classList.remove('is-loading');
     document.body.classList.remove('is-locked');
     preEl.classList.add('done');
   } else {
     preEl.classList.add('done');
-    setTimeout(() => {
-      document.body.classList.remove('is-locked');
+    unlockPage(() => {
       $('#hero').querySelectorAll('[data-rv], .mask-line').forEach((e, i) =>
-        setTimeout(() => e.classList.add('rv-in'), REDUCE ? 0 : 120 + i * 95));
-    }, REDUCE ? 0 : 340);
+        setTimeout(() => e.classList.add('rv-in'), REDUCE ? 0 : 60 + i * 90));
+    });
   }
   running = true; tPrev = performance.now();
   INTRO.t0 = shot !== null ? 0 : (REDUCE ? performance.now() - 4000 : performance.now());
