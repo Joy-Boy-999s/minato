@@ -1995,50 +1995,54 @@ function normalFromHeight(hc, strength) {
    the fog colour at the waterline so the backdrop and the depth cue meet
    without a seam */
 function texSkyDusk() {
-  const W = 512, H = 512, c = cvs(W, H), x = c.getContext('2d');
+  /* 1024 a side: at 512 the gradient stepped visibly across a sky that fills
+     half the frame, and every star painted into it came back as a soft blob
+     several pixels wide. The stars are their own layer now (buildStars), so
+     this carries only the light of the sky itself. */
+  const W = 1024, H = 1024, c = cvs(W, H), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0,   'rgb(9,10,26)');     g.addColorStop(.30, 'rgb(24,20,52)');
-  g.addColorStop(.56, 'rgb(48,30,72)');    g.addColorStop(.76, 'rgb(86,42,80)');
-  g.addColorStop(.90, 'rgb(126,62,78)');   g.addColorStop(1,   'rgb(52,38,64)');
+  g.addColorStop(0,   'rgb(8,9,24)');      g.addColorStop(.22, 'rgb(15,14,38)');
+  g.addColorStop(.40, 'rgb(27,22,56)');    g.addColorStop(.56, 'rgb(46,30,72)');
+  g.addColorStop(.68, 'rgb(68,38,80)');    g.addColorStop(.77, 'rgb(92,46,82)');
+  g.addColorStop(.84, 'rgb(122,62,80)');   g.addColorStop(.92, 'rgb(112,60,78)');
+  g.addColorStop(1,   'rgb(52,38,64)');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
 
-  /* banded cloud, drawn as long soft streaks rather than a noise field — the
-     horizontal run is what makes a sky read as weather over water */
-  const rnd = mulberry32(517), n = noise2D(517);
-  for (let i = 0; i < 120; i++) {
-    const cy = H * (.30 + Math.pow(rnd(), .8) * .62);
-    const hh = 3 + rnd() * 26, w = W * (.25 + rnd() * .9), cx2 = rnd() * W;
-    const t = 1 - Math.abs(cy / H - .82) * 1.6;          /* lit near the sun */
+  /* the last of the sun, well off to the right where the strait opens */
+  const wg = x.createRadialGradient(W * .74, H * .90, 6, W * .74, H * .90, W * .56);
+  wg.addColorStop(0, 'rgba(255,170,124,.34)'); wg.addColorStop(.42, 'rgba(196,98,112,.15)');
+  wg.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = wg; x.fillRect(0, 0, W, H);
+
+  /* low banks of cloud along the horizon, still holding the sunset on their
+     undersides — long, thin and soft, because cloud at that distance is all
+     foreshortening. The moonlit weather higher up is a layer of its own. */
+  const rnd = mulberry32(517);
+  for (let i = 0; i < 70; i++) {
+    const cy = H * (.66 + Math.pow(rnd(), .7) * .22);
+    const hh = 2 + rnd() * 9, w = W * (.18 + rnd() * .7), cx2 = rnd() * W;
     const lg = x.createLinearGradient(cx2 - w / 2, 0, cx2 + w / 2, 0);
-    const a = (.04 + rnd() * .10) * clamp(t, .2, 1);
-    const warm = cy / H > .74;
-    const col = warm ? '236,150,142' : '150,132,196';
+    const warm = cy / H > .76, k = clamp(1 - Math.abs(cy / H - .84) * 3.2, .25, 1);
+    const col = warm ? '238,150,136' : '150,124,190';
+    const a = (.05 + rnd() * .11) * k;
     lg.addColorStop(0, 'rgba(' + col + ',0)');
     lg.addColorStop(.5, 'rgba(' + col + ',' + a.toFixed(3) + ')');
     lg.addColorStop(1, 'rgba(' + col + ',0)');
     x.fillStyle = lg;
     x.beginPath(); x.ellipse(cx2, cy, w / 2, hh, 0, 0, TAU); x.fill();
   }
-  x.globalAlpha = .22; x.globalCompositeOperation = 'overlay';
-  x.drawImage(fbmCanvas(W, H, 313, 5, 3, .9), 0, 0);
+  x.globalAlpha = .14; x.globalCompositeOperation = 'overlay';
+  x.drawImage(fbmCanvas(W, H, 313, 5, 3, .8), 0, 0);
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 
-  /* the last of the sun, well off to the right where the strait opens */
-  const wg = x.createRadialGradient(W * .74, H * .93, 4, W * .74, H * .93, W * .52);
-  wg.addColorStop(0, 'rgba(255,168,120,.36)'); wg.addColorStop(.45, 'rgba(196,96,110,.16)');
-  wg.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = wg; x.fillRect(0, 0, W, H);
-
-  /* stars, thinning out toward the light */
-  for (let i = 0; i < 480; i++) {
-    const sx = rnd() * W, sy = rnd() * H * .70, r = .5 + rnd() * rnd() * 1.8;
-    x.fillStyle = 'rgba(226,228,250,' + (.10 + rnd() * .44) * (1 - sy / (H * .8)) + ')';
-    x.beginPath(); x.arc(sx, sy, r, 0, TAU); x.fill();
-  }
-  /* fbm gives the noise field its own faint aurora, which the strait needs
-     because nothing else up there moves */
-  const ag = x.createRadialGradient(W * .28, H * .16, 10, W * .28, H * .16, W * .5);
-  ag.addColorStop(0, 'rgba(120,96,224,.16)'); ag.addColorStop(.6, 'rgba(88,64,180,.05)');
+  /* airglow: the faint band a clear night sky carries some way above the
+     horizon, and the violet the upper sky holds on the side away from the sun */
+  const ab = x.createLinearGradient(0, H * .50, 0, H * .70);
+  ab.addColorStop(0, 'rgba(110,96,190,0)'); ab.addColorStop(.5, 'rgba(110,96,190,.06)');
+  ab.addColorStop(1, 'rgba(110,96,190,0)');
+  x.fillStyle = ab; x.fillRect(0, 0, W, H);
+  const ag = x.createRadialGradient(W * .26, H * .18, 10, W * .26, H * .18, W * .55);
+  ag.addColorStop(0, 'rgba(116,94,220,.13)'); ag.addColorStop(.6, 'rgba(86,64,178,.04)');
   ag.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = ag; x.fillRect(0, 0, W, H);
   return c;
@@ -2648,28 +2652,157 @@ function texShoji() {
   return c;
 }
 
-function texRidge() {
-  const W = 2048, H = 512, c = cvs(W, H), x = c.getContext('2d');
-  const n = noise2D(1207), rnd = mulberry32(1207);
-  x.beginPath(); x.moveTo(0, H);
-  for (let i = 0; i <= W; i += 4) {
-    const t = i / W;
-    const ridge = .46 + .30 * (fbm(n, t * 2.4, .5, 4, 2.1, .55) * .5 + .5)
-                      + .16 * (fbm(n, t * 7.5, 3.1, 3, 2.2, .5) * .5 + .5);
-    x.lineTo(i, H - ridge * H * .84);
+/* One island in the strait, painted as a value map that its material tints.
+   The crest is cut against the sky; slopes that face the moon (up and to the
+   right) carry a cold rim of light just under the edge; the forest on the
+   ridge is drawn crown by crown, conifer and broadleaf, rather than as a saw
+   blade; and the body is mottled the way canopy reads from a few kilometres.
+   Shapes are laid out in metres, so a tree on a plane stretched twelve to one
+   still stands the right way up. Returns the crest line, for the shore lights. */
+function texIsland(o) {
+  const W = o.W, H = o.H, c = cvs(W, H), x = c.getContext('2d');
+  const n = noise2D(o.seed), rnd = mulberry32(o.seed + 7);
+  const sx = W / o.wm, sy = H / o.hm;
+  const crest = new Float32Array(W + 1);
+  /* and both ends run down under the water — a rank that stops at the edge of
+     its plane is a cut-out, one that sinks into the sea is a coast */
+  const taper = m => smooth(0, o.wm * .07, m) * (1 - smooth(o.wm * .84, o.wm, m));
+  for (let i = 0; i <= W; i++) {
+    const m = i / sx, t = taper(m);
+    crest[i] = Math.min(o.hm * .97, o.prof(m, n) * t - (1 - t) * 1.2);
   }
-  x.lineTo(W, H); x.closePath();
-  x.fillStyle = '#050809'; x.fill();
-  /* conifer spikes along the crest so the silhouette reads as forest */
-  x.fillStyle = '#050809';
-  for (let i = 0; i < 460; i++) {
-    const px = rnd() * W, t = px / W;
-    const ridge = .46 + .30 * (fbm(n, t * 2.4, .5, 4, 2.1, .55) * .5 + .5)
-                      + .16 * (fbm(n, t * 7.5, 3.1, 3, 2.2, .5) * .5 + .5);
-    const by = H - ridge * H * .84, hh = 8 + rnd() * 30, ww = 3 + rnd() * 6;
-    x.beginPath(); x.moveTo(px, by - hh); x.lineTo(px + ww, by + 4); x.lineTo(px - ww, by + 4);
-    x.closePath(); x.fill();
+  const Y = m => H - m * sy;
+  const v = k => 'rgb(' + k + ',' + k + ',' + k + ')';
+
+  const body = () => {
+    x.beginPath(); x.moveTo(0, H);
+    for (let i = 0; i <= W; i += 2) x.lineTo(i, Y(crest[i]));
+    x.lineTo(W, H); x.closePath();
+  };
+  body();
+  /* darkest just under the crest, lifting toward the water, where the air
+     between the island and the eye is thickest */
+  const bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, v(o.top)); bg.addColorStop(1, v(o.base));
+  x.fillStyle = bg; x.fill();
+
+  x.save(); body(); x.clip();
+  /* canopy, read from a distance: a coarse mottle, stretched along the slope */
+  x.globalAlpha = o.mottle; x.globalCompositeOperation = 'overlay';
+  x.drawImage(fbmCanvas(W >> 2, H >> 2, o.seed + 31, 5, 6, 1.1), 0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+  /* gullies: the dark lines water has cut down every slope */
+  x.globalAlpha = 1;
+  for (let i = 0; i < o.gullies; i++) {
+    const px = rnd() * W, top = Y(crest[px | 0]) + 2;
+    x.strokeStyle = 'rgba(0,0,0,' + (.05 + rnd() * .07).toFixed(3) + ')';
+    x.lineWidth = .8 + rnd() * 2.2;
+    x.beginPath(); x.moveTo(px, top);
+    x.quadraticCurveTo(px + (rnd() - .5) * 26, (top + H) / 2, px + (rnd() - .5) * 40, H);
+    x.stroke();
   }
+  /* the moon's rim on every slope that turns toward it, strongest at the
+     edge and gone within a few metres — one gradient strip, stamped */
+  const rimPx = Math.max(4, o.rimM * sy);
+  const strip = cvs(1, 64), sxx = strip.getContext('2d');
+  const sg = sxx.createLinearGradient(0, 0, 0, 64);
+  sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.25, 'rgba(255,255,255,.45)');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  sxx.fillStyle = sg; sxx.fillRect(0, 0, 1, 64);
+  const k = Math.max(2, Math.round(3 * sx));
+  for (let i = 0; i <= W; i += 2) {
+    const a0 = crest[Math.max(0, i - k)], a1 = crest[Math.min(W, i + k)];
+    const slope = (a1 - a0) / (2 * k / sx);                /* metres per metre */
+    const lit = clamp(-slope * 2.4, 0, 1) * o.rim + o.rim * .05;
+    if (lit < .01) continue;
+    x.globalAlpha = lit;
+    x.drawImage(strip, i, Y(crest[i]) - 1, 2, rimPx);
+  }
+  x.globalAlpha = 1;
+  x.restore();
+
+  /* the forest on the crest, crown by crown */
+  if (o.trees) {
+    let px = rnd() * 4;
+    while (px < W) {
+      const ci = Math.min(W, px | 0), base = Y(crest[ci]) + 2;
+      if (crest[ci] < 1.4) { px += 3 + rnd() * 6; continue; }
+      const hm = o.treeH[0] + rnd() * (o.treeH[1] - o.treeH[0]);
+      const h = hm * sy, w = hm * sx;
+      const dark = v(o.top), lit = 'rgba(255,255,255,' + (o.rim * .55).toFixed(3) + ')';
+      if (rnd() < o.conifer) {
+        const hw = w * (.20 + rnd() * .08);
+        const cone = (dx, dy, s) => {
+          x.beginPath(); x.moveTo(px + dx, base - h * s + dy);
+          x.lineTo(px + hw * s + dx, base + dy); x.lineTo(px - hw * s + dx, base + dy); x.closePath(); x.fill();
+        };
+        x.fillStyle = lit; cone(1.2, 0, 1);
+        x.fillStyle = dark; cone(0, 0, 1);
+        cone(0, -h * .22, .74);                            /* the tiers a cedar is built of */
+      } else {
+        const r = w * (.22 + rnd() * .12), cy = base - h * .58;
+        const blob = (dx, dy, s) => {
+          for (let q = 0; q < 4; q++) {
+            const ox = (q - 1.5) * r * .55, oy = (q % 2) * r * .30;
+            x.beginPath(); x.arc(px + ox + dx, cy + oy + dy, r * (.78 + (q % 3) * .1) * s, 0, TAU); x.fill();
+          }
+          x.fillRect(px - r * .9 + dx, cy + dy, r * 1.8, base - cy);
+        };
+        x.fillStyle = lit; blob(r * .10, -r * .10, 1);
+        x.fillStyle = dark; blob(-r * .03, r * .04, .97);
+      }
+      px += w * (o.spacing[0] + rnd() * (o.spacing[1] - o.spacing[0]));
+    }
+  }
+
+  /* a pagoda on its knoll — five roofs, the eaves turned up at the tips, and
+     the finial with its rings. Dark against the sky like everything out there;
+     its one lit window is a light of its own (buildShoreLights) */
+  if (o.pagoda) {
+    const P = o.pagoda, cx = P.xm * sx, base = Y(crest[Math.round(cx)]) + 1;
+    const mx = sx * (P.s || 1), my = sy * (P.s || 1);
+    x.fillStyle = v(Math.max(0, o.top - 8));
+    x.fillRect(cx - 2.2 * mx, base - .9 * my, 4.4 * mx, .9 * my);
+    let y0 = base - .9 * my;
+    for (let t = 0; t < 5; t++) {
+      const bw = (1.55 - t * .16) * mx, rw = (2.5 - t * .26) * mx, sh = 1.05 * my, rh = .42 * my;
+      x.fillRect(cx - bw, y0 - sh, bw * 2, sh);
+      y0 -= sh;
+      x.beginPath();
+      x.moveTo(cx - rw - .35 * mx, y0 - rh * .9);
+      x.quadraticCurveTo(cx - rw * .55, y0 + rh * .1, cx, y0 - rh * .25);
+      x.quadraticCurveTo(cx + rw * .55, y0 + rh * .1, cx + rw + .35 * mx, y0 - rh * .9);
+      x.lineTo(cx + rw * .45, y0 - rh * 1.6); x.lineTo(cx - rw * .45, y0 - rh * 1.6); x.closePath(); x.fill();
+      y0 -= rh * 1.5;
+    }
+    x.fillRect(cx - .07 * mx, y0 - 3.2 * my, .14 * mx, 3.2 * my);
+    for (let r2 = 0; r2 < 6; r2++) x.fillRect(cx - .26 * mx, y0 - (.5 + r2 * .42) * my, .52 * mx, .10 * my);
+  }
+  return { c: c, crest: crest, sx: sx, sy: sy };
+}
+
+/* Cloud as two density fields in one texture: red is the broken banks of
+   stratocumulus, green the long cirrus streaks above them. Both are stretched
+   hard along the horizontal — at this range all weather is foreshortened. */
+function texClouds() {
+  const W = 512, H = 256, c = cvs(W, H), x = c.getContext('2d');
+  const im = x.createImageData(W, H), d = im.data;
+  const n1 = noise2D(4401), n2 = noise2D(4402);
+  for (let j = 0; j < H; j++) {
+    const v = 1 - j / H;                                   /* 0 at the bottom of the plane */
+    const bandA = smooth(.16, .34, v) * (1 - smooth(.58, .82, v));
+    const bandB = smooth(.40, .60, v) * (1 - smooth(.86, .99, v));
+    for (let i = 0; i < W; i++) {
+      const u = i / W;
+      const a = fbm(n1, u * 6.0, v * 13.0, 5, 2.05, .55) * .5 + .5;
+      const b = fbm(n2, u * 2.4, v * 30.0, 4, 2.1, .5) * .5 + .5;
+      const k = (j * W + i) * 4;
+      d[k]     = clamp((a - .46) * 2.8 * bandA, 0, 1) * 255;
+      d[k + 1] = clamp((b - .52) * 3.2 * bandB, 0, 1) * 255;
+      d[k + 2] = 0; d[k + 3] = 255;
+    }
+  }
+  x.putImageData(im, 0, 0);
   return c;
 }
 
@@ -3128,7 +3261,7 @@ const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);
    fill-bound (an animated water plane, several alpha-blended veils and a
    bloom chain), so pixels are the only knob worth turning on unknown
    hardware */
-const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
+const PERF = { scale: 1, acc: 0, n: 0, good: 0, dir: 0, locked: qs('adapt', '1') === '0' };
 
 /* A context that only exists in software (SwiftShader, llvmpipe, a blocklisted
    GPU) would grind the whole page to a few frames a second for a harbour
@@ -3403,18 +3536,253 @@ function buildSky() {
   sky.position.set(0, 72, -150); sky.renderOrder = 0; scene.add(sky);
   WORLD.sky = sky;
 
-  /* the islands that close the strait — three-quarters eaten by haze, which
-     is the only reason the water can simply stop out there.
-     fog off: at a hundred and fifty metres it would lift a dark silhouette to
-     the fog colour and the headland would come back as a *pale* band. */
-  const ridge = tx(texRidge(), { wrap: THREE.RepeatWrapping, repeat: [1.6, 1] });
-  [[-128, 15, 340, 30, -30, 0x0d0f24], [-96, 10.5, 250, 21, 46, 0x161431],
-   [-74, 7.0, 170, 15, -60, 0x1b1738]].forEach(r => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(r[2], r[3]),
-      new THREE.MeshBasicMaterial({ map: ridge, transparent: true,
-        color: r[5], depthWrite: false, fog: false }));
-    m.position.set(r[4], r[1], r[0]); m.renderOrder = 1; scene.add(m);
+  /* The islands that close the strait, in three ranks — and aerial
+     perspective is what separates them. Each rank further off is lighter,
+     bluer and flatter in contrast than the one in front of it, because more
+     air stands between it and the eye. They were all painted near-black and
+     then tinted darker still, so the three came out as one black band.
+     fog off: the tint carries the distance, and real fog at a hundred and
+     fifty metres would lift every silhouette to one flat colour.
+     The far range sits behind the moon and stays low wherever the disc is; the
+     middle rank stands in front of it and takes a bite out of its lower limb,
+     which is how a moon rises behind hills. */
+  const ranks = [
+    { z: -128, x: -30, wm: 360, hm: 34, W: 2048, H: 256, seed: 1207,
+      tint: [.150, .092, .205], top: 150, base: 186, mottle: .10, gullies: 70, rim: .22, rimM: 3.2,
+      trees: false,
+      /* the peaks stand where the lens looks past the gate — one left of it,
+         one well right of the moon — and the range stays low under the disc
+         (m ≈ 235–280), which it must never be seen in front of */
+      prof: (m, n) => 6.5 + 3.5 * (fbm(n, m / 55, .5, 4, 2.1, .55) * .5 + .5)
+        + 14 * Math.exp(-Math.pow((m - 62) / 30, 2)) + 9 * Math.exp(-Math.pow((m - 118) / 26, 2))
+        + 13.5 * Math.exp(-Math.pow((m - 184) / 21, 2)) + 6 * Math.exp(-Math.pow((m - 210) / 12, 2))
+        + 11 * Math.exp(-Math.pow((m - 318) / 26, 2))
+        + 2.4 * fbm(n, m / 8, 2.2, 4, 2.2, .52) * (1 + Math.exp(-Math.pow((m - 184) / 30, 2))) },
+    { z: -96, x: 46, wm: 260, hm: 24, W: 2560, H: 256, seed: 1311,
+      tint: [.072, .056, .124], top: 142, base: 178, mottle: .16, gullies: 90, rim: .30, rimM: 2.4,
+      trees: true, conifer: .45, treeH: [.7, 1.7], spacing: [.30, .60],
+      prof: (m, n) => 4.5 + 6.0 * (fbm(n, m / 46, 1.3, 4, 2.0, .55) * .5 + .5)
+        + 4.8 * Math.exp(-Math.pow((m - 96) / 34, 2)) + 3.0 * Math.exp(-Math.pow((m - 200) / 28, 2))
+        + 1.1 * fbm(n, m / 6, 4.1, 3, 2.2, .5) },
+    { z: -82, x: -64, wm: 200, hm: 15, W: 3072, H: 256, seed: 1423,
+      tint: [.040, .034, .074], top: 134, base: 170, mottle: .20, gullies: 60, rim: .34, rimM: 1.3,
+      trees: true, conifer: .38, treeH: [.9, 2.2], spacing: [.26, .52],
+      pagoda: { xm: 70, s: .72 },
+      prof: (m, n) => {
+        /* a headland: high and wooded on the left, running down to a long
+           low shore on the right where the village is — and a knoll at 70 m
+           flattened for the pagoda */
+        const land = 6.4 * (1 - smooth(100, 182, m)) + 1.8;
+        const knoll = 1.6 * Math.exp(-Math.pow((m - 70) / 9, 2));
+        const roll = 1.9 * fbm(n, m / 22, .7, 4, 2.0, .55) * (1 - smooth(112, 176, m) * .7);
+        const flat = Math.exp(-Math.pow((m - 70) / 4, 2));
+        return lerp(land + roll + knoll, 8.2, flat * .85) + .35 * fbm(n, m / 3, 2.7, 2, 2, .5);
+      } }
+  ];
+  WORLD.islands = [];
+  ranks.forEach((r, i) => {
+    const t = texIsland(r);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r.wm, r.hm),
+      new THREE.MeshBasicMaterial({ map: tx(t.c, { aniso: 4 }), transparent: true,
+        color: new THREE.Color().setRGB(r.tint[0], r.tint[1], r.tint[2]), depthWrite: false, fog: false }));
+    /* the foot of each rank stands a little under the water, so the sea makes
+       its shoreline rather than the edge of a plane */
+    m.position.set(r.x, r.hm / 2 - .7, r.z); m.renderOrder = 1; scene.add(m);
+    WORLD.islands.push(Object.assign({ mesh: m }, r, t));
   });
+
+  buildStars();
+  buildClouds();
+  buildShoreLights(WORLD.islands[2]);
+}
+
+/* Stars as points, a few pixels across whatever the screen is, at effectively
+   infinite distance: the field rides with the camera, so the walk down the
+   harbour never slides the sky. Brightness falls off as a power law — a
+   handful bright, most barely there — they redden and thin out toward the
+   horizon where the air is thickest, and the moon's glare washes out the
+   ones near it. The scintillation is slow and small. */
+function buildStars() {
+  const N = LOW ? 700 : 1500;
+  const rnd = mulberry32(2207);
+  const pos = new Float32Array(N * 3), mag = new Float32Array(N), tw = new Float32Array(N), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const az = (rnd() - .5) * 2.9;                            /* the half of the sky ahead */
+    const el = Math.asin(.04 + Math.pow(rnd(), .85) * .90);   /* fewer straight overhead   */
+    const R = 285;
+    pos[i * 3] = Math.sin(az) * Math.cos(el) * R;
+    pos[i * 3 + 1] = Math.sin(el) * R;
+    pos[i * 3 + 2] = -Math.cos(az) * Math.cos(el) * R;
+    mag[i] = Math.pow(rnd(), 3.2);
+    tw[i] = rnd();
+    const t = rnd();                                         /* colour temperature */
+    const c = t < .18 ? [1.0, .84, .70] : (t > .78 ? [.78, .86, 1.0] : [.95, .95, 1.0]);
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1));
+  g.setAttribute('aTw', new THREE.BufferAttribute(tw, 1));
+  g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  const U = { uT: WORLD.uT, uPx: { value: 1 }, uMoonDir: { value: new THREE.Vector3(0, 0, -1) } };
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexShader:
+      'attribute float aMag; attribute float aTw; attribute vec3 aCol;\n' +
+      'uniform float uT; uniform float uPx; uniform vec3 uMoonDir;\n' +
+      'varying vec3 vC; varying float vA;\n' +
+      'void main(){\n' +
+      ' vec3 d = normalize(position);\n' +
+      ' float ext = smoothstep(0.02, 0.30, d.y);\n' +              /* extinction low down */
+      ' float glare = 1.0 - smoothstep(0.90, 0.992, dot(d, uMoonDir)) * 0.96;\n' +
+      ' float tw = 0.92 + 0.08 * sin(uT * (0.7 + aTw * 1.6) + aTw * 40.0);\n' +
+      ' vA = (0.10 + aMag * 1.05) * ext * glare * tw;\n' +
+      ' vC = mix(aCol * vec3(1.0, 0.82, 0.70), aCol, ext);\n' +   /* redder through more air */
+      ' gl_PointSize = uPx * (1.05 + aMag * 2.3);\n' +
+      ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:
+      'varying vec3 vC; varying float vA;\n' +
+      'void main(){ vec2 q = gl_PointCoord - 0.5; float r2 = dot(q, q) * 4.0;\n' +
+      ' float a = exp(-r2 * 3.2);\n' +
+      ' gl_FragColor = vec4(vC * vA, a); }'
+  }));
+  pts.frustumCulled = false; pts.renderOrder = 0;
+  scene.add(pts);
+  WORLD.stars = pts; WORLD.starU = U;
+}
+
+/* Weather. A layer behind the islands and in front of the sky, drifting
+   slowly enough that it is only ever noticed as having moved. It is lit by
+   the moon the way night cloud is: dark slate across most of the sky, paling
+   toward the moon, and where it thins near the disc the edges go silver.
+   The moon itself stays clear — a cloud must never seem to pass behind it. */
+function buildClouds() {
+  const tex = tx(texClouds(), { srgb: false, aniso: 4 });
+  const U = { uT: WORLD.uT, uTex: { value: tex }, uMoon: { value: WORLD.moon ? WORLD.moon.position : new THREE.Vector3(MOON.x, MOON.y, MOON.z) },
+    uDark: { value: new THREE.Color().setRGB(.020, .017, .040) },
+    uLit: { value: new THREE.Color().setRGB(.20, .19, .26) }, uOp: { value: LOW ? .70 : .80 } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(470, 132), new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false,
+    vertexShader:
+      'varying vec2 vUv; varying vec3 vW;\n' +
+      'void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;\n' +
+      ' gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader:
+      'uniform sampler2D uTex; uniform float uT; uniform vec3 uMoon, uDark, uLit; uniform float uOp;\n' +
+      'varying vec2 vUv; varying vec3 vW;\n' +
+      'void main(){\n' +
+      ' vec2 a = vec2(vUv.x * 0.90 + 0.05 + 0.040 * sin(uT * 0.0031), vUv.y);\n' +
+      ' vec2 b = vec2(vUv.x * 0.82 + 0.09 + 0.055 * sin(uT * 0.0022 + 1.7), vUv.y);\n' +
+      ' float d = clamp(texture2D(uTex, a).r + texture2D(uTex, b).g * 0.60, 0.0, 1.0);\n' +
+      ' vec3 dv = normalize(vW - cameraPosition), dm = normalize(uMoon - cameraPosition);\n' +
+      ' float ang = acos(clamp(dot(dv, dm), -1.0, 1.0));\n' +
+      ' float clear = smoothstep(0.090, 0.175, ang);\n' +
+      ' float lit = exp(-ang * 2.4);\n' +
+      ' float rim = exp(-ang * 6.5) * (1.0 - smoothstep(0.10, 0.70, d));\n' +
+      ' float h = smoothstep(0.13, 0.30, vUv.y) * (1.0 - smoothstep(0.88, 1.0, vUv.y));\n' +
+      ' float al = smoothstep(0.05, 0.62, d) * h * clear * uOp;\n' +
+      ' vec3 c = mix(uDark, uLit, clamp(lit * 0.75 + rim * 1.8, 0.0, 1.5));\n' +
+      ' gl_FragColor = vec4(c, al); }'
+  }));
+  m.position.set(0, 56, -138); m.renderOrder = 1;
+  scene.add(m); WORLD.clouds = m;
+}
+
+/* The far shore at night: a village on the low end of the headland, a few
+   houses up the slope, the pagoda's lamp, and three fishing boats out in the
+   strait riding the swell. Each is a hard warm point dimmed by the air
+   between, and each lays its own broken streak down the water toward the
+   eye — which is the single most reliable thing that makes a dark coast read
+   as inhabited and far away. Two draw calls for all of it. */
+function buildShoreLights(isl) {
+  const rnd = mulberry32(3301);
+  const L = [];                                         /* x, y, z, size, bright, bob, warm */
+  const x0 = isl.x - isl.wm / 2, yb = isl.mesh.position.y - isl.hm / 2;
+  const crestAt = m => isl.crest[Math.max(0, Math.min(isl.crest.length - 1, Math.round(m * isl.sx)))];
+  [[122, 7], [146, 9], [166, 6], [181, 4]].forEach(v => {
+    for (let k = 0; k < v[1]; k++) {
+      const m = v[0] + (rnd() - .5) * 11;
+      const top = crestAt(m);
+      /* clear of the crests: out here the swell runs at full height */
+      const hy = 1.95 + rnd() * Math.max(.3, Math.min(2.0, top * .55 - 1.6));
+      L.push([x0 + m, yb + hy, isl.z + .5, 2.0 + rnd() * 1.5, .70 + rnd() * .60, 0, rnd()]);
+    }
+  });
+  for (let k = 0; k < 7; k++) {                          /* houses up the slope */
+    const m = 30 + rnd() * 90, top = crestAt(m);
+    L.push([x0 + m, yb + 2.2 + rnd() * (top * .55), isl.z + .5, 1.3 + rnd() * .8, .30 + rnd() * .35, 0, rnd()]);
+  }
+  if (isl.pagoda) L.push([x0 + isl.pagoda.xm, yb + crestAt(isl.pagoda.xm) + 1.6 * (isl.pagoda.s || 1), isl.z + .5, 1.7, .60, 0, .2]);
+  [[-28, -104], [14, -118], [56, -92]].forEach(v =>      /* boats out in the strait */
+    L.push([v[0], .95, v[1], 2.1, .85, 1, .1]));
+
+  const N = L.length;
+  const pos = new Float32Array(N * 3), sz = new Float32Array(N), br = new Float32Array(N), bob = new Float32Array(N), wm = new Float32Array(N);
+  L.forEach((l, i) => { pos[i * 3] = l[0]; pos[i * 3 + 1] = l[1]; pos[i * 3 + 2] = l[2]; sz[i] = l[3]; br[i] = l[4]; bob[i] = l[5]; wm[i] = l[6]; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+  g.setAttribute('aB', new THREE.BufferAttribute(br, 1));
+  g.setAttribute('aBob', new THREE.BufferAttribute(bob, 1));
+  g.setAttribute('aW', new THREE.BufferAttribute(wm, 1));
+  const U = { uT: WORLD.uT, uPx: { value: 1 } };
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexShader:
+      'attribute float aS; attribute float aB; attribute float aBob; attribute float aW;\n' +
+      'uniform float uT; uniform float uPx;\n' + SEA_GLSL + '\n' +
+      'varying vec3 vC; varying float vA;\n' +
+      'void main(){ vec3 p = position; p.y += aBob * wv(vec2(p.x, -p.z));\n' +
+      ' vec4 mv = modelViewMatrix * vec4(p, 1.0);\n' +
+      ' vA = aB * exp(-(-mv.z) * 0.0065);\n' +
+      ' vC = mix(vec3(2.4, 1.45, 0.62), vec3(2.1, 1.75, 1.10), aW * aW);\n' +
+      ' gl_PointSize = uPx * aS;\n' +
+      ' gl_Position = projectionMatrix * mv; }',
+    fragmentShader:
+      'varying vec3 vC; varying float vA;\n' +
+      'void main(){ vec2 q = gl_PointCoord - 0.5; float r2 = dot(q, q) * 4.0;\n' +
+      ' gl_FragColor = vec4(vC * vA, exp(-r2 * 2.6)); }'
+  }));
+  pts.frustumCulled = false; pts.renderOrder = 3;
+  scene.add(pts);
+
+  /* the streaks: flat on the water, running from under each light toward the
+     viewer, broken into the bands a light on moving water always is */
+  const P = [], UV = [], S = [], idx = [];
+  L.forEach((l, i) => {
+    const len = (l[5] ? 9 : 7) + rnd() * 6, w = .20 + l[3] * .06;
+    const z0 = l[2] + .3, z1 = z0 + len, b = P.length / 3;
+    P.push(l[0] - w, .06, z0, l[0] + w, .06, z0, l[0] + w * 1.6, .06, z1, l[0] - w * 1.6, .06, z1);
+    UV.push(0, 0, 1, 0, 1, 1, 0, 1);
+    for (let q = 0; q < 4; q++) S.push(rnd() * 10, l[4]);
+    idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+  });
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  rg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+  rg.setAttribute('aS', new THREE.Float32BufferAttribute(S, 2));
+  rg.setIndex(idx);
+  const refl = new THREE.Mesh(rg, new THREE.ShaderMaterial({
+    uniforms: { uT: WORLD.uT }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    vertexShader:
+      'attribute vec2 aS; uniform float uT;\n' + SEA_GLSL + '\n' +
+      'varying vec2 vUv; varying vec2 vS; varying float vD;\n' +
+      'void main(){ vUv = uv; vS = aS; vec3 p = position; p.y += wv(vec2(p.x, -p.z));\n' +
+      ' vec4 mv = modelViewMatrix * vec4(p, 1.0); vD = -mv.z;\n' +
+      ' gl_Position = projectionMatrix * mv; }',
+    fragmentShader:
+      'uniform float uT; varying vec2 vUv; varying vec2 vS; varying float vD;\n' +
+      'void main(){\n' +
+      ' float across = 1.0 - abs(vUv.x * 2.0 - 1.0); across *= across;\n' +
+      ' float along = (1.0 - vUv.y) * smoothstep(0.0, 0.08, vUv.y);\n' +
+      ' float bands = 0.45 + 0.55 * smoothstep(0.15, 0.85, sin(vUv.y * 34.0 + vS.x + uT * 0.55) * 0.5 + 0.5);\n' +
+      ' float a = across * along * bands * vS.y * 0.42 * exp(-vD * 0.0065);\n' +
+      ' gl_FragColor = vec4(vec3(1.0, 0.62, 0.28) * a, 1.0); }'
+  }));
+  refl.frustumCulled = false; refl.renderOrder = 5;
+  scene.add(refl);
+  WORLD.shoreU = U;
 }
 
 /* ---------------------------------------------------------------- the moon
@@ -3435,7 +3803,7 @@ function buildMoon() {
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(MOON.r * 6.6, MOON.r * 6.6),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(226,232,255,.86)', 'rgba(148,150,224,.24)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .40 }));
-  halo.position.set(MOON.x, MOON.y, MOON.z - .3); halo.renderOrder = 0;
+  halo.position.set(MOON.x, MOON.y, MOON.z - .3); halo.renderOrder = 1;   /* over the cloud it lights */
   scene.add(halo); WORLD.moonHalo = halo;
 }
 /* On a tall frame the rig steps back and its horizontal reach narrows, which
@@ -3458,22 +3826,52 @@ function placeMoon() {
    The wave sum is duplicated in JS as seaY() so the moored boats can sit on
    the water rather than in it. Two copies of one formula is a real cost, but
    the alternative is reading the displaced buffer back every frame. */
+/* The moles are breakwaters, and that is what they are for: inside them the
+   swell is broken to under half of what runs in the open strait past the gate.
+   A harbour carrying the full sea is what made the moored boats look as if
+   they were going down at their moorings every time a crest went by. Both
+   copies of the sum carry the same shelter term, so nothing drifts apart. */
+function shelterAt(py) { return .44 + .56 * smooth(36, 74, py); }
 function wavesAt(x, z, t) {
   /* the plane is rotated flat, so its local y runs against world z */
   const px = x, py = -z;
-  return Math.sin(px * 0.190 + t * 0.85) * 0.150
-       + Math.sin(py * 0.147 - t * 0.63) * 0.130
-       + Math.sin((px * 0.62 + py * 0.78) * 0.085 + t * 0.42) * 0.220
-       + Math.sin((px * 0.31 - py * 0.95) * 0.330 - t * 1.15) * 0.045;
+  return (Math.sin(px * 0.190 + t * 0.85) * 0.150
+        + Math.sin(py * 0.147 - t * 0.63) * 0.130
+        + Math.sin((px * 0.62 + py * 0.78) * 0.085 + t * 0.42) * 0.220
+        + Math.sin((px * 0.31 - py * 0.95) * 0.330 - t * 1.15) * 0.045) * shelterAt(py);
 }
 const SEA_GLSL = [
+  'float shelter(float py){ return 0.44 + 0.56*smoothstep(36.0, 74.0, py); }',
   'float wv(vec2 p){',
-  '  return sin(p.x*0.190 + uT*0.85)*0.150',
-  '       + sin(p.y*0.147 - uT*0.63)*0.130',
-  '       + sin((p.x*0.62+p.y*0.78)*0.085 + uT*0.42)*0.220',
-  '       + sin((p.x*0.31-p.y*0.95)*0.330 - uT*1.15)*0.045;',
+  '  return (sin(p.x*0.190 + uT*0.85)*0.150',
+  '        + sin(p.y*0.147 - uT*0.63)*0.130',
+  '        + sin((p.x*0.62+p.y*0.78)*0.085 + uT*0.42)*0.220',
+  '        + sin((p.x*0.31-p.y*0.95)*0.330 - uT*1.15)*0.045) * shelter(p.y);',
   '}'
 ].join('\n');
+
+/* A decal lying on the sea has to ride it. A flat quad parked a few
+   centimetres up spends half of every wave under the surface and the other
+   half floating over it, so it blinks out and back at the rate the swell
+   passes — which is most of what read as flicker on the water. This lifts
+   every vertex by the same wave sum the sea is displaced with, keeps the
+   decal's own few centimetres on top of that, and offsets its depth so it
+   never fights the surface it lies on. */
+function rideSea(mat) {
+  mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4;
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uT = WORLD.uT;
+    sh.vertexShader = 'uniform float uT;\n' + SEA_GLSL + '\n' + sh.vertexShader
+      .replace('#include <project_vertex>',
+        'vec4 wP = modelMatrix * vec4(transformed, 1.0);\n' +
+        'wP.y += wv(vec2(wP.x, -wP.z));\n' +
+        'vec4 mvPosition = viewMatrix * wP;\n' +
+        'gl_Position = projectionMatrix * mvPosition;\n');
+  };
+  return mat;
+}
+/* enough rows for a decal to bend with a swell whose shortest wave is ~19 m */
+const seaSegs = (w, len) => [Math.max(1, Math.ceil(w / 2.5)), Math.max(1, Math.ceil(len / 2.5))];
 
 function buildSea() {
   const nrm = tx(texWaterNrm(), { wrap: THREE.RepeatWrapping, repeat: [34, 34], srgb: false, aniso: 8 });
@@ -3511,12 +3909,20 @@ function buildSea() {
         '  vec3 mapN = texture2D( normalMap, vUv + vec2(uT*0.0072, -uT*0.0051) ).xyz * 2.0 - 1.0;\n' +
         '  vec3 mapB = texture2D( normalMap, vUv * 0.29 + vec2(-uT*0.0026, uT*0.0038) ).xyz * 2.0 - 1.0;\n' +
         '  mapN = normalize( vec3( mapN.xy + mapB.xy * 0.85, mapN.z * mapB.z + 0.02 ) );\n' +
-        '  mapN.xy *= normalScale;\n' +
+        /* Specular aliasing. Past a few tens of metres a pixel covers whole
+           facets of chop, and a near-mirror lit by point lights turns that into
+           pixels that fire on one frame and die on the next — sparkle that
+           crawls as the camera moves. Far water is read as a smoother, rougher
+           sheet instead, and any pixel whose normal is changing fast across
+           the screen gives up some of its gloss. */
+        '  float seaFar = smoothstep(16.0, 140.0, length(vViewPosition));\n' +
+        '  mapN.xy *= normalScale * mix(1.0, 0.42, seaFar);\n' +
         '  #ifdef USE_TANGENT\n' +
         '    normal = normalize( vTBN * mapN );\n' +
         '  #else\n' +
         '    normal = perturbNormal2Arb( - vViewPosition, normal, mapN, faceDirection );\n' +
-        '  #endif\n');
+        '  #endif\n' +
+        '  roughnessFactor = min(1.0, roughnessFactor + length(fwidth(normal)) * 0.55 + seaFar * 0.10);\n');
   };
   const SEG = LOW ? 110 : 190;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520, SEG, SEG), mat);
@@ -3566,10 +3972,14 @@ function buildMoonPath() {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     vertexShader:
       'attribute float aSeed; attribute float aSz; uniform float uT; uniform float uPx;\n' +
+      SEA_GLSL + '\n' +
       'varying float vA;\n' +
       'void main(){ vec3 p = position;\n' +
       ' p.x += sin(uT*0.5 + aSeed*31.0)*0.7;\n' +
       ' p.z += cos(uT*0.4 + aSeed*17.0)*0.5;\n' +
+      /* on the water, not at a fixed height that the crests roll over */
+      ' vec4 wq = modelMatrix * vec4(p, 1.0);\n' +
+      ' p.y = 0.07 + wv(vec2(wq.x, -wq.z));\n' +
       /* two rates that do not divide into each other, so the band never comes
          back round inside the time anyone looks at it */
       ' float w = sin(uT*(1.1+aSeed*2.6) + aSeed*44.0)*0.5+0.5;\n' +
@@ -3591,11 +4001,14 @@ function buildMoonPath() {
    the surface. Cheap, and the only reflection in the scene that is authored
    rather than shaded. */
 function glint(x, z, w, len, inner, mid, opacity, y) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len),
-    new THREE.MeshBasicMaterial({ map: tx(texGlow(inner, mid)), transparent: true,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: opacity }));
+  const wet = y === undefined || y < .5;       /* on the water, not on the stone */
+  const sg = wet ? seaSegs(w, len) : [1, 1];
+  const mat = new THREE.MeshBasicMaterial({ map: tx(texGlow(inner, mid)), transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: opacity });
+  if (wet) rideSea(mat);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len, sg[0], sg[1]), mat);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(x, y === undefined ? .04 : y, z);
+  m.position.set(x, y === undefined ? .05 : y, z);
   m.renderOrder = 5;
   scene.add(m);
   WORLD.glints = WORLD.glints || [];
@@ -3609,11 +4022,14 @@ function glint(x, z, w, len, inner, mid, opacity, y) {
    an unshaded waterline is what makes a boat look like a decal on a pond.
    Normal blending, near-black, soft-edged. */
 function pool(x, z, w, len, opacity, y) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len),
-    new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(3,4,12,.92)', 'rgba(4,5,14,.55)')),
-      transparent: true, depthWrite: false, fog: true, opacity: opacity }));
+  const wet = y === undefined || y < .5;
+  const sg = wet ? seaSegs(w, len) : [1, 1];
+  const mat = new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(3,4,12,.92)', 'rgba(4,5,14,.55)')),
+    transparent: true, depthWrite: false, fog: true, opacity: opacity });
+  if (wet) rideSea(mat);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len, sg[0], sg[1]), mat);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(x, y === undefined ? .03 : y, z);
+  m.position.set(x, y === undefined ? .035 : y, z);
   m.renderOrder = 4;                       /* under every glint, over the sea */
   scene.add(m);
   return m;
@@ -4636,7 +5052,11 @@ function buildBoat(x, z, head, scale, seed, o) {
   g.rotation.y = head;
   g.scale.setScalar(scale);
   scene.add(g);
-  BOATS.push({ g: g, x: x, z: z, head: head, free: free, roll: .5 + rnd() * .6, ph: rnd() * TAU });
+  /* where she is sampled: most of the way to bow and stern, and out to the
+     bilge on either side — the water under a seven-metre hull is not the
+     water under her middle */
+  BOATS.push({ g: g, x: x, z: z, head: head, free: free, roll: .80 + rnd() * .22, ph: rnd() * TAU,
+    hl: L * .5 * scale * .80, hb: B * .5 * scale * .88, y: null, p: 0, r: 0 });
 
   /* the mooring: a line from the bow to whichever mole she is tied against,
      hanging in its own catenary because a rope drawn straight is a wire */
@@ -5225,9 +5645,9 @@ function buildAtmosphere() {
   const ringTex = tx(ringC);
   WORLD.ripples = [];
   for (let i = 0; i < (LOW ? 7 : 16); i++) {
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, blending: THREE.AdditiveBlending,
-        depthWrite: false, fog: true, opacity: 0 }));
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 2, 2),
+      rideSea(new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, blending: THREE.AdditiveBlending,
+        depthWrite: false, fog: true, opacity: 0 })));
     r.rotation.x = -Math.PI / 2; r.renderOrder = 7;
     r.userData = { t: rnd() * 4, x: (rnd() - .5) * 26, z: -30 + rnd() * 32, sp: .5 + rnd() * .5 };
     scene.add(r); WORLD.ripples.push(r);
@@ -5524,7 +5944,10 @@ function initPost() {
      is doing more for the image than two samples of edge coverage, and the
      blur hides most of what MSAA was buying anyway. */
   POST.scene = new THREE.WebGLRenderTarget(w, h,
-    Object.assign({}, O, { depthBuffer: true, samples: (LOW || WANT_DOF) ? 0 : 2 }));
+    /* four samples where the frame is not already dense: thin rigging, cords and
+       mooring lines are sub-pixel, and at two samples they crawl as the camera
+       moves */
+    Object.assign({}, O, { depthBuffer: true, samples: (LOW || WANT_DOF) ? 0 : ((devicePixelRatio || 1) > 1.5 ? 2 : 4) }));
   if (WANT_DOF) {
     POST.depth = new THREE.DepthTexture(w, h);
     POST.depth.type = THREE.UnsignedShortType;
@@ -5545,6 +5968,10 @@ function initPost() {
       'uniform sampler2D tS; uniform float uThr; uniform float uKnee; varying vec2 vUv;\n' +
       'void main(){ vec3 c = texture2D(tS, vUv).rgb;\n' +
       ' float l = dot(c, vec3(0.2126,0.7152,0.0722));\n' +
+      /* a single over-bright pixel — a glint off the chop, a lamp seen edge on
+         — would otherwise bloom on the frame it appears and vanish on the
+         next: clamp what any one pixel can feed the glow */
+      ' c *= min(1.0, 7.0 / max(l, 1e-4)); l = min(l, 7.0);\n' +
       ' float k = smoothstep(uThr, uThr+uKnee, l);\n' +
       ' gl_FragColor = vec4(c*k, 1.0); }'
   });
@@ -5566,7 +5993,7 @@ function initPost() {
       tDof: { value: null }, tDepth: { value: null }, uZ: { value: 0 },
       uFocus: { value: 40 }, uRange: { value: 34 }, uDof: { value: WANT_DOF ? 1 : 0 },
       uCamN: { value: .35 }, uCamF: { value: 320 },
-      uT: { value: 0 }, uBloom: { value: .38 }, uCA: { value: .32 }, uGrain: { value: .016 },
+      uT: { value: 0 }, uBloom: { value: .38 }, uCA: { value: .32 }, uGrain: { value: .011 },
       uVig: { value: .58 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 }
     },
     vertexShader: QUAD_VS,
@@ -5607,10 +6034,15 @@ function initPost() {
       ' c = mix(c, c*vec3(1.045,0.988,0.972), smoothstep(0.50,1.0,l)*0.30);\n' + /* lamp-warm highs */
       ' float v = smoothstep(1.22, 0.26, length(d*vec2(1.0,0.94))*1.42);\n' +
       ' c *= mix(1.0, v, uVig);\n' +
-      ' float g = fract(sin(dot(vUv*uRes + uT*137.0, vec2(12.9898,78.233)))*43758.5453);\n' +
-      ' c += (g-0.5)*uGrain;\n' +
       ' c *= uFade;\n' +
       ' vec3 e = pow(max(c,0.0), vec3(1.0/2.2));\n' +
+      /* Grain goes on after the encode. Added in linear light, the same noise
+         is multiplied many times over by the gamma curve in the near-black, so
+         the night sky — most of this frame — boiled with coarse grain that
+         changed every frame. Here it is an even, faint dither: enough to break
+         the banding in the sky gradient and no more. */
+      ' float g = fract(sin(dot(vUv*uRes + uT*137.0, vec2(12.9898,78.233)))*43758.5453);\n' +
+      ' e += (g-0.5)*uGrain;\n' +
       /* A touch of contrast, applied after the encode rather than before it:
          in linear the same curve mostly crushes the shadows, and this frame is
          nearly all shadow. Pivoted low, at 0.30, so it deepens the night
@@ -6442,6 +6874,9 @@ function resize() {
   renderer.setSize(w, h, true);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (WORLD.uNear) WORLD.uNear.value.set(3.5, w / h < 1 ? 17 : 10);
+  const prx = renderer.getPixelRatio();
+  if (WORLD.starU) WORLD.starU.uPx.value = prx;
+  if (WORLD.shoreU) WORLD.shoreU.uPx.value = prx;
   const pw = renderer.domElement.width, ph = renderer.domElement.height;
   if (WANT_POST && POST.scene) {
     POST.scene.setSize(pw, ph);
@@ -6481,6 +6916,12 @@ function updateWorld(dt) {
   /* the chop crawling over the swell is scrolled inside the water's own
      fragment shader now, at two scales — nothing left to drive from here */
 
+  /* the star field is at infinity: it travels with the lens */
+  if (WORLD.stars) {
+    WORLD.stars.position.copy(camera.position);
+    if (WORLD.moon) WORLD.starU.uMoonDir.value.subVectors(WORLD.moon.position, camera.position).normalize();
+  }
+
   /* every glow in the harbour is a quad, and a quad has to be turned */
   if (WORLD.bb) for (let i = 0; i < WORLD.bb.length; i++) WORLD.bb[i].quaternion.copy(camera.quaternion);
 
@@ -6505,12 +6946,28 @@ function updateWorld(dt) {
      the same formula that displaces the surface — anything else and a moored
      boat drifts out of phase with the water under it, which is the single
      most obvious mistake a harbour can make. */
+  /* The slopes are read along each boat's own keel and beam. They used to be
+     read along the world axes, which is right only for a boat whose bow points
+     down the channel: the three moored the other way round pitched *into*
+     every wave — bow down as the water rose under it — and rolled against the
+     swell, which is exactly what a boat going down looks like. She sits on
+     the mean of the water under her, and answers it a little late, because a
+     loaded hull has weight. */
   for (let i = 0; i < BOATS.length; i++) {
     const b = BOATS[i];
-    b.g.position.y = b.free + wavesAt(b.x, b.z, clock) * .92;
-    const roll = (wavesAt(b.x + 1.4, b.z, clock) - wavesAt(b.x - 1.4, b.z, clock)) * .42 * b.roll;
-    const pitch = -(wavesAt(b.x, b.z + 2.6, clock) - wavesAt(b.x, b.z - 2.6, clock)) * .16;
-    b.g.rotation.set(pitch, b.head, roll);
+    const fx = Math.sin(b.head), fz = Math.cos(b.head);        /* toward her bow    */
+    const rx = Math.cos(b.head), rz = -Math.sin(b.head);       /* toward starboard  */
+    const hc = wavesAt(b.x, b.z, clock);
+    const hB = wavesAt(b.x + fx * b.hl, b.z + fz * b.hl, clock), hS = wavesAt(b.x - fx * b.hl, b.z - fz * b.hl, clock);
+    const hR = wavesAt(b.x + rx * b.hb, b.z + rz * b.hb, clock), hL = wavesAt(b.x - rx * b.hb, b.z - rz * b.hb, clock);
+    const y = b.free + hc * .40 + (hB + hS + hR + hL) * .15;
+    const pitch = -Math.atan2(hB - hS, 2 * b.hl) * .92;        /* bow up as the water rises under it */
+    const roll = Math.atan2(hR - hL, 2 * b.hb) * b.roll;
+    if (b.y === null) { b.y = y; b.p = pitch; b.r = roll; }
+    b.y = damp(b.y, y, 5.0, dt); b.p = damp(b.p, pitch, 3.6, dt); b.r = damp(b.r, roll, 3.0, dt);
+    b.g.position.y = b.y;
+    /* and she swings a little on her line, as a moored boat does */
+    b.g.rotation.set(b.p, b.head + Math.sin(clock * .17 + b.ph) * .018, b.r);
   }
 
   /* the painted reflections breathe with whatever is casting them */
@@ -6601,10 +7058,20 @@ function frame(now) {
 
   if (!still && !PERF.locked && clock > 2.2) {
     PERF.acc += raw; PERF.n++;      /* … but the governor reads the truth */
-    if (PERF.n >= 40 || PERF.acc > .9) {
+    if (PERF.n >= 60 || PERF.acc > 1.2) {
       const avg = PERF.acc / PERF.n; PERF.acc = 0; PERF.n = 0;
-      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
-      else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }
+      /* With hysteresis. It steps down at once, steps back up only after three
+         long windows of real headroom, and a step up that has to be taken back
+         ends the search where it is. Without that it hunted between two sizes
+         on any machine near the line, and the whole frame pumped from sharp to
+         soft every second or so — flicker, of the worst kind. */
+      if (avg > .0230 && PERF.scale > .55) {
+        PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .70 : .88));
+        if (PERF.dir > 0) PERF.locked = true;
+        PERF.dir = -1; PERF.good = 0; resize();
+      } else if (avg < .0125 && PERF.scale < 1) {
+        if (++PERF.good >= 3) { PERF.scale = Math.min(1, PERF.scale + .10); PERF.dir = 1; PERF.good = 0; resize(); }
+      } else PERF.good = 0;
     }
   }
   RIG.prog = progressFor(scrollY);
@@ -6633,7 +7100,7 @@ function queue() { TIMER ? setTimeout(() => frame(performance.now()), 16) : requ
 const JOBS = [
   ['Reading the type', () => document.fonts && document.fonts.load('600 320px Wordmark')],
   ['Charting the harbour', () => { initGL(); WORLD.uT = { value: 0 }; WORLD.uNear = { value: new THREE.Vector2(3.5, 10) }; buildRig(); buildLights(); }],
-  ['Hanging the sky', () => { buildEnv(); buildSky(); buildMoon(); }],
+  ['Hanging the sky', () => { buildEnv(); buildMoon(); buildSky(); }],   /* the cloud is lit from the moon */
   ['Letting in the tide', () => buildSea()],
   ['Cutting the stone', () => buildQuay()],
   ['Setting the gate', () => buildTorii()],
