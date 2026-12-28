@@ -8,6 +8,10 @@
 <meta name="author" content="B. Neeraj Kumar">
 <meta name="theme-color" content="#070912">
 <meta name="color-scheme" content="dark">
+<!-- a visitor who picked the morning gets it from the first paint -->
+<script>
+  try { var q = new URLSearchParams(location.search).get('time'); if ((q || localStorage.getItem('minato:time')) === 'day') document.documentElement.dataset.time = 'day'; } catch (e) { /* private mode */ }
+</script>
 <link rel="canonical" href="https://www.neerajkumar.dev/">
 
 <!-- social sharing: these need absolute URLs, so they name the production host -->
@@ -63,6 +67,25 @@
   --ease:cubic-bezier(.22,.61,.36,1);
   --ease-out:cubic-bezier(.16,1,.3,1);
   --ease-io:cubic-bezier(.65,0,.35,1);
+  /* the same colours as bare numbers, for everything that is see-through */
+  --c-bone:228,232,244; --c-scrim:5,7,15; --c-halo:4,6,14; --c-panel:7,9,18; --c-sheet:9,12,24; --c-raise:10,13,26; --c-card:8,11,22;
+  --c-edge:4,5,12; --c-veil:3,4,10; --c-node:12,16,32; --c-guard:14,18,36; --c-db:16,14,40; --c-wire:169,178,200;
+  --c-violet:143,123,240; --c-amber:255,178,87; --c-sakura:240,160,198; --c-verm:226,64,44;
+  --bone-hi:#fff; --plate:#080b16; --bar:#090c18; --sel:#10121e; --bad:#ffb4a8; --good:#9fe3c2;
+  /* the greys the reading is set in, lightest first */
+  --t1:#c6cddf; --t2:#b8c0d4; --t3:#b2bacd; --t4:#aab3c9; --t5:#a6afc6; --t6:#a2abc2; --t7:#9ba4bb; --t8:#949db4; --t9:#939cb2; --t10:#8f98ae; --t11:#8a93aa; --t12:#7d869c; --t13:#9aa3ba;
+}
+/* Early morning. The same page with its ink and its paper changed over: dark
+   text, pale panels, and every accent taken down until it reads on them. */
+html[data-time="day"]{
+  --ink:#f3f6f6; --ink-2:#e6ecee; --bone:#131b2a; --bone-dim:#2c384b; --muted:#3b475d;
+  --line:rgba(19,27,42,.24); --line-soft:rgba(19,27,42,.14);
+  --vermilion:#b92d1b; --sakura:#7d1546; --violet:#5140b8; --amber:#8a4b00;
+  --c-bone:19,27,42; --c-scrim:243,247,248; --c-halo:246,249,250; --c-panel:246,249,249; --c-sheet:248,250,250; --c-raise:255,255,255; --c-card:248,250,250;
+  --c-edge:255,255,255; --c-veil:28,44,58; --c-node:255,255,255; --c-guard:255,255,255; --c-db:240,238,252; --c-wire:52,64,84;
+  --c-violet:81,64,184; --c-amber:176,98,0; --c-sakura:176,44,108; --c-verm:196,52,32;
+  --bone-hi:#000; --plate:#f0f4f5; --bar:#f4f7f7; --sel:#fff; --bad:#a3200f; --good:#0f6b43;
+  --t1:#1e293a; --t2:#243043; --t3:#29364a; --t4:#2a374a; --t5:#2d394c; --t6:#2f3b4f; --t7:#2c384b; --t8:#334055; --t9:#364257; --t10:#3a465b; --t11:#3a465b; --t12:#434f64; --t13:#364257;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; scrollbar-gutter:stable; }
@@ -83,7 +106,7 @@ body{
   overflow-x:hidden;
 }
 body.is-locked{ overflow:hidden; height:100vh; }
-::selection{ background:var(--sakura); color:#10121e; }
+::selection{ background:var(--sakura); color:var(--sel); }
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -91,7 +114,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ============================================================= layers */
 #gl{
   position:fixed; inset:0; width:100%; height:100%;
-  display:block; z-index:0; background:#070912;
+  display:block; z-index:0; background:var(--ink);
 }
 #grain{
   position:fixed; inset:-1px; z-index:60; pointer-events:none;
@@ -100,25 +123,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 #vignette{
   position:fixed; inset:0; z-index:55; pointer-events:none;
-  background:radial-gradient(132% 102% at 50% 44%, transparent 56%, rgba(4,5,12,.28) 100%);
+  background:radial-gradient(132% 102% at 50% 44%, transparent 56%, rgba(var(--c-edge),.28) 100%);
 }
 .page{ position:relative; z-index:10; }
 
 /* ============================================================= type */
 .eyebrow{
   font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase;
-  color:var(--bone-dim); text-shadow:0 1px 16px rgba(4,6,14,.9);
+  color:var(--bone-dim); text-shadow:0 1px 16px rgba(var(--c-halo),.9);
 }
 .jp{ font-family:'NotoJP','Onest',sans-serif; font-weight:400; }
 h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .display{
   text-transform:uppercase; line-height:1.055; letter-spacing:-.012em;
-  font-weight:400; text-shadow:0 2px 34px rgba(4,6,14,.74);
+  font-weight:400; text-shadow:0 2px 34px rgba(var(--c-halo),.74);
 }
 .h-hero{ font-size:clamp(26px,3.05vw,46px); }
 .h-sec{ font-size:clamp(30px,4.0vw,60px); }
-.body-lg{ font-size:clamp(14px,1.02vw,17px); line-height:1.72; color:#b8c0d4; font-weight:300; text-shadow:0 1px 20px rgba(4,6,14,.9); }
-.body{ font-size:14px; line-height:1.68; color:#9ba4bb; font-weight:300; text-shadow:0 1px 18px rgba(4,6,14,.88); }
+.body-lg{ font-size:clamp(14px,1.02vw,17px); line-height:1.72; color:var(--t2); font-weight:300; text-shadow:0 1px 20px rgba(var(--c-halo),.9); }
+.body{ font-size:14px; line-height:1.68; color:var(--t7); font-weight:300; text-shadow:0 1px 18px rgba(var(--c-halo),.88); }
 .num{ font-size:clamp(26px,2.5vw,36px); font-weight:300; letter-spacing:-.02em; color:var(--bone); font-variant-numeric:tabular-nums; }
 
 /* ============================================================= reveal */
@@ -143,7 +166,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 /* Solid, and above everything the page owns — nav, rail, drawers, cursor —
    so nothing can show through it while the harbour is being built. */
 #pre{
-  position:fixed; inset:0; z-index:200; background:#070912; opacity:1;
+  position:fixed; inset:0; z-index:200; background:var(--ink); opacity:1;
   display:flex; align-items:center; justify-content:center;
   transition:opacity .8s var(--ease), visibility .8s;
 }
@@ -155,7 +178,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .pre-mark{ margin:0 auto 26px; width:46px; height:46px; opacity:.92; }
 .pre-mark svg{ width:100%; height:100%; display:block; }
 .pre-jp{ font-size:12px; letter-spacing:.5em; color:var(--bone-dim); margin-bottom:20px; }
-.pre-bar{ position:relative; height:1px; background:rgba(228,232,244,.14); overflow:hidden; }
+.pre-bar{ position:relative; height:1px; background:rgba(var(--c-bone),.14); overflow:hidden; }
 .pre-bar i{ position:absolute; inset:0 100% 0 0; background:var(--bone); transition:right .35s linear; }
 .pre-meta{ display:flex; justify-content:space-between; margin-top:12px;
   font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
@@ -177,7 +200,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
    gradient instead of being guillotined by the bar's bottom edge. */
 .nav::before{
   content:''; position:absolute; left:0; right:0; top:0; bottom:-30px; z-index:-1; pointer-events:none;
-  background:linear-gradient(rgba(7,9,18,.70), rgba(7,9,18,.58) 62%, rgba(7,9,18,0));
+  background:linear-gradient(rgba(var(--c-panel),.70), rgba(var(--c-panel),.58) 62%, rgba(var(--c-panel),0));
   backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
   -webkit-mask-image:linear-gradient(#000 58%, transparent);
           mask-image:linear-gradient(#000 58%, transparent);
@@ -209,7 +232,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   transition:background .4s var(--ease), color .4s, border-color .4s;
 }
 .nav-cv svg{ width:12px; height:12px; }
-.nav-cv:hover{ background:var(--bone); color:#070912; border-color:var(--bone); }
+.nav-cv:hover{ background:var(--bone); color:var(--ink); border-color:var(--bone); }
 /* pause / resume the harbour */
 .nav-motion{
   position:relative; flex:0 0 auto; width:34px; height:34px; border-radius:50%;
@@ -218,12 +241,23 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 }
 .nav-motion::before{ content:''; position:absolute; inset:-5px; }   /* 44px of tap target */
 .nav-motion svg{ width:12px; height:12px; grid-area:1/1; }
-.nav-motion:hover{ color:var(--bone); border-color:rgba(228,232,244,.42); }
-.nav-motion[aria-pressed="true"]{ color:var(--amber); border-color:rgba(255,178,87,.45); }
+.nav-motion:hover{ color:var(--bone); border-color:rgba(var(--c-bone),.42); }
+.nav-motion[aria-pressed="true"]:not([data-time-toggle]){ color:var(--amber); border-color:rgba(var(--c-amber),.45); }
+/* night and morning, on the same button: it shows the one it would bring */
+.nav-time{ margin-right:-6px; }
+.nav-time svg{ width:15px; height:15px; }
+.ic-moon{ display:none; }
+[data-time="day"] .ic-moon{ display:block; }
+[data-time="day"] .ic-sun{ display:none; }
+.nav-time[aria-busy]::after{ content:''; position:absolute; inset:-1px; border-radius:50%; border:1px solid transparent; border-top-color:var(--amber); animation:turn .9s linear infinite; }
+@keyframes turn{ to{ transform:rotate(1turn); } }
+/* the change of hour is one cross-fade over the whole page */
+::view-transition{ pointer-events:none; }
+::view-transition-old(root), ::view-transition-new(root){ animation-duration:.8s; animation-timing-function:var(--ease-io); }
 .ic-play{ display:none; }
 [aria-pressed="true"] .ic-play{ display:block; }
 [aria-pressed="true"] .ic-pause{ display:none; }
-.no-webgl .nav-motion, .no-webgl .dgroup--motion{ display:none; }
+.no-webgl .nav-motion:not(.nav-time), .no-webgl .switch[data-motion-toggle]{ display:none; }
 .no-webgl .peek{ pointer-events:none; }
 .nav-burger{ width:44px; height:44px; margin-right:-9px; position:relative; flex:0 0 auto; }
 .nav-burger i{ position:absolute; right:9px; height:1.5px; background:var(--bone); transition:width .45s var(--ease-out), transform .45s var(--ease-out); }
@@ -235,14 +269,14 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 /* ============================================================= hero */
 .hero{ position:relative; min-height:100svh; padding:0 var(--pad); display:flex; flex-direction:column; }
 .hero::before{ content:''; position:absolute; left:0; right:0; top:0; height:46%; pointer-events:none;
-  background:linear-gradient(rgba(5,7,15,.58), rgba(5,7,15,.22) 46%, transparent); }
+  background:linear-gradient(rgba(var(--c-scrim),.58), rgba(var(--c-scrim),.22) 46%, transparent); }
 /* Tightened so the whole hero — copy, actions and all four numbered chips —
    lands above the fold at 1280–1440 × 900 with room to spare. */
 .hero-top{ padding-top:calc(var(--nav-h) + clamp(4px,1.6vh,22px)); max-width:min(560px,46vw); position:relative; z-index:2; }
 .hero-top .eyebrow{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
 .hero-top .eyebrow .dot{ width:5px; height:5px; border-radius:50%; background:var(--sakura); box-shadow:0 0 10px var(--sakura); }
 .hero h1{ margin-bottom:16px; }
-.hero-sub{ max-width:350px; text-shadow:0 1px 26px rgba(4,6,14,.95); }
+.hero-sub{ max-width:350px; text-shadow:0 1px 26px rgba(var(--c-halo),.95); }
 .hero-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
 .hero-spacer{ flex:1 1 auto; min-height:clamp(36px,9vh,130px); }
 .hero-foot{ padding-bottom:clamp(18px,3.2vh,34px); position:relative; z-index:2; }
@@ -260,9 +294,9 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .chip .tx{ min-width:0; padding-top:3px; }
 .chip b{ display:block; font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
   color:var(--bone-dim); margin-bottom:6px; transition:color .4s;
-  text-shadow:0 1px 16px rgba(4,6,14,.9); }
-.chip p{ margin:0; font-size:11px; line-height:1.5; color:#aab3c9; max-width:22ch;
-  text-shadow:0 1px 14px rgba(4,6,14,.95), 0 0 3px rgba(4,6,14,.7);
+  text-shadow:0 1px 16px rgba(var(--c-halo),.9); }
+.chip p{ margin:0; font-size:11px; line-height:1.5; color:var(--t4); max-width:22ch;
+  text-shadow:0 1px 14px rgba(var(--c-halo),.95), 0 0 3px rgba(var(--c-halo),.7);
   transition:color .4s; }
 .chip:hover .num{ color:var(--amber); transform:translate3d(0,-2px,0); }
 .chip:hover b{ color:var(--bone); }
@@ -279,10 +313,10 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 }
 .peek-fr{ position:relative; display:block; aspect-ratio:16/10; overflow:hidden;
   background:transparent;
-  outline:1px solid rgba(228,232,244,.16); outline-offset:-1px;
+  outline:1px solid rgba(var(--c-bone),.16); outline-offset:-1px;
   box-shadow:0 34px 70px -30px rgba(0,0,0,.9); transition:outline-color .5s; }
 .peek:hover{ transform:translate3d(0,-5px,0); }
-.peek:hover .peek-fr, .peek:focus-visible .peek-fr{ outline-color:rgba(228,232,244,.42); }
+.peek:hover .peek-fr, .peek:focus-visible .peek-fr{ outline-color:rgba(var(--c-bone),.42); }
 .peek:focus-visible{ outline:none; }
 /* the still is only ever shown when there is no live view to punch through
    to — anything painted in the frame otherwise sits over the harbour */
@@ -310,7 +344,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   position:absolute; z-index:2; right:var(--pad); top:50%; transform:translateY(-50%);
   display:flex; flex-direction:column; align-items:center; gap:14px; pointer-events:none;
 }
-.hero-side .v{ writing-mode:vertical-rl; font-size:13px; letter-spacing:.62em; color:rgba(228,232,244,.5); }
+.hero-side .v{ writing-mode:vertical-rl; font-size:13px; letter-spacing:.62em; color:rgba(var(--c-bone),.5); }
 @keyframes cue{ 0%{transform:scaleX(0)} 42%{transform:scaleX(1)} 100%{transform:scaleX(1) translateX(100%)} }
 
 /* ============================================================= sections */
@@ -325,18 +359,18 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
    screenful of scene above the chapter it belongs to. */
 .sec::before{
   content:''; position:absolute; inset:-22% -4%; z-index:-1; pointer-events:none;
-  background:radial-gradient(104% 58% at 28% 50%, rgba(5,7,15,.66), rgba(5,7,15,.42) 44%, rgba(5,7,15,.10) 76%, rgba(5,7,15,0));
+  background:radial-gradient(104% 58% at 28% 50%, rgba(var(--c-scrim),.66), rgba(var(--c-scrim),.42) 44%, rgba(var(--c-scrim),.10) 76%, rgba(var(--c-scrim),0));
   -webkit-mask-image:linear-gradient(transparent, #000 44%);
           mask-image:linear-gradient(transparent, #000 44%);
 }
 /* The projects chapter is three live windows and one line of running head, so
    its scrim is the lightest on the page: the cards are transparent to the
    harbour behind them and every point of wash here is a point off them. */
-#projects::before{ background:radial-gradient(108% 64% at 50% 50%, rgba(5,7,15,.30), rgba(5,7,15,.16) 50%, rgba(5,7,15,0)); }
-#contact::before{ background:radial-gradient(86% 60% at 50% 46%, rgba(5,7,15,.14), rgba(5,7,15,.48) 58%, rgba(5,7,15,.78) 84%, rgba(5,7,15,0)); }
+#projects::before{ background:radial-gradient(108% 64% at 50% 50%, rgba(var(--c-scrim),.30), rgba(var(--c-scrim),.16) 50%, rgba(var(--c-scrim),0)); }
+#contact::before{ background:radial-gradient(86% 60% at 50% 46%, rgba(var(--c-scrim),.14), rgba(var(--c-scrim),.48) 58%, rgba(var(--c-scrim),.78) 84%, rgba(var(--c-scrim),0)); }
 .foot::before{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(rgba(5,7,15,.42), rgba(5,7,15,.88) 42%, rgba(5,7,15,.96));
+  background:linear-gradient(rgba(var(--c-scrim),.42), rgba(var(--c-scrim),.88) 42%, rgba(var(--c-scrim),.96));
 }
 .sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:clamp(30px,5vh,66px); }
 .sec-head .k{ font-size:10px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
@@ -347,7 +381,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .gate-grid{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:clamp(28px,5vw,90px); align-items:start; }
 .gate-grid h2{ max-width:11ch; }
 .gate-copy{ padding-top:6px; }
-.gate-copy .lead{ font-size:clamp(15px,1.16vw,19px); line-height:1.66; color:#c6cddf; text-shadow:0 1px 20px rgba(4,6,14,.9); }
+.gate-copy .lead{ font-size:clamp(15px,1.16vw,19px); line-height:1.66; color:var(--t1); text-shadow:0 1px 20px rgba(var(--c-halo),.9); }
 .gate-copy .lead + p{ margin-top:20px; }
 .arrowlink{ display:inline-flex; align-items:center; gap:12px; margin-top:34px;
   font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone); }
@@ -356,7 +390,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .arrowlink .ar svg{ width:13px; height:13px; transition:transform .5s var(--ease-out); }
 .arrowlink:hover .ar{ background:var(--bone); border-color:var(--bone); }
 .arrowlink:hover .ar svg{ transform:translate3d(2px,-2px,0); }
-.arrowlink:hover .ar svg path{ stroke:#070912; }
+.arrowlink:hover .ar svg path{ stroke:var(--ink); }
 .gate-stats{ display:flex; gap:clamp(24px,4vw,62px); margin-top:clamp(46px,8vh,96px); border-top:1px solid var(--line-soft); padding-top:24px; }
 .gate-stats div b{ display:block; font-size:clamp(22px,2.1vw,32px); font-weight:300; letter-spacing:-.02em; }
 .gate-stats div span{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
@@ -372,20 +406,20 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .cards{ display:grid; gap:14px; }
 .card{
   position:relative; display:flex; flex-direction:column; min-width:0;
-  background:rgba(8,11,22,.86); border:1px solid var(--line-soft);
+  background:rgba(var(--c-card),.86); border:1px solid var(--line-soft);
   transition:border-color .5s var(--ease), background .5s var(--ease);
 }
-.card:hover{ border-color:rgba(228,232,244,.26); background:rgba(10,13,26,.9); }
-.card:focus-within{ border-color:rgba(240,160,198,.42); }
+.card:hover{ border-color:rgba(var(--c-bone),.26); background:rgba(var(--c-raise),.9); }
+.card:focus-within{ border-color:rgba(var(--c-sakura),.42); }
 .card-fr{
   position:relative; flex:1 1 auto; min-height:190px; overflow:hidden;
   border-bottom:1px solid var(--line-soft);
   background:
-    radial-gradient(120% 90% at 18% 0%, rgba(143,123,240,.10), transparent 60%),
-    radial-gradient(90% 80% at 100% 100%, rgba(226,64,44,.06), transparent 62%),
-    linear-gradient(rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(90deg, rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
-    #080b16;
+    radial-gradient(120% 90% at 18% 0%, rgba(var(--c-violet),.10), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, rgba(var(--c-verm),.06), transparent 62%),
+    linear-gradient(rgba(var(--c-bone),.03) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, rgba(var(--c-bone),.03) 1px, transparent 1px) 0 0/22px 22px,
+    var(--plate);
 }
 .card-fr .viz{ position:absolute; inset:14px 16px; width:calc(100% - 32px); height:calc(100% - 28px); }
 .card-body{ display:flex; flex-direction:column; gap:12px; padding:18px clamp(16px,1.6vw,24px) 18px; }
@@ -397,15 +431,15 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
    and under the View Code link, so one card is one button and one link */
 .card-open::after{ content:''; position:absolute; inset:0; z-index:1; }
 .card-open:focus-visible{ outline:none; }
-.card-sum{ margin:0; font-size:13px; line-height:1.62; color:#a2abc2; max-width:62ch; }
+.card-sum{ margin:0; font-size:13px; line-height:1.62; color:var(--t6); max-width:62ch; }
 .card-acts{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:4px; }
 .vc{
   position:relative; z-index:2; display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 16px;
-  border:1px solid var(--line); border-radius:100px; background:rgba(7,9,18,.4);
+  border:1px solid var(--line); border-radius:100px; background:rgba(var(--c-panel),.4);
   font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
   transition:background .4s var(--ease), color .4s, border-color .4s;
 }
-.vc:hover, .vc:focus-visible{ background:var(--bone); color:#070912; border-color:var(--bone); }
+.vc:hover, .vc:focus-visible{ background:var(--bone); color:var(--ink); border-color:var(--bone); }
 .more{ display:inline-flex; align-items:center; gap:8px; font-size:10px; letter-spacing:.2em; text-transform:uppercase;
   color:var(--muted); transition:color .4s, gap .5s var(--ease-out); }
 .more::after{ content:''; width:18px; height:1px; background:currentColor; }
@@ -430,28 +464,28 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
    the guards a request has to pass, violet for data at rest, amber for
    anything live or paid. */
 .viz{ display:block; overflow:visible; font-family:'Onest',system-ui,sans-serif; }
-.viz text{ fill:#a9b2c8; font-size:11px; font-weight:300; }
-.viz .vz-k{ font-size:8px; font-weight:500; letter-spacing:.22em; fill:#767f96; }
-.viz .vz-t{ font-size:14px; font-weight:400; fill:#e4e8f4; }
-.viz .vz-s{ font-size:11px; fill:#9aa3ba; }
+.viz text{ fill:var(--bone-dim); font-size:11px; font-weight:300; }
+.viz .vz-k{ font-size:8px; font-weight:500; letter-spacing:.22em; fill:var(--muted); }
+.viz .vz-t{ font-size:14px; font-weight:400; fill:var(--bone); }
+.viz .vz-s{ font-size:11px; fill:var(--t13); }
 .viz .vz-l{ font-size:9.5px; letter-spacing:.06em; }
-.viz .vz-e{ font-size:12px; font-weight:500; fill:#f0a0c6; letter-spacing:.03em; }
-.viz .vz-m{ fill:#e2402c; font-weight:500; }
-.viz .vz-amber{ fill:#ffb257; }
-.viz .vz-n{ fill:rgba(12,16,32,.94); stroke:rgba(228,232,244,.2); }
-.viz .vz-n--r{ stroke:rgba(255,178,87,.5); }
-.viz .vz-box{ fill:rgba(10,13,26,.6); stroke:rgba(228,232,244,.26); stroke-dasharray:2 3; }
-.viz .vz-p{ fill:rgba(14,18,36,.96); stroke:rgba(228,232,244,.22); }
-.viz .vz-p--v{ stroke:rgba(226,64,44,.72); }
-.viz .vz-p--s{ stroke:rgba(240,160,198,.66); }
-.viz .vz-p--i{ stroke:rgba(143,123,240,.72); }
-.viz .vz-db path, .viz .vz-db ellipse{ fill:rgba(16,14,40,.96); stroke:rgba(143,123,240,.72); }
-.viz .vz-f{ fill:none; stroke:rgba(169,178,200,.55); stroke-width:1.2; }
-.viz .vz-live{ stroke:#ffb257; stroke-dasharray:4 5; animation:vz-flow 1.4s linear infinite; }
-.viz .vz-ring{ fill:none; stroke:rgba(228,232,244,.16); }
-.viz .vz-ring--core{ fill:rgba(143,123,240,.08); stroke:rgba(143,123,240,.62); }
-.viz .vz-st{ fill:none; stroke:rgba(228,232,244,.3); }
-.viz .vz-st--ok{ stroke:rgba(255,178,87,.7); fill:rgba(255,178,87,.08); }
+.viz .vz-e{ font-size:12px; font-weight:500; fill:var(--sakura); letter-spacing:.03em; }
+.viz .vz-m{ fill:var(--vermilion); font-weight:500; }
+.viz .vz-amber{ fill:var(--amber); }
+.viz .vz-n{ fill:rgba(var(--c-node),.94); stroke:rgba(var(--c-bone),.2); }
+.viz .vz-n--r{ stroke:rgba(var(--c-amber),.5); }
+.viz .vz-box{ fill:rgba(var(--c-raise),.6); stroke:rgba(var(--c-bone),.26); stroke-dasharray:2 3; }
+.viz .vz-p{ fill:rgba(var(--c-guard),.96); stroke:rgba(var(--c-bone),.22); }
+.viz .vz-p--v{ stroke:rgba(var(--c-verm),.72); }
+.viz .vz-p--s{ stroke:rgba(var(--c-sakura),.66); }
+.viz .vz-p--i{ stroke:rgba(var(--c-violet),.72); }
+.viz .vz-db path, .viz .vz-db ellipse{ fill:rgba(var(--c-db),.96); stroke:rgba(var(--c-violet),.72); }
+.viz .vz-f{ fill:none; stroke:rgba(var(--c-wire),.55); stroke-width:1.2; }
+.viz .vz-live{ stroke:var(--amber); stroke-dasharray:4 5; animation:vz-flow 1.4s linear infinite; }
+.viz .vz-ring{ fill:none; stroke:rgba(var(--c-bone),.16); }
+.viz .vz-ring--core{ fill:rgba(var(--c-violet),.08); stroke:rgba(var(--c-violet),.62); }
+.viz .vz-st{ fill:none; stroke:rgba(var(--c-bone),.3); }
+.viz .vz-st--ok{ stroke:rgba(var(--c-amber),.7); fill:rgba(var(--c-amber),.08); }
 @keyframes vz-flow{ to{ stroke-dashoffset:-18; } }
 .motion-off .viz .vz-live{ animation:none; }
 
@@ -459,21 +493,21 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .btn{
   position:relative; display:inline-flex; align-items:center; justify-content:center; gap:10px;
   min-height:44px; padding:0 20px; border:1px solid var(--line); border-radius:100px;
-  background:rgba(7,9,18,.42); white-space:nowrap;
+  background:rgba(var(--c-panel),.42); white-space:nowrap;
   font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
   transition:background .4s var(--ease), color .4s, border-color .4s;
 }
 .btn svg{ width:12px; height:12px; flex:0 0 auto; }
-.btn:hover{ border-color:rgba(228,232,244,.55); background:rgba(228,232,244,.07); }
-.btn--solid{ background:var(--bone); border-color:var(--bone); color:#070912; }
-.btn--solid:hover{ background:#fff; border-color:#fff; }
+.btn:hover{ border-color:rgba(var(--c-bone),.55); background:rgba(var(--c-bone),.07); }
+.btn--solid{ background:var(--bone); border-color:var(--bone); color:var(--ink); }
+.btn--solid:hover{ background:var(--bone-hi); border-color:var(--bone-hi); }
 .pill{ display:inline-flex; align-items:center; gap:8px; font-size:9.5px; font-weight:500; letter-spacing:.2em;
   text-transform:uppercase; color:var(--bone-dim); }
-.pill i{ width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px rgba(255,178,87,.6); }
-.pill--wip i{ background:var(--sakura); box-shadow:0 0 8px rgba(240,160,198,.55); }
+.pill i{ width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px rgba(var(--c-amber),.6); }
+.pill--wip i{ background:var(--sakura); box-shadow:0 0 8px rgba(var(--c-sakura),.55); }
 .tags{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
 .tags li{ font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-dim);
-  padding:5px 9px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(228,232,244,.025); }
+  padding:5px 9px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(var(--c-bone),.025); }
 /* the availability light: the one green on the page, because "open" has to
    read at a glance and nothing in the harbour palette says it */
 .status{ display:inline-flex; align-items:center; gap:10px; margin:0; font-size:10.5px; font-weight:500;
@@ -495,14 +529,14 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
    would, right of the headline, never behind the eyebrow or the H1. */
 .no-webgl body{ background:
   radial-gradient(9vw 9vw at 71% 26%, rgba(255,236,206,.86), rgba(226,190,150,.36) 46%, transparent 70%),
-  radial-gradient(46vw 30vw at 62% 62%, rgba(143,123,240,.30), rgba(72,52,132,.14) 52%, transparent 76%),
-  radial-gradient(120% 84% at 50% 0%, rgba(196,126,178,.20), transparent 62%), #070912;
+  radial-gradient(46vw 30vw at 62% 62%, rgba(var(--c-violet),.30), rgba(72,52,132,.14) 52%, transparent 76%),
+  radial-gradient(120% 84% at 50% 0%, rgba(196,126,178,.20), transparent 62%), var(--ink);
   background-attachment:fixed; }
 @media (max-width:820px){
   .no-webgl body{ background:
     radial-gradient(22vw 22vw at 76% 58%, rgba(255,236,206,.7), rgba(226,190,150,.26) 46%, transparent 70%),
-    radial-gradient(80vw 50vw at 50% 70%, rgba(143,123,240,.26), rgba(72,52,132,.12) 52%, transparent 76%),
-    radial-gradient(140% 70% at 50% 0%, rgba(196,126,178,.18), transparent 62%), #070912;
+    radial-gradient(80vw 50vw at 50% 70%, rgba(var(--c-violet),.26), rgba(72,52,132,.12) 52%, transparent 76%),
+    radial-gradient(140% 70% at 50% 0%, rgba(196,126,178,.18), transparent 62%), var(--ink);
     background-attachment:fixed; }
 }
 .no-webgl .word-fb{
@@ -522,7 +556,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   .no-webgl .hero-foot{ order:3; }
 }
 .no-webgl .hero::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:34%;
-  pointer-events:none; background:linear-gradient(transparent, rgba(5,7,15,.72) 52%, rgba(5,7,15,.96)); }
+  pointer-events:none; background:linear-gradient(transparent, rgba(var(--c-scrim),.72) 52%, rgba(var(--c-scrim),.96)); }
 .no-webgl .sec::before, .no-webgl #projects::before, .no-webgl #contact::before{ background:none; }
 
 /* — the skill board and the project notes. Both are ruled grids rather than
@@ -535,12 +569,12 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   margin-top:clamp(34px,6vh,72px);
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
-.skills > div{ background:rgba(7,9,18,.80); padding:20px clamp(18px,1.7vw,26px) 22px; }
+.skills > div{ background:rgba(var(--c-panel),.80); padding:20px clamp(18px,1.7vw,26px) 22px; }
 .skills h3{
   margin:0 0 11px; font-size:10px; font-weight:500; letter-spacing:.22em;
   text-transform:uppercase; color:var(--sakura);
 }
-.skills p{ margin:0; font-size:13px; line-height:1.66; color:#a6afc6; }
+.skills p{ margin:0; font-size:13px; line-height:1.66; color:var(--t5); }
 @media (max-width:1080px){
   .skills{ grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
@@ -562,7 +596,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .cur-head + .role{ margin-top:0; }
 .role-when{ font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--sakura); font-variant-numeric:tabular-nums; }
 .role-what h3{ margin:0; font-size:clamp(16px,1.35vw,20px); font-weight:400; letter-spacing:-.003em; }
-.role-what p{ margin:5px 0 0; font-size:12px; letter-spacing:.04em; color:#8a93aa; text-shadow:0 1px 16px rgba(4,6,14,.9); }
+.role-what p{ margin:5px 0 0; font-size:12px; letter-spacing:.04em; color:var(--t11); text-shadow:0 1px 16px rgba(var(--c-halo),.9); }
 .role-tag{ font-size:9.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone-dim);
   padding:5px 10px; border:1px solid var(--line-soft); border-radius:100px; white-space:nowrap; }
 .les{
@@ -573,15 +607,15 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   cursor:default; transition:padding .5s var(--ease-out);
 }
 .les::before{ content:''; position:absolute; left:calc(var(--pad) * -1); right:0; top:0; bottom:0;
-  background:linear-gradient(90deg, rgba(240,160,198,.10), transparent 46%);
+  background:linear-gradient(90deg, rgba(var(--c-sakura),.10), transparent 46%);
   opacity:0; transition:opacity .55s var(--ease); pointer-events:none; }
 .les:hover::before{ opacity:1; }
 .les:hover{ padding-left:clamp(8px,1.2vw,18px); }
 .les .k{ font-size:11px; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; transition:color .4s; }
 .les:hover .k{ color:var(--sakura); }
 .les h3{ font-size:clamp(16px,1.5vw,23px); font-weight:400; letter-spacing:-.005em; }
-.les p{ margin:0; font-size:13px; line-height:1.6; color:#949db4; text-shadow:0 1px 16px rgba(4,6,14,.92); }
-.les .t{ text-align:right; font-size:11px; letter-spacing:.14em; color:#8f98ae; font-variant-numeric:tabular-nums; text-shadow:0 1px 16px rgba(4,6,14,.92); }
+.les p{ margin:0; font-size:13px; line-height:1.6; color:var(--t8); text-shadow:0 1px 16px rgba(var(--c-halo),.92); }
+.les .t{ text-align:right; font-size:11px; letter-spacing:.14em; color:var(--t10); font-variant-numeric:tabular-nums; text-shadow:0 1px 16px rgba(var(--c-halo),.92); }
 .les .bar{ position:absolute; left:0; bottom:-1px; height:1px; width:100%; background:var(--sakura);
   transform:scaleX(0); transform-origin:left; transition:transform .7s var(--ease-out); }
 .les:hover .bar{ transform:scaleX(1); }
@@ -596,7 +630,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .fin-grid{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr); gap:clamp(30px,5vw,90px); align-items:start; }
 .fin-title{ display:flex; align-items:flex-start; gap:clamp(14px,1.6vw,26px); }
 .h-fin{ font-size:clamp(36px,5.2vw,84px); line-height:.96; letter-spacing:-.025em; max-width:11ch; }
-.fin-jp{ writing-mode:vertical-rl; font-size:clamp(14px,1.3vw,20px); letter-spacing:.5em; color:rgba(228,232,244,.46);
+.fin-jp{ writing-mode:vertical-rl; font-size:clamp(14px,1.3vw,20px); letter-spacing:.5em; color:rgba(var(--c-bone),.46);
   padding-top:.4em; flex:0 0 auto; }
 .fin-copy > .body-lg{ max-width:46ch; margin:26px 0 22px; }
 .fin-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:26px; }
@@ -609,11 +643,11 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .cta i{ position:absolute; inset:0; background:var(--bone); transform:translate3d(0,101%,0);
   transition:transform .62s var(--ease-out); z-index:-1; }
 .cta span,.cta svg{ position:relative; z-index:1; }
-.cta:hover{ color:#070912; border-color:var(--bone); }
+.cta:hover{ color:var(--ink); border-color:var(--bone); }
 .cta:hover i{ transform:none; }
-.cta:hover svg path{ stroke:#070912; }
+.cta:hover svg path{ stroke:var(--ink); }
 /* the form: ruled fields, no boxes, the same hairline grammar as the boards */
-.cform{ display:grid; gap:4px; padding:clamp(20px,2vw,30px); background:rgba(7,9,18,.78); border:1px solid var(--line-soft); }
+.cform{ display:grid; gap:4px; padding:clamp(20px,2vw,30px); background:rgba(var(--c-panel),.78); border:1px solid var(--line-soft); }
 .cf-row{ display:flex; flex-direction:column; gap:6px; padding:10px 0; border-bottom:1px solid var(--line-soft); }
 .cf-row label{ font-size:9.5px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
 .cf-row input, .cf-row textarea{
@@ -622,12 +656,12 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 }
 .cf-row:focus-within{ border-bottom-color:var(--sakura); }
 .cf-row:focus-within label{ color:var(--sakura); }
-.cf-row [aria-invalid="true"]{ color:#ffb4a8; }
+.cf-row [aria-invalid="true"]{ color:var(--bad); }
 .cf-hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
 .cf-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:16px; }
-.cf-note{ margin:0; font-size:11.5px; color:#7d869c; flex:1 1 180px; }
-.cf-note.err{ color:#ffb4a8; }
-.cf-note.ok{ color:#9fe3c2; }
+.cf-note{ margin:0; font-size:11.5px; color:var(--t12); flex:1 1 180px; }
+.cf-note.err{ color:var(--bad); }
+.cf-note.ok{ color:var(--good); }
 
 /* — footer */
 .foot{ position:relative; padding:clamp(50px,8vh,96px) var(--pad) clamp(26px,4vh,40px);
@@ -636,15 +670,15 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .foot-grid{ display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.6fr)); gap:clamp(22px,4vw,60px); }
 .foot h4{ margin:0 0 16px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
 .foot ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
-.foot li a, .foot-copy{ display:inline-flex; align-items:center; min-height:32px; font-size:13px; color:#939cb2; transition:color .35s; padding:0; text-align:left; }
+.foot li a, .foot-copy{ display:inline-flex; align-items:center; min-height:32px; font-size:13px; color:var(--t9); transition:color .35s; padding:0; text-align:left; }
 .foot li a:hover, .foot-copy:hover{ color:var(--bone); }
 @media (hover:none), (pointer:coarse){
   .foot li a, .foot-copy{ min-height:44px; min-width:44px; }
   .foot ul{ gap:0; }
 }
 /* plain text, not links: education is a fact about me, not a place to go */
-.foot-static li{ font-size:13px; line-height:1.5; color:#8a93aa; padding:6px 0; }
-.foot-brand p{ margin:16px 0 0; max-width:34ch; font-size:13px; color:#7d869c; }
+.foot-static li{ font-size:13px; line-height:1.5; color:var(--t11); padding:6px 0; }
+.foot-brand p{ margin:16px 0 0; max-width:34ch; font-size:13px; color:var(--t12); }
 .foot-base{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
   margin-top:clamp(38px,6vh,74px); padding-top:20px; border-top:1px solid var(--line-soft);
   font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
@@ -656,14 +690,14 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .rail{ position:fixed; right:max(6px, calc(var(--pad) * .3)); top:50%; transform:translateY(-50%); z-index:45;
   display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
 .rail button{ position:relative; width:30px; height:20px; display:grid; place-items:center end; padding:0; }
-.rail i{ display:block; width:14px; height:1px; background:rgba(228,232,244,.26); transition:.5s var(--ease-out); }
+.rail i{ display:block; width:14px; height:1px; background:rgba(var(--c-bone),.26); transition:.5s var(--ease-out); }
 .rail button.on i{ width:22px; background:var(--bone); }
 .rail button:hover i, .rail button:focus-visible i{ width:22px; background:var(--bone-dim); }
 .rail button:focus-visible{ outline:none; }
 .rail button::after{
   content:attr(data-label); position:absolute; right:calc(100% + 8px); top:50%;
   transform:translate3d(6px,-50%,0); opacity:0; pointer-events:none; white-space:nowrap;
-  padding:5px 10px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(7,9,18,.88);
+  padding:5px 10px; border:1px solid var(--line-soft); border-radius:100px; background:rgba(var(--c-panel),.88);
   font-size:9.5px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--bone);
   transition:opacity .3s var(--ease), transform .4s var(--ease-out);
 }
@@ -671,10 +705,10 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 
 /* ============================================================= cursor */
 .cur-dot{ position:fixed; z-index:150; top:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px;
-  border:1px solid rgba(228,232,244,.42); border-radius:50%; pointer-events:none;
+  border:1px solid rgba(var(--c-bone),.42); border-radius:50%; pointer-events:none;
   transition:width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out),
              background .35s, border-color .35s, opacity .3s; opacity:0; }
-.cur-dot.act{ width:52px; height:52px; margin:-26px 0 0 -26px; background:rgba(228,232,244,.07); border-color:rgba(228,232,244,.6); }
+.cur-dot.act{ width:52px; height:52px; margin:-26px 0 0 -26px; background:rgba(var(--c-bone),.07); border-color:rgba(var(--c-bone),.6); }
 @media (hover:hover) and (pointer:fine){ .cur-dot{ opacity:1 } }
 @media (hover:none), (pointer:coarse){ .cur-dot{ display:none !important; } }
 
@@ -693,7 +727,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .dlg-x:hover{ color:var(--bone); }
 
 .drawer{
-  background:rgba(5,7,15,.94);
+  background:rgba(var(--c-scrim),.94);
   backdrop-filter:blur(18px) saturate(1.1); -webkit-backdrop-filter:blur(18px) saturate(1.1);
   opacity:0; transition:opacity .45s var(--ease);
   overflow-y:auto; overscroll-behavior:contain;
@@ -725,42 +759,45 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
   border-bottom:1px solid var(--line-soft); font-size:15px; color:var(--bone-dim); text-align:left; padding:0; transition:color .3s, padding .4s var(--ease-out); }
 .dlinks a:hover, .dlinks button:hover{ color:var(--bone); padding-left:6px; }
 .switch{ display:inline-flex; align-items:center; gap:14px; min-height:44px; padding:0; color:var(--bone-dim); font-size:14px; }
-.switch-track{ position:relative; width:38px; height:20px; border-radius:20px; border:1px solid var(--line); background:rgba(255,178,87,.16); transition:background .3s; }
+.switch-track{ position:relative; width:38px; height:20px; border-radius:20px; border:1px solid var(--line); background:rgba(var(--c-amber),.16); transition:background .3s; }
 .switch-track i{ position:absolute; top:3px; left:21px; width:12px; height:12px; border-radius:50%; background:var(--amber); transition:left .35s var(--ease-out), background .3s; }
 .switch[aria-pressed="true"] .switch-track{ background:transparent; }
 .switch[aria-pressed="true"] .switch-track i{ left:3px; background:var(--muted); }
+.dgroup--motion .switch{ display:flex; }
+.switch--time .switch-track{ background:transparent; } .switch--time .switch-track i{ left:3px; background:var(--muted); }
+.switch--time[aria-pressed="true"] .switch-track{ background:rgba(var(--c-amber),.16); } .switch--time[aria-pressed="true"] .switch-track i{ left:21px; background:var(--amber); }
 .drawer-jp{ display:none; }
 
-.pdrawer-scrim{ position:absolute; inset:0; background:rgba(3,4,10,.56); opacity:0; transition:opacity .45s var(--ease); }
+.pdrawer-scrim{ position:absolute; inset:0; background:rgba(var(--c-veil),.56); opacity:0; transition:opacity .45s var(--ease); }
 .pdrawer.open .pdrawer-scrim{ opacity:1; }
 .pdrawer-panel{
   position:absolute; top:0; right:0; bottom:0; width:min(600px,100%);
   display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain;
-  background:rgba(9,12,24,.9); border-left:1px solid var(--line);
+  background:rgba(var(--c-sheet),.9); border-left:1px solid var(--line);
   backdrop-filter:blur(22px) saturate(1.15); -webkit-backdrop-filter:blur(22px) saturate(1.15);
   box-shadow:-40px 0 90px -40px rgba(0,0,0,.9);
   transform:translate3d(100%,0,0); transition:transform .6s var(--ease-out);
 }
 .pdrawer.open .pdrawer-panel{ transform:none; }
 .pdrawer-bar{ position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px;
-  min-height:64px; padding:0 clamp(20px,3vw,36px); background:#090c18; border-bottom:1px solid var(--line-soft); }
+  min-height:64px; padding:0 clamp(20px,3vw,36px); background:var(--bar); border-bottom:1px solid var(--line-soft); }
 .pdrawer-viz{ position:relative; margin:clamp(18px,2.4vw,28px) clamp(20px,3vw,36px) 0; aspect-ratio:560/340;
   border:1px solid var(--line-soft);
   background:
-    linear-gradient(rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(90deg, rgba(228,232,244,.03) 1px, transparent 1px) 0 0/22px 22px, #080b16; }
+    linear-gradient(rgba(var(--c-bone),.03) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, rgba(var(--c-bone),.03) 1px, transparent 1px) 0 0/22px 22px, var(--plate); }
 .pdrawer-viz .viz{ position:absolute; inset:12px; width:calc(100% - 24px); height:calc(100% - 24px); }
 .pdrawer-body{ padding:clamp(18px,2.4vw,28px) clamp(20px,3vw,36px) clamp(30px,5vh,48px); }
 .pd-kicker{ display:none; }
 .pd-title{ margin:0 0 6px; font-size:clamp(26px,3vw,40px); line-height:1.05; text-transform:uppercase; letter-spacing:-.015em; font-weight:400; }
 .pd-sec{ padding:18px 0; border-bottom:1px solid var(--line-soft); }
 .pd-sec h4{ margin:0 0 10px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--sakura); }
-.pd-sec p, .pd-sec li{ font-size:14px; line-height:1.66; color:#b2bacd; }
+.pd-sec p, .pd-sec li{ font-size:14px; line-height:1.66; color:var(--t3); }
 .pd-sec p{ margin:0; }
 .pd-sec ul{ margin:0; padding:0 0 0 18px; display:grid; gap:7px; }
 .pd-sec li::marker{ color:var(--muted); }
 .pd-sec code, .card code{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; color:var(--bone);
-  background:rgba(228,232,244,.06); padding:1px 5px; border-radius:3px; }
+  background:rgba(var(--c-bone),.06); padding:1px 5px; border-radius:3px; }
 .tags--lg{ margin:22px 0 24px; }
 .pd-cta{ align-self:flex-start; }
 
@@ -768,7 +805,7 @@ html.is-loading .nav, html.is-loading .rail{ opacity:0; }
 .toast{
   position:fixed; left:50%; bottom:max(22px, env(safe-area-inset-bottom)); z-index:160;
   transform:translate3d(-50%,16px,0); opacity:0; pointer-events:none;
-  padding:11px 18px; border:1px solid var(--line); border-radius:100px; background:rgba(9,12,24,.94);
+  padding:11px 18px; border:1px solid var(--line); border-radius:100px; background:rgba(var(--c-sheet),.94);
   font-size:10.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone);
   box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
   transition:opacity .35s var(--ease), transform .5s var(--ease-out);
@@ -812,7 +849,7 @@ html.motion-off .status i{ animation-play-state:paused; }
 }
 @media (max-width:560px){
   .nav-cv{ display:none; }
-  .nav-motion{ margin-left:auto; }
+  .nav-time{ margin-left:auto; }
   .hero-actions .btn{ flex:1 1 auto; }
   .fin-acts .cta{ width:100%; justify-content:center; }
   .fin-acts .btn{ flex:1 1 auto; }
@@ -822,6 +859,9 @@ html.motion-off .status i{ animation-play-state:paused; }
   .card-acts{ flex-wrap:wrap; }
   .pd-sec p, .pd-sec li{ font-size:13.5px; }
 }
+/* the narrowest phones have room for one round button; pause is in the menu */
+@media (max-width:389px){ .nav{ gap:8px; } }
+@media (max-width:359px){ .nav-motion:not(.nav-time){ display:none; } }
 
 /* ================================================== section layouts (B set)
    The six sections ship their B compositions — hero split, story spread,
@@ -854,7 +894,7 @@ body[data-layout-hero="b"] .hero-side{
 }
 body[data-layout-hero="b"] .hero-side .v{
   position:static; transform:none;
-  font-size:clamp(30px,3.2vw,54px); letter-spacing:.12em; color:rgba(228,232,244,.62);
+  font-size:clamp(30px,3.2vw,54px); letter-spacing:.12em; color:rgba(var(--c-bone),.62);
 }
 
 /* — story B · spread: the title crosses two columns, the reading column is
@@ -878,11 +918,11 @@ body[data-layout-curriculum="b"] .cur{
 }
 body[data-layout-curriculum="b"] .les{
   display:flex; flex-direction:column; align-items:flex-start; min-height:250px;
-  padding:24px; gap:14px; border:0; background:rgba(7,9,18,.84); overflow:hidden;
+  padding:24px; gap:14px; border:0; background:rgba(var(--c-panel),.84); overflow:hidden;
 }
 body[data-layout-curriculum="b"] .les:nth-child(-n+2){ grid-column:span 3; }
 body[data-layout-curriculum="b"] .les:nth-child(n+3){ grid-column:span 2; }
-body[data-layout-curriculum="b"] .les::before{ left:0; background:linear-gradient(145deg,rgba(240,160,198,.14),transparent 58%); }
+body[data-layout-curriculum="b"] .les::before{ left:0; background:linear-gradient(145deg,rgba(var(--c-sakura),.14),transparent 58%); }
 body[data-layout-curriculum="b"] .les:hover{ padding-left:32px; }
 body[data-layout-curriculum="b"] .les h3{ font-size:clamp(20px,2vw,30px); }
 body[data-layout-curriculum="b"] .les p{ display:block; max-width:34ch; }
@@ -1065,7 +1105,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   body[data-layout-hero="b"] .hero-foot{ width:100%; }
   /* here the index stands on the paving itself, which is pale where it is lit */
   .hero-foot::before{ content:''; position:absolute; z-index:-1; pointer-events:none; inset:-34px calc(var(--pad) * -1) 0;
-    background:linear-gradient(transparent, rgba(5,7,15,.50) 26%, rgba(5,7,15,.74)); }
+    background:linear-gradient(transparent, rgba(var(--c-scrim),.50) 26%, rgba(var(--c-scrim),.74)); }
   /* The four-column strip is set on a selector specific enough to survive the
      plain .chapters override below 820, so it has to be unset here by name. */
   body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 14px; }
@@ -1110,6 +1150,57 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   [data-rv]{ opacity:1 !important; transform:none !important; }
   .mask-line > span,.word{ opacity:1 !important; transform:none !important; }
 }
+
+/* ================================================== the page by day
+   Only what changing the colours does not already do. */
+html[data-time="day"]{ color-scheme:light; }
+/* there is no lamp in the sky to hold down, so the corners stay open */
+[data-time="day"] #vignette{ opacity:.35; }
+[data-time="day"] #grain{ opacity:0; }
+[data-time="day"] :is(.display,.eyebrow,.body,.body-lg,.hero-sub,.lead,.chip b,.chip p,.role-what p,.les p,.les .t){ text-shadow:none; }
+/* Mist, in place of the dark wash: a soft pale patch behind each piece of
+   reading and nowhere else, so the harbour is clear wherever there are no words */
+[data-time="day"] :is(.hero-top,.gate-grid > h2,.gate-copy,.gate-stats,.proj-head > *,.cur-head > *,.role,.fin-copy,.sec-head){ position:relative; isolation:isolate; }
+[data-time="day"] :is(.hero-top,.gate-grid > h2,.gate-copy,.gate-stats,.proj-head > *,.cur-head > *,.role,.fin-copy,.sec-head)::before{
+  content:''; position:absolute; z-index:-1; inset:-20px -34px; pointer-events:none;
+  background:rgba(var(--c-scrim),.74); filter:blur(28px); }
+[data-time="day"] :is(.gate-grid > h2,.proj-head > h2,.cur-head > h2,.fin-copy)::before{ right:-60px; background:linear-gradient(90deg, rgba(var(--c-scrim),.80) 42%, rgba(var(--c-scrim),.50) 72%, rgba(var(--c-scrim),0)); }
+html[data-time="day"] .hero-top::before{ inset:clamp(56px,9vh,90px) -40px -26px -90px; background:linear-gradient(90deg, rgba(var(--c-scrim),.84) 40%, rgba(var(--c-scrim),.66) 62%, rgba(var(--c-scrim),0)); filter:blur(30px); }
+html[data-time="day"] .sec-head::before{ inset:-8px -30px; background:rgba(var(--c-scrim),.62); filter:blur(14px); }
+html[data-time="day"] .role::before{ inset:0 -24px; }
+[data-time="day"] .sec-head .k{ color:var(--bone); }
+[data-time="day"] .sec-head .k b{ color:var(--sakura); font-weight:600; }
+/* hairline type holds on black and falls apart on white */
+[data-time="day"] body{ font-weight:400; }
+[data-time="day"] :is(.body,.body-lg,.chip p,.les p,.card-sum,.skills p,.pd-sec p,.pd-sec li,.gate-copy .lead){ font-weight:400; }
+[data-time="day"] .sec::before{ background:radial-gradient(104% 58% at 28% 50%, rgba(var(--c-scrim),.42), rgba(var(--c-scrim),.30) 44%, rgba(var(--c-scrim),.10) 76%, rgba(var(--c-scrim),0));
+  -webkit-mask-image:linear-gradient(transparent, #000 44%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 44%, #000 78%, transparent); }
+[data-time="day"] #projects::before, [data-time="day"] #contact::before{ background:none; }
+[data-time="day"] .hero::before{ height:26%; background:linear-gradient(rgba(var(--c-scrim),.44), rgba(var(--c-scrim),0)); }
+[data-time="day"] .hero-foot::before{ content:''; position:absolute; z-index:-1; pointer-events:none; inset:-46px -190px 0 calc(var(--pad) * -1);
+  background:rgba(var(--c-scrim),.86); -webkit-mask-image:linear-gradient(transparent, #000 40%), linear-gradient(90deg, #000 58%, rgba(0,0,0,.62) 78%, transparent); mask-image:linear-gradient(transparent, #000 40%), linear-gradient(90deg, #000 58%, rgba(0,0,0,.62) 78%, transparent);
+  -webkit-mask-composite:source-in; mask-composite:intersect; }
+[data-time="day"] .hero{ overflow-x:clip; }                /* the mist runs past the edge; the page must not */
+[data-time="day"] .proj-foot .arrowlink{ padding:5px 6px 5px 20px; border-radius:100px; background:rgba(var(--c-panel),.90); }
+[data-time="day"] .fin-jp{ color:rgba(var(--c-bone),.70); }
+[data-time="day"] .hero-cue{ color:var(--bone-dim); }
+[data-time="day"] .peek-cap{ margin-top:0; padding:7px 12px 9px; background:rgba(var(--c-panel),.90); }
+@media (max-width:820px){ [data-time="day"] .hero-foot::before{ inset:-34px calc(var(--pad) * -1) 0; -webkit-mask-image:linear-gradient(transparent, #000 22%); mask-image:linear-gradient(transparent, #000 22%); } }
+[data-time="day"] :is(.peek-fr,.pdrawer-panel,.toast){ box-shadow:0 26px 60px -30px rgba(24,40,60,.55); }
+[data-time="day"] .status i, [data-time="day"] .toast::before{ background:#17865a; }
+[data-time="day"] .cur-dot{ border-color:rgba(var(--c-bone),.55); }
+[data-time="day"] .hero-top .eyebrow .dot{ box-shadow:none; }
+/* the near plane stands in the sun */
+[data-time="day"] .fg-el > img, [data-time="day"] [data-fg="lanterns"] .fg-lantern > img{ filter:saturate(.92) brightness(1.18); }
+[data-time="day"] .viz marker[id$="-a"] path{ fill:var(--bone-dim); }
+[data-time="day"] .viz marker[id$="-b"] path{ fill:var(--amber); }
+/* the still that stands in for the harbour, an hour after sunrise */
+[data-time="day"] #ps-sky stop:nth-child(1){ stop-color:#6fa6d6; } [data-time="day"] #ps-sky stop:nth-child(2){ stop-color:#e9e3d2; }
+[data-time="day"] #ps-sky stop:nth-child(3){ stop-color:#4f8f9c; } [data-time="day"] #ps-sky stop:nth-child(4){ stop-color:#2d6673; }
+[data-time="day"].no-webgl body, [data-time="day"] body.no-webgl{ background:linear-gradient(#6fa6d6, #bcd6e4 46%, #eee4d0 66%, #6ba3ac 67%, #3b7884); background-attachment:fixed; }
+[data-time="day"] .no-webgl .peek-fr{ background:#bcd6e4; }
+[data-time="day"] .no-webgl .word-fb{ background:linear-gradient(#fff, #e3edf0); -webkit-background-clip:text; background-clip:text; }
+[data-time="day"] .no-webgl .hero::after{ background:linear-gradient(transparent, rgba(var(--c-scrim),.60) 52%, rgba(var(--c-scrim),.88)); }
 </style>
 </head>
 <body data-layout-hero="b" data-layout-story="b" data-layout-gallery="b"
@@ -1161,6 +1252,10 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
     <span>Résumé</span>
     <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v8M3.5 6.5 7 10l3.5-3.5M3 12.5h8" stroke="currentColor" stroke-width="1.3"/></svg>
   </a>
+  <button class="nav-motion nav-time" type="button" data-time-toggle aria-pressed="false" aria-label="Day mode" title="Day or night" data-cursor>
+    <svg class="ic-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
+    <svg class="ic-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 9.8A5.8 5.8 0 0 1 6.2 2.6a5.8 5.8 0 1 0 7.2 7.2z"/></svg>
+  </button>
   <button class="nav-motion" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause harbour animation" data-cursor>
     <svg class="ic-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 3v8M9.5 3v8" stroke="currentColor" stroke-width="1.5"/></svg>
     <svg class="ic-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 3 11 7l-6.5 4z" fill="currentColor"/></svg>
@@ -1204,6 +1299,10 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
         </div>
         <div class="dgroup dgroup--motion">
           <h4>Harbour</h4>
+          <button class="switch switch--time" type="button" data-time-toggle aria-pressed="false" aria-label="Day mode" data-cursor>
+            <span class="switch-track"><i></i></span>
+            <span class="switch-tx" data-time-label>Night</span>
+          </button>
           <button class="switch" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause harbour animation" data-cursor>
             <span class="switch-track"><i></i></span>
             <span class="switch-tx" data-motion-label>Animation on</span>
@@ -1321,7 +1420,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
         production support.</p>
       <a class="arrowlink" href="#projects" data-rv="fade" data-cursor>
         <span>See the work</span>
-        <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
+        <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg></span>
       </a>
     </div>
   </div>
@@ -1630,7 +1729,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
   <div class="proj-foot" data-rv="fade">
     <a class="arrowlink" href="https://github.com/joy-boy-999s" target="_blank" rel="noopener noreferrer" data-cursor>
       <span>More on GitHub</span>
-      <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg></span>
+      <span class="ar"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg></span>
     </a>
   </div>
 </section>
@@ -1760,7 +1859,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
       <div class="fin-acts" data-rv="up">
         <a class="cta" href="mailto:b.neerajkumar.999@gmail.com" data-cursor>
           <i></i><span>b.neerajkumar.999@gmail.com</span>
-          <svg viewBox="0 0 14 14" fill="none" width="13" height="13" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="#e4e8f4" stroke-width="1.3"/></svg>
+          <svg viewBox="0 0 14 14" fill="none" width="13" height="13" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" stroke="currentColor" stroke-width="1.3"/></svg>
         </a>
         <button class="btn" type="button" data-copy-email data-cursor>
           <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 4.5V3a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
@@ -2057,6 +2156,32 @@ function texSkyDusk() {
   ag.addColorStop(0, 'rgba(116,94,220,.13)'); ag.addColorStop(.6, 'rgba(86,64,178,.04)');
   ag.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = ag; x.fillRect(0, 0, W, H);
+  return c;
+}
+
+/* The same piece of sky an hour after sunrise, still looking away from the
+   sun: a clean blue that pales all the way down, and the last of the warmth
+   lying in the haze along the water. */
+function texSkyDay() {
+  const W = 512, H = 1024, c = cvs(W, H), x = c.getContext('2d'), rnd = mulberry32(523);
+  const g = x.createLinearGradient(0, 0, 0, H);
+  [[0, 52, 100, 166], [.38, 72, 126, 186], [.52, 100, 152, 203], [.62, 132, 176, 214], [.70, 172, 202, 222], [.755, 214, 218, 214], [.80, 238, 222, 198], [.84, 218, 216, 208], [1, 190, 206, 214]]
+    .forEach(q => g.addColorStop(q[0], hex(q[1], q[2], q[3])));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  /* long thin cloud low down, all foreshortening */
+  for (let i = 0; i < 40; i++) {
+    const cy = H * (.67 + Math.pow(rnd(), .7) * .12), hh = 1.5 + rnd() * 6, w = W * (.18 + rnd() * .7), q = rnd() * W, a = .06 + rnd() * .16;
+    const lg = x.createLinearGradient(q - w / 2, 0, q + w / 2, 0);
+    lg.addColorStop(0, 'rgba(255,248,238,0)'); lg.addColorStop(.5, 'rgba(255,248,238,' + a.toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,248,238,0)');
+    x.fillStyle = lg; x.beginPath(); x.ellipse(q, cy, w / 2, hh, 0, 0, TAU); x.fill();
+  }
+  return c;
+}
+function texEnvDay() {
+  const W = 512, H = 256, c = cvs(W, H), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, H);
+  [[0, 58, 116, 194], [.28, 104, 158, 214], [.42, 172, 204, 228], [.485, 226, 228, 218], [.512, 186, 200, 200], [.58, 74, 112, 120], [1, 40, 64, 70]]
+    .forEach(q => g.addColorStop(q[0], hex(q[1], q[2], q[3])));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
   return c;
 }
 
@@ -2504,9 +2629,16 @@ function texVermilion() {
    degree or two in the whole walk, so it is solved once and hung as a picture.
 
    Heights are in metres from the foot of the sheet, which stands .7 m under.
-   Returns the crest line and the lit windows, for the shore lights. */
+   Returns the crest line and the lit windows, for the shore lights.
+   It is handed back as a job — so many rows, and then done() — because the
+   morning is painted while the night is still moving on the screen. */
 const ISLE_K = .30;                                      /* the brightest thing it can hold */
-function texIsland(o) {
+/* what the same land is made of in daylight, and which way the light comes */
+const DAY_LAND = { k: 1, sun: [.46, .46, .60], side: -1, snow: [1.05, 1.03, 1.0], rockC: [.40, .37, .33], strand: [.40, .37, .30],
+  gshade: [.050, .074, .040], glit: [.250, .290, .110], roofC: [.27, .22, .16], wallC: [.44, .38, .29],
+  /* cedar, new leaf, old leaf — and here and there a wild cherry, which is what a hill in Japan does in the first week of April */
+  kinds: [[[.016, .036, .030], [.115, .160, .066]], [[.036, .060, .028], [.250, .290, .098]], [[.026, .048, .028], [.170, .212, .080]], [[.190, .120, .130], [.700, .500, .500]]] };
+function islandJob(o) {
   const q = LOW ? 2 : 1, W = o.W / q | 0, H = o.H / q | 0, sx = W / o.wm, sy = H / o.hm, R = LOW ? o.rows * .6 | 0 : o.rows;
   const n = noise2D(o.seed), n2 = noise2D(o.seed + 1), n3 = noise2D(o.seed + 2), rnd = mulberry32(o.seed + 7);
   const C = new Float32Array(W * H * 3), A = new Float32Array(W * H), crest = new Float32Array(W + 1), lamps = [];
@@ -2529,9 +2661,10 @@ function texIsland(o) {
     return [h * tp[i] - (1 - tp[i]) * 1.4, r, snow];
   };
   const put = (k, r, g, b, a) => { const e = a * (1 - A[k]); if (e < .003) return; C[k * 3] += r * e; C[k * 3 + 1] += g * e; C[k * 3 + 2] += b * e; A[k] += e; };
-  const hz = o.haze, sh = o.shade, li = o.lit;
+  const hz = o.haze, sh = o.shade, li = o.lit, su = o.sun || [-.66, .50, .22], sd1 = o.side || 1, K = o.k || ISLE_K, gs = o.gshade || sh, gl = o.glit || li, rk = o.rockC || [.098, .091, .116], sn = o.snow || [.205, .205, .275], st1 = o.strand || [.046, .042, .058], rnd2 = mulberry32(o.seed + 19);
   /* crowns, one at a time. t runs 0 at the tip to 1 at the foot */
-  const tree = (kind, cx, foot, hp, wp, li0, f, sd) => {
+  const tree = (kind, cx, foot, hp, wp, li0, f, sd, pal) => {
+    const sh = pal ? pal[0] : o.shade, li = pal ? pal[1] : o.lit;
     const y0 = Math.max(0, Math.floor(foot - hp)), y1 = Math.min(H - 1, Math.ceil(foot)), xm = clamp(Math.round(cx), 0, W - 1);
     if (y1 <= y0 || (A[y0 * W + xm] > .97 && A[((y0 + y1) >> 1) * W + xm] > .97)) return;
     const hw = wp / 2;
@@ -2551,7 +2684,7 @@ function texIsland(o) {
         const d = (x + .5 - c) / half, a = sat((1 - Math.abs(d)) * half + .5); if (a <= 0) continue;
         const k = y * W + x; if (A[k] > .99) continue;
         const e = (x * 73856093 ^ y * 19349663) >>> 0, j = .80 + .40 * ((e % 997) / 997);
-        const l = sat((.44 + .50 * d) * tone) * li0 * j;
+        const l = sat((.44 + .50 * d * sd1) * tone) * li0 * j;
         put(k, lerp(lerp(sh[0], li[0], l), hz[0], f), lerp(lerp(sh[1], li[1], l), hz[1], f), lerp(lerp(sh[2], li[2], l), hz[2], f), a);
       }
     }
@@ -2563,7 +2696,8 @@ function texIsland(o) {
       const up = foot - y, roof = up > wl, t = roof ? 1 - (up - wl) / rf : 0, half = roof ? wp * lerp(.30, .64, t) : wp * .46;
       for (let x = Math.max(0, Math.floor(cx - half)); x <= Math.min(W - 1, cx + half); x++) {
         const d = (x + .5 - cx) / half, a = sat((1 - Math.abs(d)) * half + .5); let c = roof ? [.040 + .040 * sat(d), .037 + .040 * sat(d), .050 + .044 * sat(d)] : [.016, .014, .020];
-        if (!roof && lampOn && Math.abs(Math.abs(d) - .36) < .17 && up > wl * .22 && up < wl * .84) c = [.30, .150, .050];
+        if (o.roofC) { const q = roof ? o.roofC : o.wallC, w = roof ? .72 + .5 * sat(-d) : (Math.abs(Math.abs(d) - .36) < .17 && up > wl * .22 && up < wl * .84 ? .34 : 1); c = [q[0] * w, q[1] * w, q[2] * w]; }
+        if (!roof && lampOn && !o.roofC && Math.abs(Math.abs(d) - .36) < .17 && up > wl * .22 && up < wl * .84) c = [.30, .150, .050];
         put(y * W + x, lerp(c[0], hz[0], f * .7), lerp(c[1], hz[1], f * .7), lerp(c[2], hz[2], f * .7), a);
       }
     }
@@ -2572,23 +2706,23 @@ function texIsland(o) {
   const homes = []; (o.villages || []).forEach(v => { for (let k = 0; k < v[1]; k++) homes.push({ m: v[0] + (rnd() - .5) * v[2], h: 1.32 + rnd() * rnd() * 1.5, w: .85 + rnd() * .55, on: rnd() < .72 }); });
 
   const top = new Float32Array(W).fill(H), prev = new Float32Array(W + 1).fill(-1), cur = new Float32Array(W + 1), wet = new Float32Array(W), hold = [new Float32Array(W), new Float32Array(W), new Float32Array(W)];
-  for (let r = 0; r <= R; r++) {
+  const row = r => {
     const t = r / R, d = t * o.deep, per = D0 / (D0 + d), air = 1 - Math.exp(-d * o.thick), L = hold[0], F = hold[1], G = hold[2];
     for (let i = 0; i <= W; i += 1) { const g = land(i, t); cur[i] = g[0]; if (i < W) { wet[i] = g[2]; G[i] = g[1]; } }
     for (let i = 0; i < W; i++) {
       const h = cur[i], i0 = Math.max(0, i - 2), i1 = Math.min(W, i + 2), gx = (cur[i1] - cur[i0]) / ((i1 - i0) / sx), gz = r ? (h - prev[i]) / dz : .5, len = Math.hypot(gx, 1, gz);
       /* the moon, off to the right and rather above */
-      const l = sat((-gx * .66 + .50 + gz * .22) / len), f = 1 - (1 - air) * (1 - o.mist * Math.exp(-Math.max(0, h - .9) / o.mistH) * (.55 + .45 * n2(i / sx / 17, t * 3 + 11)) * smooth(.02, .22, t));
+      const l = sat((gx * su[0] + su[1] + gz * su[2]) / len), f = 1 - (1 - air) * (1 - o.mist * Math.exp(-Math.max(0, h - .9) / o.mistH) * (.55 + .45 * n2(i / sx / 17, t * 3 + 11)) * smooth(.02, .22, t));
       L[i] = l * (.62 + .38 * G[i]); F[i] = f;
       const y = H - (eye + (h - eye) * per) * sy, y1 = top[i];
       if (y < y1) {
         const shore = 1 - smooth(1.0, 1.55, h), s = wet[i];
         for (let j = Math.min(H - 1, Math.ceil(y1) - 1); j >= Math.max(0, Math.floor(y)); j--) {
           const e = ((i * 73856093 ^ j * 19349663) >>> 0) % 997 / 997, a = j < y ? 1 - (y - j) : 1;
-          let v = Math.pow(L[i], 1.15) * (.82 + .36 * e), c0 = lerp(sh[0], li[0], v), c1 = lerp(sh[1], li[1], v), c2 = lerp(sh[2], li[2], v);
-          if (o.rock) { const b = .55 + .45 * Math.sin(h * 6.5 + 2.4 * n(i / sx * .8, h * .7) + i / sx * .5), w = (.35 + .65 * L[i]) * (.55 + .75 * b) * (.7 + .6 * e); c0 = .098 * w; c1 = .091 * w; c2 = .116 * w; }
-          if (shore > 0 && !o.peak) { const w = (.5 + .9 * e) * (.35 + .65 * smooth(.62, 1.05, h)); c0 = lerp(c0, .046 * w, shore); c1 = lerp(c1, .042 * w, shore); c2 = lerp(c2, .058 * w, shore); }
-          if (s > 0) { const w = .30 + 1.0 * v; c0 = lerp(c0, .205 * w, s); c1 = lerp(c1, .205 * w, s); c2 = lerp(c2, .275 * w, s); }
+          let v = Math.pow(L[i], 1.15) * (.82 + .36 * e), c0 = lerp(gs[0], gl[0], v), c1 = lerp(gs[1], gl[1], v), c2 = lerp(gs[2], gl[2], v);
+          if (o.rock) { const b = .55 + .45 * Math.sin(h * 6.5 + 2.4 * n(i / sx * .8, h * .7) + i / sx * .5), w = (.35 + .65 * L[i]) * (.55 + .75 * b) * (.7 + .6 * e); c0 = rk[0] * w; c1 = rk[1] * w; c2 = rk[2] * w; }
+          if (shore > 0 && !o.peak) { const w = (.5 + .9 * e) * (.35 + .65 * smooth(.62, 1.05, h)); c0 = lerp(c0, st1[0] * w, shore); c1 = lerp(c1, st1[1] * w, shore); c2 = lerp(c2, st1[2] * w, shore); }
+          if (s > 0) { const w = .30 + 1.0 * v; if (o.snowS) { const z = Math.pow(sat(L[i] * 1.25), 1.6); c0 = lerp(c0, lerp(.30, 1.05, z), s); c1 = lerp(c1, lerp(.42, .98, z), s); c2 = lerp(c2, lerp(.62, .90, z), s); } else { c0 = lerp(c0, sn[0] * w, s); c1 = lerp(c1, sn[1] * w, s); c2 = lerp(c2, sn[2] * w, s); } }
           put(j * W + i, lerp(c0, hz[0], f), lerp(c1, hz[1], f), lerp(c2, hz[2], f), a);
         }
         top[i] = y; crest[i] = Math.max(crest[i], (H - y) / sy);
@@ -2601,13 +2735,16 @@ function texIsland(o) {
       if (h < (o.pines ? 3.1 + n(m, 3) : 1.42) || n2(m / 7 + 60, t * 5) < -.62 || homes.some(v => Math.abs(v.m - m) < v.w * .7 && Math.abs(h - v.h) < .35)) { p += (.35 + rnd() * .5) * sx; continue; }
       const g = n3(m / 11 + 31, t * 3.4) + (rnd() - .5) * .5, kind = o.pines ? 2 : (h < 2.4 && rnd() < .45 ? 2 : (g > .12 ? 0 : 1)), hm = lerp(o.treeH[0], o.treeH[1], rnd()) * (kind === 0 ? 1.18 : kind === 1 ? .80 : 1);
       const wm = hm * (kind === 0 ? .36 : kind === 1 ? .92 : 1.05) * (.85 + rnd() * .35);
-      tree(kind, p, H - (eye + (h - eye) * per) * sy + 1.5, hm * per * sy, wm * per * sx, (.16 + 1.42 * L[i] * L[i] + .25 * L[i]) * (.70 + rnd() * .5), F[i], rnd());
+      tree(kind, p, H - (eye + (h - eye) * per) * sy + 1.5, hm * per * sy, wm * per * sx, (.16 + 1.42 * L[i] * L[i] + .25 * L[i]) * (.70 + rnd() * .5), F[i], rnd(), o.kinds && o.kinds[kind === 0 ? 0 : kind === 2 ? 2 : rnd2() < .055 ? 3 : rnd2() < .5 ? 1 : 2]);
       p += wm * sx * (o.pines ? .9 + rnd() * 2.6 : .34 + rnd() * .42);
     }
-  }
+  };
 
-  const c = cvs(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), e = im.data, enc = v => 255 * Math.pow(sat(v / ISLE_K), 1 / 2.2);
-  for (let k = 0; k < W * H; k++) { const a = A[k] || 1e-6; e[k * 4] = enc(C[k * 3] / a); e[k * 4 + 1] = enc(C[k * 3 + 1] / a); e[k * 4 + 2] = enc(C[k * 3 + 2] / a); e[k * 4 + 3] = 255 * Math.min(1, A[k]); }
+  /* and then on to the canvas, in eight goes */
+  const c = cvs(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), e = im.data, enc = v => 255 * Math.pow(sat(v / K), 1 / 2.2);
+  const ink = q => { for (let k = W * H * q / 8 | 0; k < (W * H * (q + 1) / 8 | 0); k++) { const a = A[k] || 1e-6; e[k * 4] = enc(C[k * 3] / a); e[k * 4 + 1] = enc(C[k * 3 + 1] / a); e[k * 4 + 2] = enc(C[k * 3 + 2] / a); e[k * 4 + 3] = 255 * Math.min(1, A[k]); } };
+
+  const done = () => {
   x.putImageData(im, 0, 0);
 
   /* the pagoda on its knoll: five roofs with the eaves turned up, the finial
@@ -2628,10 +2765,12 @@ function texIsland(o) {
       x.fillRect(cx - .07 * mx + dx, y0 - 3.2 * my, .14 * mx, 3.2 * my);
       for (let r2 = 0; r2 < 6; r2++) x.fillRect(cx - .26 * mx + dx, y0 - (.5 + r2 * .42) * my, .52 * mx, .10 * my);
     };
-    draw(1.3, 'rgb(104,104,134)'); draw(0, 'rgb(58,54,78)');
-    x.fillStyle = 'rgb(255,190,110)'; x.fillRect(cx - .45 * mx, by - .80 * my, .30 * mx, .42 * my); x.fillRect(cx + .15 * mx, by - .80 * my, .30 * mx, .42 * my);
+    if (o.roofC) { draw(-1.3, 'rgb(206,190,172)'); draw(0, 'rgb(138,104,92)'); } else { draw(1.3, 'rgb(104,104,134)'); draw(0, 'rgb(58,54,78)'); }
+    x.fillStyle = o.roofC ? 'rgb(74,58,54)' : 'rgb(255,190,110)'; x.fillRect(cx - .45 * mx, by - .80 * my, .30 * mx, .42 * my); x.fillRect(cx + .15 * mx, by - .80 * my, .30 * mx, .42 * my);
   }
   return { c: c, crest: crest, sx: sx, sy: sy, lamps: lamps };
+  };
+  return { rows: R + 8, row: r => { if (r > R) ink(r - R - 1); else row(r); }, done: done };
 }
 
 /* A real cloud deck, not streaks. Every texel is taken out along its own line
@@ -3372,6 +3511,43 @@ function hasFastGL() {
     return true;
   } catch (e) { return false; }
 }
+/* ============================================================== the hour
+   The harbour keeps two hours: the night it was built for, and a clear early
+   morning. Whatever differs between them is registered here by the code that
+   makes it, and applyHour() runs down the list. Nothing is rebuilt and no
+   light is taken away — by day the lamps burn at nothing — so every shader
+   that was compiled for one hour serves the other.
+   What has to be painted (the sky, what it lights, the far shore) is painted
+   once per hour, and the second hour only when somebody asks for it. */
+const HOUR = { day: false, want: false, sets: {}, busy: false, list: [] };
+const atHour = f => { HOUR.list.push(f); };
+const nightOnly = o => { atHour(d => { o.visible = !d; }); return o; };       /* a mesh, or a material many meshes share */
+const dayTint = (col, r, g, b) => { const n = col.clone(); atHour(d => { if (d) col.setRGB(r, g, b); else col.copy(n); }); };
+const dayVal = (o, k, v) => { const n = o[k]; atHour(d => { o[k] = d ? v : n; }); };
+const SUN = { x: -.50, y: .40, z: .77 };             /* low, and behind the left shoulder of whoever is looking out */
+function applyHour(day) {
+  HOUR.day = day;
+  WORLD.uLamp.value = day ? 0 : 1; WORLD.uDay.value = day ? 1 : 0;
+  const S = HOUR.sets[day ? 'day' : 'night'];
+  HOUR.list.forEach(f => f(day, S));
+  if (WANT_SHADOW && WORLD.key) WORLD.key.shadow.needsUpdate = true;
+  POST.histOK = false; CARDS.forEach(C => { C.dirty = true; }); MOTION.dirty = true;
+}
+/* everything painted for one hour, handed back as a list of small steps so it
+   can be done between frames while the other hour is still on the screen */
+function hourSteps(day) {
+  const S = { sky: null, env: null, isl: [] }, steps = [];
+  steps.push(() => { S.sky = tx(day ? texSkyDay() : texSkyDusk(), { wrap: THREE.MirroredRepeatWrapping }); });
+  steps.push(() => { S.env = bakeEnv(day ? texEnvDay() : texEnvDusk()); });
+  farShore().forEach((r, i) => {
+    const o = day ? Object.assign({}, r, DAY_LAND, r.day) : r; let j = null, k = 0;
+    const row = () => { if (!j) j = islandJob(o); if (k <= j.rows) { j.row(k++); return true; } const t = j.done(); S.isl[i] = Object.assign({ map: tx(t.c, { aniso: 4 }), k: o.k || ISLE_K }, t); return false; };
+    steps.push(row);
+  });
+  if (day) steps.push(() => { [S.sky].concat(S.isl.map(t => t.map)).forEach(t => renderer.initTexture(t)); });
+  return { set: S, steps: steps };
+}
+
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
   if (!hasFastGL()) throw new Error('no hardware-accelerated webgl');
@@ -3404,6 +3580,11 @@ function initGL() {
      distance, so the wharf under the camera does not follow it. */
   scene.fog = new THREE.FogExp2(0x1b1836, 0.0132);
   scene.background = new THREE.Color(0x0a0b1a);
+  dayTint(scene.fog.color, .56, .66, .74); dayVal(scene.fog, 'density', .0062); dayTint(scene.background, .62, .72, .80);
+  WORLD.uLamp = { value: 1 }; WORLD.uDay = { value: 0 }; WORLD.uSunV = { value: new THREE.Vector3(0, 1, 0) };
+  WORLD.airSea = { value: new THREE.Vector3(.080, .062, .140) }; WORLD.airTown = { value: new THREE.Vector3(.064, .051, .103) };
+  atHour(d => { if (d) { WORLD.airSea.value.set(.52, .63, .70); WORLD.airTown.value.set(.50, .60, .67); }
+    else { WORLD.airSea.value.set(.080, .062, .140); WORLD.airTown.value.set(.064, .051, .103); } });
   camera = new THREE.PerspectiveCamera(36, vpW() / vpH(), .35, 320);
   scene.add(camera);
 }
@@ -3551,19 +3732,73 @@ const MOON    = { x: 26.0, y: 23.2, z: -98, r: 7.2 };
    scene is lit only where a lamp reaches and everything else is the flat
    product of one ambient term, which is exactly what makes CG night look
    like CG. */
-function buildEnv() {
-  const pm = new THREE.PMREMGenerator(renderer);
+function bakeEnv(strip) {
+  /* kept, not thrown away: its shaders take longer to compile than to run, and
+     the second hour would stop the harbour for half a second to do it again */
+  const pm = HOUR.pm || (HOUR.pm = new THREE.PMREMGenerator(renderer));
   pm.compileEquirectangularShader();
-  const src = tx(texEnvDusk());
+  const src = tx(strip);
   src.mapping = THREE.EquirectangularReflectionMapping;
   const rt = pm.fromEquirectangular(src);
-  scene.environment = rt.texture;
-  WORLD.env = rt.texture;
-  pm.dispose(); src.dispose();
+  src.dispose();
+  return rt.texture;
 }
 
 /* ---------------------------------------------------------- sky and islands */
-function buildSky() {
+function farShore() {
+  /* The islands that close the strait, in three ranks — and aerial
+     perspective is what separates them. Each rank further off is lighter,
+     bluer and flatter in contrast than the one in front of it, because more
+     air stands between it and the eye. They were all painted near-black and
+     then tinted darker still, so the three came out as one black band.
+     fog off: the air is painted into them, a row of hillside at a time, and
+     real fog at a hundred and fifty metres would lift the lot to one colour.
+     The far range sits behind the moon and stays low wherever the disc is; the
+     middle rank stands in front of it and takes a bite out of its lower limb,
+     which is how a moon rises behind hills. */
+  return [
+    { z: -128, x: -30, wm: 360, hm: 34, W: 3072, H: 320, seed: 1207, rows: 100, deep: 62, thick: .009, mist: .74, mistH: 3.0,
+      shade: [.026, .024, .054], lit: [.112, .106, .165], haze: [.090, .064, .122], day: { haze: [.56, .64, .72], thick: .009, mist: .5, gshade: [.10, .15, .20], glit: [.34, .36, .30], snowS: 1 }, spur: 11, run: 2.6, carve: .42, rough: .42,
+      /* one mountain that is not like the others, standing where the gate
+         frames it: a cone the weather has fluted, with the first snow on it.
+         The range stays low under the moon, which it must never be seen in
+         front of */
+      peak: { m: 206, t: .56, h: 25.5, w: 25 },
+      prof: (m, n) => 6.5 + 3.0 * (fbm(n, m / 55, .5, 4, 2.1, .55) * .5 + .5)
+        + 13 * Math.exp(-Math.pow((m - 62) / 30, 2)) + 9 * Math.exp(-Math.pow((m - 118) / 26, 2))
+        + 5 * Math.exp(-Math.pow((m - 160) / 18, 2)) + 11 * Math.exp(-Math.pow((m - 318) / 26, 2))
+        + 2.0 * fbm(n, m / 8, 2.2, 4, 2.2, .52) },
+    { z: -96, x: 46, wm: 260, hm: 24, W: 2560, H: 256, seed: 1311, rows: 62, deep: 44, thick: .016, mist: .62, mistH: 1.9,
+      shade: [.0105, .0115, .0230], lit: [.066, .076, .096], haze: [.074, .055, .108], day: { haze: [.56, .63, .66], thick: .016 }, spur: 13, run: 2.2, carve: .46, rough: .20,
+      trees: true, treeH: [.8, 1.7],
+      prof: (m, n) => 5.4 + 7.2 * (fbm(n, m / 46, 1.3, 4, 2.0, .55) * .5 + .5)
+        + 5.4 * Math.exp(-Math.pow((m - 96) / 34, 2)) + 3.6 * Math.exp(-Math.pow((m - 200) / 28, 2)) },
+    { z: -82, x: -64, wm: 200, hm: 15, W: 3072, H: 256, seed: 1423, rows: 58, deep: 34, thick: .011, mist: .46, mistH: 1.0,
+      shade: [.0060, .0072, .0140], lit: [.044, .053, .064], haze: [.056, .044, .084], day: { haze: [.54, .60, .60], thick: .010, mist: .36 }, spur: 10, run: 2.0, carve: .44, rough: .16,
+      trees: true, treeH: [.9, 2.0], pagoda: { xm: 70, s: .72 },
+      villages: [[122, 9, 13], [146, 12, 14], [166, 8, 11], [181, 4, 7], [96, 4, 14]],
+      prof: (m, n) => {
+        /* a headland: high and wooded on the left, running down to a long
+           low shore on the right where the village is — and a knoll at 70 m
+           flattened for the pagoda */
+        const hill = 7.6 * (1 - smooth(100, 186, m)) + 2.5, roll = 2.3 * fbm(n, m / 22, .7, 4, 2.0, .55) * (1 - smooth(112, 176, m) * .7);
+        return lerp(hill + roll + 2.2 * Math.exp(-Math.pow((m - 70) / 9, 2)), 10.4, Math.exp(-Math.pow((m - 70) / 4, 2)) * .85);
+      } },
+    /* two rocks in the strait with pines on them, a good way in front of the
+       shore, so there is something out there to be nearer than something else */
+    { z: -77.5, x: 32, wm: 27, hm: 12, W: 768, H: 320, seed: 1531, rows: 40, deep: 9, thick: .010, mist: .30, mistH: .55, end: .10,
+      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], day: { haze: [.46, .54, .57], thick: .003, mist: .16 }, spur: 3.2, run: 1.6, carve: .34, rough: .34,
+      trees: true, pines: true, rock: true, treeH: [1.5, 2.7], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
+      prof: (m, n) => 1.4 + 4.3 * Math.exp(-Math.pow((m - 11) / 4.4, 2)) + 2.5 * Math.exp(-Math.pow((m - 18.5) / 2.6, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) },
+    { z: -72.5, x: -40, wm: 22, hm: 12, W: 640, H: 320, seed: 1537, rows: 40, deep: 8, thick: .010, mist: .30, mistH: .55, end: .10,
+      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], day: { haze: [.46, .54, .57], thick: .003, mist: .16 }, spur: 3.0, run: 1.6, carve: .34, rough: .34,
+      trees: true, pines: true, rock: true, treeH: [1.6, 2.8], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
+      prof: (m, n) => 1.3 + 3.6 * Math.exp(-Math.pow((m - 13) / 3.6, 2)) + 1.6 * Math.exp(-Math.pow((m - 6.5) / 2.2, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) }
+  ];
+}
+
+function buildSky(S) {
+  scene.environment = S.env; atHour((d, q) => { scene.environment = q.env; });
   /* Flat across the strait, then turned back down both sides. As one flat
      sheet it simply ended, and any shot that looked across the harbour rather
      than out of it — the whole of the projects walk — had a ruled vertical
@@ -3578,64 +3813,16 @@ function buildSky() {
     su.setX(i, q / 460 + .5);
   }
   const sky = new THREE.Mesh(skyG,
-    new THREE.MeshBasicMaterial({ color: hdr(.72, .70, .82), map: tx(texSkyDusk(), { wrap: THREE.MirroredRepeatWrapping }),
+    new THREE.MeshBasicMaterial({ color: hdr(.72, .70, .82), map: S.sky,
       depthWrite: false, fog: false, toneMapped: false }));
   sky.frustumCulled = false;
   sky.position.set(0, 72, -150); sky.renderOrder = 0; scene.add(sky);
   WORLD.sky = sky;
+  dayTint(sky.material.color, 1.12, 1.12, 1.12); atHour((d, q) => { sky.material.map = q.sky; });
 
-  /* The islands that close the strait, in three ranks — and aerial
-     perspective is what separates them. Each rank further off is lighter,
-     bluer and flatter in contrast than the one in front of it, because more
-     air stands between it and the eye. They were all painted near-black and
-     then tinted darker still, so the three came out as one black band.
-     fog off: the air is painted into them, a row of hillside at a time, and
-     real fog at a hundred and fifty metres would lift the lot to one colour.
-     The far range sits behind the moon and stays low wherever the disc is; the
-     middle rank stands in front of it and takes a bite out of its lower limb,
-     which is how a moon rises behind hills. */
-  const ranks = [
-    { z: -128, x: -30, wm: 360, hm: 34, W: 3072, H: 320, seed: 1207, rows: 100, deep: 62, thick: .009, mist: .74, mistH: 3.0,
-      shade: [.026, .024, .054], lit: [.112, .106, .165], haze: [.090, .064, .122], spur: 11, run: 2.6, carve: .42, rough: .42,
-      /* one mountain that is not like the others, standing where the gate
-         frames it: a cone the weather has fluted, with the first snow on it.
-         The range stays low under the moon, which it must never be seen in
-         front of */
-      peak: { m: 206, t: .56, h: 25.5, w: 25 },
-      prof: (m, n) => 6.5 + 3.0 * (fbm(n, m / 55, .5, 4, 2.1, .55) * .5 + .5)
-        + 13 * Math.exp(-Math.pow((m - 62) / 30, 2)) + 9 * Math.exp(-Math.pow((m - 118) / 26, 2))
-        + 5 * Math.exp(-Math.pow((m - 160) / 18, 2)) + 11 * Math.exp(-Math.pow((m - 318) / 26, 2))
-        + 2.0 * fbm(n, m / 8, 2.2, 4, 2.2, .52) },
-    { z: -96, x: 46, wm: 260, hm: 24, W: 2560, H: 256, seed: 1311, rows: 62, deep: 44, thick: .016, mist: .62, mistH: 1.9,
-      shade: [.0105, .0115, .0230], lit: [.066, .076, .096], haze: [.074, .055, .108], spur: 13, run: 2.2, carve: .46, rough: .20,
-      trees: true, treeH: [.8, 1.7],
-      prof: (m, n) => 5.4 + 7.2 * (fbm(n, m / 46, 1.3, 4, 2.0, .55) * .5 + .5)
-        + 5.4 * Math.exp(-Math.pow((m - 96) / 34, 2)) + 3.6 * Math.exp(-Math.pow((m - 200) / 28, 2)) },
-    { z: -82, x: -64, wm: 200, hm: 15, W: 3072, H: 256, seed: 1423, rows: 58, deep: 34, thick: .011, mist: .46, mistH: 1.0,
-      shade: [.0060, .0072, .0140], lit: [.044, .053, .064], haze: [.056, .044, .084], spur: 10, run: 2.0, carve: .44, rough: .16,
-      trees: true, treeH: [.9, 2.0], pagoda: { xm: 70, s: .72 },
-      villages: [[122, 9, 13], [146, 12, 14], [166, 8, 11], [181, 4, 7], [96, 4, 14]],
-      prof: (m, n) => {
-        /* a headland: high and wooded on the left, running down to a long
-           low shore on the right where the village is — and a knoll at 70 m
-           flattened for the pagoda */
-        const hill = 7.6 * (1 - smooth(100, 186, m)) + 2.5, roll = 2.3 * fbm(n, m / 22, .7, 4, 2.0, .55) * (1 - smooth(112, 176, m) * .7);
-        return lerp(hill + roll + 2.2 * Math.exp(-Math.pow((m - 70) / 9, 2)), 10.4, Math.exp(-Math.pow((m - 70) / 4, 2)) * .85);
-      } },
-    /* two rocks in the strait with pines on them, a good way in front of the
-       shore, so there is something out there to be nearer than something else */
-    { z: -77.5, x: 32, wm: 27, hm: 12, W: 768, H: 320, seed: 1531, rows: 40, deep: 9, thick: .010, mist: .30, mistH: .55, end: .10,
-      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], spur: 3.2, run: 1.6, carve: .34, rough: .34,
-      trees: true, pines: true, rock: true, treeH: [1.5, 2.7], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
-      prof: (m, n) => 1.4 + 4.3 * Math.exp(-Math.pow((m - 11) / 4.4, 2)) + 2.5 * Math.exp(-Math.pow((m - 18.5) / 2.6, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) },
-    { z: -72.5, x: -40, wm: 22, hm: 12, W: 640, H: 320, seed: 1537, rows: 40, deep: 8, thick: .010, mist: .30, mistH: .55, end: .10,
-      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], spur: 3.0, run: 1.6, carve: .34, rough: .34,
-      trees: true, pines: true, rock: true, treeH: [1.6, 2.8], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
-      prof: (m, n) => 1.3 + 3.6 * Math.exp(-Math.pow((m - 13) / 3.6, 2)) + 1.6 * Math.exp(-Math.pow((m - 6.5) / 2.2, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) }
-  ];
   WORLD.islands = [];
-  ranks.forEach((r, i) => {
-    const t = texIsland(r), map = tx(t.c, { aniso: 4 });
+  farShore().forEach((r, i) => {
+    const t = S.isl[i], map = t.map;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r.wm, r.hm),
       new THREE.MeshBasicMaterial({ map: map, transparent: true, color: hdr(ISLE_K, ISLE_K, ISLE_K), depthWrite: false, fog: false }));
     /* the foot of each rank stands a little under the water, so the sea makes
@@ -3647,6 +3834,7 @@ function buildSky() {
     m.renderOrder = 1.01 + i * .01;
     if (r.rock) { m.material.depthWrite = true; m.material.alphaTest = .30; }
     WORLD.islands.push(Object.assign({ mesh: m, map: map }, r, t));
+    atHour((d, q) => { m.material.map = q.isl[i].map; m.material.color.setRGB(q.isl[i].k, q.isl[i].k, q.isl[i].k); });
     if (r.rock) pool(r.x, r.z + 2.2, r.wm * .9, 9, .50);
   });
 
@@ -3707,7 +3895,7 @@ function buildStars() {
   }));
   pts.frustumCulled = false; pts.renderOrder = 0;
   scene.add(pts);
-  WORLD.stars = pts; WORLD.starU = U;
+  WORLD.stars = nightOnly(pts); WORLD.starU = U;
 }
 
 /* Weather. A layer behind the islands and in front of the sky, drifting
@@ -3720,7 +3908,8 @@ function buildClouds() {
   const tex = tx(texClouds(), { srgb: false, aniso: 4 });
   const U = { uT: WORLD.uT, uTex: { value: tex }, uMoon: { value: WORLD.moon ? WORLD.moon.position : new THREE.Vector3(MOON.x, MOON.y, MOON.z) },
     uDark: { value: new THREE.Color().setRGB(.022, .023, .046) },
-    uLit: { value: new THREE.Color().setRGB(.175, .180, .245) }, uOp: { value: .94 } };
+    uLit: { value: new THREE.Color().setRGB(.175, .180, .245) }, uOp: { value: .94 }, uDay: WORLD.uDay };
+  dayTint(U.uDark.value, .50, .58, .68); dayTint(U.uLit.value, 1.12, 1.08, 1.02);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(470, 132), new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader:
@@ -3728,7 +3917,7 @@ function buildClouds() {
       'void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;\n' +
       ' gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader:
-      'uniform sampler2D uTex; uniform float uT; uniform vec3 uMoon, uDark, uLit; uniform float uOp;\n' +
+      'uniform sampler2D uTex; uniform float uT, uDay; uniform vec3 uMoon, uDark, uLit; uniform float uOp;\n' +
       'varying vec2 vUv; varying vec3 vW;\n' +
       'void main(){\n' +
       ' vec3 t = texture2D(uTex, vec2(vUv.x * 0.94 + 0.03 + 0.026 * sin(uT * 0.0040), vUv.y)).rgb;\n' +
@@ -3740,6 +3929,11 @@ function buildClouds() {
       ' float lit = t.g * (0.22 + 1.05 * near) + close * (1.0 - t.r) * 1.5;\n' +
       ' vec3 c = mix(uDark, uLit, clamp(lit, 0.0, 2.2));\n' +
       ' float al = t.r * uOp * mix(0.34, 1.0, smoothstep(0.070, 0.150, ang));\n' +
+      /* by day it is lit from in front: white, and grey only where it is thick
+         and there is more of it above. The horizon end goes off into the air */
+      ' if (uDay > 0.5) { float up = texture2D(uTex, vec2(vUv.x * 0.94 + 0.03 + 0.026 * sin(uT * 0.0040) - 0.004, vUv.y + 0.030)).r;\n' +
+      '  c = mix(uLit, uDark, clamp(t.r * 0.30 + up * t.r * 0.85, 0.0, 1.0)); al = smoothstep(0.02, 0.55, t.r) * 0.94;\n' +
+      '  float h2 = ci * (1.0 - al) * 0.42, a2 = (al + h2) * side * smoothstep(0.16, 0.34, vUv.y); gl_FragColor = vec4(mix(c, uLit, h2 / max(al + h2, 1e-3)), a2); return; }\n' +
       /* the cirrus shows only by the light in it */
       ' float hi = ci * (1.0 - al) * (0.10 + 0.34 * near) * mix(0.25, 1.0, smoothstep(0.070, 0.150, ang));\n' +
       ' float a = (al + hi) * side;\n' +
@@ -3794,7 +3988,7 @@ function buildShoreLights(isl) {
       ' gl_FragColor = vec4(vC * vA, exp(-r2 * 2.6)); }'
   }));
   pts.frustumCulled = false; pts.renderOrder = 3;
-  scene.add(pts);
+  scene.add(nightOnly(pts));
 
   /* the streaks: flat on the water, running from under each light toward the
      viewer, broken into the bands a light on moving water always is */
@@ -3831,7 +4025,7 @@ function buildShoreLights(isl) {
       ' gl_FragColor = vec4(vec3(1.0, 0.62, 0.28) * a, 1.0); }'
   }));
   refl.frustumCulled = false; refl.renderOrder = 5;
-  scene.add(refl);
+  scene.add(nightOnly(refl));
   WORLD.shoreU = U;
 }
 
@@ -3848,13 +4042,13 @@ function buildMoon() {
     new THREE.MeshBasicMaterial({ map: tx(texMoon()), color: hdr(1.26, 1.22, 1.13),
       transparent: true, depthWrite: false, fog: false, toneMapped: false }));
   disc.position.set(MOON.x, MOON.y, MOON.z); disc.renderOrder = .5;   /* under the cloud, over the stars */
-  scene.add(disc); WORLD.moon = disc;
+  scene.add(nightOnly(disc)); WORLD.moon = disc;
 
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(MOON.r * 8.4, MOON.r * 8.4),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(226,232,255,.86)', 'rgba(148,150,224,.24)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .56 }));
   halo.position.set(MOON.x, MOON.y, MOON.z - .3); halo.renderOrder = 1;   /* over the cloud it lights */
-  scene.add(halo); WORLD.moonHalo = halo;
+  scene.add(nightOnly(halo)); WORLD.moonHalo = halo;
 }
 /* On a tall frame the rig steps back and its horizontal reach narrows, which
    would slide the moon off the right edge — draw it in by the same amount,
@@ -3950,6 +4144,7 @@ function buildReflections() {
       ' gl_FragColor = vec4(c / max(al, 1e-3) * uK * 0.92, al * f * 0.84); }'
   }));
   m.rotation.x = -Math.PI / 2; m.position.set(-8, .02, -59.2); m.renderOrder = 3; m.name = 'reflect'; scene.add(m);
+  atHour((d, q) => { U.uA.value = q.isl[2].map; U.uB.value = q.isl[1].map; U.uK.value = q.isl[2].k; });
 }
 function buildSea() {
   const nrm = tx(texWaterNrm(), { wrap: THREE.RepeatWrapping, repeat: [34, 34], srgb: false, aniso: 8 });
@@ -4002,7 +4197,9 @@ function buildSea() {
         '  #endif\n' +
         '  roughnessFactor = min(1.0, roughnessFactor + length(fwidth(normal)) * 0.55 + seaFar * 0.10);\n');
   };
-  const wave = mat.onBeforeCompile; mat.onBeforeCompile = sh => { wave(sh); farAir(sh, '0.080, 0.062, 0.140'); };
+  const wave = mat.onBeforeCompile; mat.onBeforeCompile = sh => { wave(sh); farAir(sh, WORLD.airSea); };
+  dayTint(mat.color, .010, .036, .038); dayVal(mat, 'metalness', .0); dayVal(mat, 'roughness', .13);
+  dayVal(mat.normalScale, 'x', .95); dayVal(mat.normalScale, 'y', .95);
   const SEG = LOW ? 110 : 190;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520, SEG, SEG), mat);
   sea.rotation.x = -Math.PI / 2;
@@ -4015,7 +4212,7 @@ function buildSea() {
   const horizon = new THREE.Mesh(new THREE.PlaneGeometry(420, 26),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(196,150,190,.50)', 'rgba(122,96,180,.20)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .30 }));
-  horizon.position.set(0, 3.5, -132); horizon.renderOrder = 2; scene.add(horizon);
+  horizon.position.set(0, 3.5, -132); horizon.renderOrder = 2; scene.add(nightOnly(horizon));
 
   buildReflections();
 
@@ -4046,18 +4243,20 @@ function buildMoonPath() {
   g.setAttribute('aSz', new THREE.BufferAttribute(sz, 1));
   const pts = new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: { uT: WORLD.uT, uTex: { value: tx(texGlow('rgba(255,252,240,1)', 'rgba(198,206,255,.42)')) },
-      uPx: { value: vpH() } },
+      uPx: { value: vpH() }, uDay: WORLD.uDay, uGain: { value: .85 } },
     /* no fog on this one: a raw ShaderMaterial with fog:true is handed the
        fog uniforms only if it declares them, and the band is graded by its
        own distance term instead */
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     vertexShader:
-      'attribute float aSeed; attribute float aSz; uniform float uT; uniform float uPx;\n' +
+      'attribute float aSeed; attribute float aSz; uniform float uT, uDay; uniform float uPx;\n' +
       SEA_GLSL + '\n' +
       'varying float vA;\n' +
       'void main(){ vec3 p = position;\n' +
       ' p.x += sin(uT*0.5 + aSeed*31.0)*0.7;\n' +
       ' p.z += cos(uT*0.4 + aSeed*17.0)*0.5;\n' +
+      /* by day the sun is behind, so there is no path: single facets, all over */
+      ' if (uDay > 0.5) p.x = (fract(aSeed * 91.7) - 0.5) * (22.0 - p.z * 1.1);\n' +
       /* on the water, not at a fixed height that the crests roll over */
       ' vec4 wq = modelMatrix * vec4(p, 1.0);\n' +
       ' p.y = 0.07 + wv(vec2(wq.x, -wq.z));\n' +
@@ -4065,17 +4264,18 @@ function buildMoonPath() {
          back round inside the time anyone looks at it */
       ' float w = sin(uT*(1.1+aSeed*2.6) + aSeed*44.0)*0.5+0.5;\n' +
       ' float w2 = sin(uT*(0.37+aSeed*0.6) + aSeed*13.0)*0.5+0.5;\n' +
-      ' vA = pow(w,3.0)*(0.35+0.65*w2);\n' +
+      ' vA = pow(w, uDay > 0.5 ? 14.0 : 3.0)*(0.35+0.65*w2);\n' +
       ' vec4 mv = modelViewMatrix * vec4(p,1.0);\n' +
       ' gl_PointSize = uPx * aSz * 0.010 / max(-mv.z, 0.6);\n' +
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
-      'uniform sampler2D uTex; varying float vA;\n' +
+      'uniform sampler2D uTex; uniform float uGain; varying float vA;\n' +
       'void main(){ vec4 t = texture2D(uTex, gl_PointCoord);\n' +
-      ' gl_FragColor = vec4(t.rgb, t.a * vA * 0.85); }'
+      ' gl_FragColor = vec4(t.rgb, t.a * vA * uGain); }'
   }));
   pts.frustumCulled = false; pts.renderOrder = 6;
   scene.add(pts); WORLD.moonPath = pts;
+  dayVal(pts.material.uniforms.uGain, 'value', 1.6);
 }
 
 /* a light lying on the water: whatever is burning above it, stretched down
@@ -4091,7 +4291,7 @@ function glint(x, z, w, len, inner, mid, opacity, y) {
   m.rotation.x = -Math.PI / 2;
   m.position.set(x, y === undefined ? .05 : y, z);
   m.renderOrder = 5;
-  scene.add(m);
+  scene.add(nightOnly(m));
   WORLD.glints = WORLD.glints || [];
   WORLD.glints.push({ mesh: m, base: opacity, ph: Math.random() * TAU });
   return m;
@@ -4113,7 +4313,7 @@ function pool(x, z, w, len, opacity, y) {
   m.rotation.x = -Math.PI / 2;
   m.position.set(x, y === undefined ? .035 : y, z);
   m.renderOrder = 4;                       /* under every glint, over the sea */
-  scene.add(m);
+  scene.add(m); if (far) dayVal(mat, 'opacity', mat.opacity * .7);
   return m;
 }
 
@@ -4598,6 +4798,7 @@ function buildTorii() {
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); pg.setAttribute('aD', new THREE.Float32BufferAttribute(dr, 1)); pg.setIndex(idx);
     const pm = new THREE.MeshBasicMaterial({ vertexColors: true, color: hdr(.44, .43, .49), side: THREE.DoubleSide, fog: true, toneMapped: false });
     pm.onBeforeCompile = q => { q.uniforms.uT = WORLD.uT; q.vertexShader = 'uniform float uT; attribute float aD;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float wd = 0.6 + 0.4 * sin(uT * 0.31 + position.x * 0.22);\n  transformed.x += (0.05 * sin(uT * 1.7 + position.x * 2.1 + aD * 1.4) + 0.03) * aD * wd; transformed.z += (0.09 * sin(uT * 1.25 + position.x * 1.3 + aD) + 0.05) * aD * wd;'); };
+    dayTint(pm.color, .92, .90, .85);
     const mesh = new THREE.Mesh(pg, pm); mesh.name = 'gate:shide'; mesh.frustumCulled = false; g.add(mesh); }
 
   /* 港の灯, in gold leaf on a black ground, and both of them old. Painted once
@@ -4624,7 +4825,7 @@ function buildTorii() {
       for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const a = b + j * (K + 1) + i; idx.push(a, a + K + 1, a + 1, a + 1, a + K + 1, a + K + 2); } };
     [-1, 1].forEach(s => { put(s * SPAN, TORII_Z + .1, 3.5, s); [-1, 1].forEach(d => put(s * 10.02, TORII_Z + d * 3.33, 1.25, d + s * 2)); });
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); fg.setIndex(idx);
-    const f = new THREE.Mesh(fg, rideSea(new THREE.MeshBasicMaterial({ map: tx(c), color: hdr(.155, .150, .235), transparent: true, depthWrite: false, fog: false, opacity: .85 }))); f.renderOrder = 4.5; f.name = 'gate:foam'; scene.add(f); }
+    const f = new THREE.Mesh(fg, rideSea(new THREE.MeshBasicMaterial({ map: tx(c), color: hdr(.155, .150, .235), transparent: true, depthWrite: false, fog: false, opacity: .85 }))); f.renderOrder = 4.5; f.name = 'gate:foam'; scene.add(f); dayTint(f.material.color, .86, .92, .92); }
 
   /* what it leaves on the water: the trunks' own shade first, then the
      lacquer they throw back */
@@ -4871,14 +5072,31 @@ function settle(T) {
    left to itself past the gate it lights a ship up paler than the hill behind
    her. Beyond the moles it settles to the colour of the air the far shore is
    painted in, and never quite closes. */
-function farAir(sh, c) {
-  sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>',
+function farAir(sh, air) {
+  sh.uniforms.uAir = air;
+  sh.fragmentShader = 'uniform vec3 uAir;\n' + sh.fragmentShader.replace('#include <fog_fragment>',
     '#ifdef USE_FOG\n  float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth), fa = smoothstep(36.0, 84.0, vFogDepth);\n' +
-    '  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, vec3(' + c + '), fa), fogFactor * (1.0 - fa * 0.24));\n#endif');
+    '  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, uAir, fa), fogFactor * (1.0 - fa * 0.24));\n#endif');
+}
+/* A window or a lamp is painted already lit. By day the same sheet is read as
+   what it is — white paper and dark lattice, as bright as whatever side of the
+   house it is on. */
+function paperByDay(m, full) {                            /* full: one plain sheet, no lattice */
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uLamp = WORLD.uLamp; sh.uniforms.uSunV = WORLD.uSunV;
+    sh.vertexShader = 'varying vec3 vPv;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vPv = mvPosition.xyz;');
+    sh.fragmentShader = 'uniform float uLamp; uniform vec3 uSunV; varying vec3 vPv;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' +
+      '  if (uLamp < 0.5) { float pl = dot(sampledDiffuseColor.rgb, vec3(0.30, 0.55, 0.15)); vec3 pn = normalize(cross(dFdx(vPv), dFdy(vPv)));\n' +
+      '   diffuseColor.rgb = mix(' + (full ? 'vec3(0.46, 0.42, 0.34)' : 'vec3(0.050, 0.040, 0.032)') + ', vec3(0.70, 0.66, 0.57), smoothstep(' + (full ? '0.000, 0.060' : '0.020, 0.360') + ', pl)) * (vec3(0.36, 0.42, 0.52) + vec3(1.05, 0.88, 0.68) * max(dot(pn, uSunV), 0.0)); }\n');
+  };
+  return m;
 }
 function townMat(key) {
-  if (key === 'pane') return lib('tmPane', () => new THREE.MeshBasicMaterial({ map: tx(texOpenings(), { aniso: 16 }), color: hdr(1.30, 1.10, .92), fog: true, toneMapped: false }));
-  if (key === 'spill') return lib('tmSpill', () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  if (key === 'pane') return lib('tmPane', () => {
+    const m = new THREE.MeshBasicMaterial({ map: tx(texOpenings(), { aniso: 16 }), color: hdr(1.30, 1.10, .92), fog: true, toneMapped: false });
+    return paperByDay(m);
+  });
+  if (key === 'spill') return lib('tmSpill', () => nightOnly(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   return lib('tm' + key, () => {
     const m = key === 'cloth'
       ? new THREE.MeshStandardMaterial({ map: tx(texCloths()), alphaTest: .5, side: THREE.DoubleSide, roughness: 1 })
@@ -4904,16 +5122,20 @@ function townMat(key) {
     if (key === 'paving') m.userData.env = .55;                /* there is rain standing in it */
     /* cloth lets light through: the far side of a sail with the moon behind it
        is never black */
-    if (key === 'sail') { m.side = THREE.DoubleSide; m.emissive = new THREE.Color().setRGB(.045, .047, .066); m.emissiveMap = m.map; }
+    if (key === 'sail') { m.side = THREE.DoubleSide; m.emissive = new THREE.Color().setRGB(.045, .047, .066); m.emissiveMap = m.map; dayTint(m.emissive, .34, .32, .28); }
     if (key === 'tile') m.userData.env = .24;
+    /* the colours were mixed for moonlight, which is blue already */
+    const W = { gatep: [.92, .43, .25], lacq: [.78, .38, .26], stone: [1.20, 1.06, .86], ashlar: [1.10, .98, .82], paving: [1.20, 1.04, .84], plaster: [.72, .68, .60], wood: [.66, .56, .46], boards: [.64, .54, .44], tile: [.30, .32, .35], thatch: [.62, .52, .38], sail: [.74, .69, .60] }[key];
+    if (W) dayTint(m.color, W[0], W[1], W[2]);
     m.vertexColors = true;
     m.onBeforeCompile = sh => {
+      sh.uniforms.uLamp = WORLD.uLamp;
       sh.vertexShader = 'attribute float aGlow; varying float vGlow;\n' + sh.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGlow = aGlow;');
-      sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vGlow * vec3(3.4, 1.75, .74);');
+      sh.fragmentShader = 'varying float vGlow; uniform float uLamp;\n' + sh.fragmentShader
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vGlow * uLamp * vec3(3.4, 1.75, .74);');
       if (key === 'gatep') tideWorn(sh);
-      farAir(sh, '0.064, 0.051, 0.103');
+      farAir(sh, WORLD.airTown);
     };
     return m;
   });
@@ -5301,11 +5523,11 @@ function buildBeacon(x, z) {
   const flameMat = new THREE.MeshBasicMaterial({ color: hdr(3.4, 1.7, .62), fog: false, toneMapped: false });
   const flame = new THREE.Mesh(new THREE.SphereGeometry(.72, 16, 12), flameMat);
   flame.position.y = y + 1.0; g.add(flame);
-  WORLD.beaconMat = flameMat;
+  WORLD.beaconMat = flameMat; nightOnly(flame);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(13, 13),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(255,196,120,.92)', 'rgba(255,132,40,.30)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .55 }));
-  halo.position.y = y + 1.0; halo.userData.billboard = true; halo.renderOrder = 4; g.add(halo);
+  halo.position.y = y + 1.0; halo.userData.billboard = true; halo.renderOrder = 4; g.add(nightOnly(halo));
   WORLD.beaconHalo = halo;
 
   g.position.set(x, MOLE_Y, z);
@@ -5372,6 +5594,8 @@ function buildTown() {
 function stoneLantern(x, z, s, y) {
   const stone = lib('lanternStone', () => surface(lib('granite', () => texStone(17, { base: [50, 54, 62] })),
     [1.5, 1.5], { color: 0x9aa3b2, metalness: 0, normal: 1.45 }));
+  /* granite, once the moon is off it — and cut less deep, or its grain crawls in full sun */
+  if (!WORLD.lanternPane) { dayTint(stone.color, 1.75, 1.52, 1.20); dayVal(stone.normalScale, 'x', .55); dayVal(stone.normalScale, 'y', .55); }
   const dark = lib('lanternDark', () => surface(lib('postWood', () => texBeam({ upright: true, tone: .40 })),
     [.9, .9], { color: 0xd0c4bc, metalness: .1, normal: .7 }));
   const g = new THREE.Group();
@@ -5390,8 +5614,8 @@ function stoneLantern(x, z, s, y) {
   const box = new THREE.Mesh(new THREE.BoxGeometry(.50, .50, .50), dark);
   box.position.y = 1.66; box.castShadow = true; g.add(box);
   const paneMat = WORLD.lanternPane || (WORLD.lanternPane =
-    new THREE.MeshBasicMaterial({ map: tx(texPane()), color: hdr(1.85, 1.10, .58),
-      fog: true, toneMapped: false }));
+    paperByDay(new THREE.MeshBasicMaterial({ map: tx(texPane()), color: hdr(1.85, 1.10, .58),
+      fog: true, toneMapped: false }), true));
   g.add(new THREE.Mesh(mergeGeos([
     new THREE.PlaneGeometry(.34, .34).translate(0, 1.66, .256),
     new THREE.PlaneGeometry(.34, .34).rotateY(Math.PI).translate(0, 1.66, -.256),
@@ -5402,7 +5626,7 @@ function stoneLantern(x, z, s, y) {
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6),
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(255,178,106,.78)', 'rgba(255,132,62,.20)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .34 }));
-  glow.position.y = 1.66; glow.renderOrder = 4; glow.userData.billboard = true; g.add(glow);
+  glow.position.y = 1.66; glow.renderOrder = 4; glow.userData.billboard = true; g.add(nightOnly(glow));
 
   g.position.set(x, y === undefined ? QUAY_Y : y, z); g.scale.setScalar(s || 1);
   scene.add(g);
@@ -5470,8 +5694,8 @@ function chochinLine(a, b, n, seed, ts) {
 /* one rope, one body, one halo — three draw calls for every lantern in the port */
 function buildChochin() {
   if (!CHOCHIN_PTS.length) return;
-  scene.add(new THREE.Mesh(mergeGeos(CHOCHIN_ROPE),
-    new THREE.MeshStandardMaterial({ color: 0x2e2a2c, roughness: .98 })));
+  const line = new THREE.MeshStandardMaterial({ color: 0x2e2a2c, roughness: .98 }); dayTint(line.color, .060, .046, .032);
+  scene.add(new THREE.Mesh(mergeGeos(CHOCHIN_ROPE), line));
   CHOCHIN_ROPE.length = 0;
 
   /* The cord and the paper in one buffer. The cord's UVs are parked in the
@@ -5492,7 +5716,7 @@ function buildChochin() {
   const mat = new THREE.MeshBasicMaterial({
     map: tx(texChochin(7)), color: hdr(2.05, 1.30, .66), fog: true, toneMapped: false });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uT = WORLD.uT; sh.uniforms.uNear = WORLD.uNear;
+    sh.uniforms.uT = WORLD.uT; sh.uniforms.uNear = WORLD.uNear; sh.uniforms.uLamp = WORLD.uLamp; sh.uniforms.uSunV = WORLD.uSunV;
     sh.vertexShader = 'uniform float uT;\nattribute float aPhase;\n' +
       'varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.vertexShader
       .replace('#include <begin_vertex>',
@@ -5511,7 +5735,7 @@ function buildChochin() {
         '#include <project_vertex>\n' +
         '  vNrm = normalize(normalMatrix * normal);\n' +
         '  vPos = mvPosition.xyz;\n');
-    sh.fragmentShader = 'uniform vec2 uNear; varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform vec2 uNear; uniform float uLamp; uniform vec3 uSunV; varying vec3 vNrm; varying vec3 vPos; varying float vFl;\n' + sh.fragmentShader
       .replace('#include <map_fragment>',
         '#include <map_fragment>\n' +
         /* how much paper the eye is looking through: 1 face on, 0 at the rim */
@@ -5525,7 +5749,9 @@ function buildChochin() {
         /* uNear is how close "too close" is: further on a portrait screen,
            where a lantern a few metres off fills the whole text column */
         '  lit *= mix(0.30, 1.0, smoothstep(uNear.x, uNear.y, -vPos.z));\n' +
-        '  diffuseColor.rgb *= max(lit, 0.028);\n');
+        '  diffuseColor.rgb *= max(lit, 0.028);\n' +
+        /* out, it is a paper bag in the sun */
+        '  if (uLamp < 0.5) diffuseColor.rgb = sampledDiffuseColor.rgb * (vec3(0.40, 0.45, 0.54) + vec3(0.98, 0.82, 0.62) * max(dot(normalize(vNrm), uSunV), 0.0));\n');
   };
 
   const inst = new THREE.InstancedMesh(geo, mat, N);
@@ -5579,7 +5805,7 @@ function buildChochin() {
       ' gl_FragColor = vec4(t.rgb, t.a * 0.34 * vFl); }'
   }));
   halo.frustumCulled = false; halo.renderOrder = 4;
-  scene.add(halo);
+  scene.add(nightOnly(halo));
 }
 
 function buildLanterns() {
@@ -5712,7 +5938,7 @@ const BOATS = [];
    every line carried along with her and the shore's end left where it is */
 const LINES = { items: [], attr: null, base: null };
 
-const lampMat = () => lib('boatLamp', () => new THREE.MeshBasicMaterial({ map: tx(texChochin(11)), color: hdr(1.55, 1.02, .55), fog: true, toneMapped: false }));
+const lampMat = () => lib('boatLamp', () => { const m = new THREE.MeshBasicMaterial({ map: tx(texChochin(11)), color: hdr(1.55, 1.02, .55), fog: true, toneMapped: false }); dayTint(m.color, .72, .70, .66); return m; });
 const lampGeo = () => lib('boatLampGeo', () => {
   const pr = [];
   for (let i = 0; i <= 11; i++) { const t = i / 11; pr.push(new THREE.Vector2(.155 * Math.sin(Math.PI * (.10 + t * .82)) + .028, -t * .36)); }
@@ -5721,8 +5947,8 @@ const lampGeo = () => lib('boatLampGeo', () => {
 function chochinLamp(g, x, y, z, k, seed) {
   const mat = lampMat(), geo = lampGeo();
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = seed || 0; m.scale.setScalar(k); g.add(m);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * k, 2.1 * k), lib('boatHalo', () => new THREE.MeshBasicMaterial({
-    map: tx(texGlow('rgba(255,184,104,.80)', 'rgba(255,140,62,.20)')), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .22 })));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * k, 2.1 * k), lib('boatHalo', () => nightOnly(new THREE.MeshBasicMaterial({
+    map: tx(texGlow('rgba(255,184,104,.80)', 'rgba(255,140,62,.20)')), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .22 }))));
   halo.position.set(x, y - .18 * k, z); halo.renderOrder = 4; halo.userData.billboard = true; g.add(halo);
 }
 
@@ -5993,7 +6219,7 @@ function brazier(T, g, x, y, z, k) {
   [[.14, .20], [.36, .25]].forEach(q => T.add(tring(x, y + q[0] * k, z, q[1] * k, .015), .12));
   for (let i = 0; i < 5; i++) { const a = i * 1.3; T.add(tpole('wood', [x + Math.cos(a) * .16 * k, y + .10 * k, z + Math.sin(a) * .16 * k], [x - Math.cos(a) * .12 * k, y + .34 * k, z - Math.sin(a) * .12 * k], .035 * k, .03 * k, 1, 6), .35); }
   T.lights.push({ x: x, y: y + .5 * k, z: z, nx: 0, nz: 0, A: .50 * k, k: 3.2, omni: 1 });
-  const mat = lib('flameM', () => new THREE.ShaderMaterial({ uniforms: { uT: WORLD.uT }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  const mat = lib('flameM', () => nightOnly(new THREE.ShaderMaterial({ uniforms: { uT: WORLD.uT }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec2 vQ; varying float vS;\nvoid main(){ vQ = position.xy; vec4 o = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vS = o.x * 1.7 + o.z; float k = length(modelMatrix[1].xyz);\n' +
       ' vec4 v = viewMatrix * o; v.xy += position.xy * k; gl_Position = projectionMatrix * v; }',
     fragmentShader: 'uniform float uT; varying vec2 vQ; varying float vS;\n' +
@@ -6005,7 +6231,7 @@ function brazier(T, g, x, y, z, k) {
       ' float f = 1.0 - smoothstep(w * 0.30, w + 0.015, abs(p.x + (vn(vec2(2.0, p.y * 2.2 - t * 1.6)) - 0.5) * 0.22 * y)); f *= smoothstep(0.0, 0.05, w);\n' +
       ' float hot = f * (1.0 - smoothstep(0.05, 0.75, y)); vec3 c = mix(vec3(2.6, 0.52, 0.06), vec3(4.6, 2.5, 0.75), hot);\n' +
       ' float r = length(vec2(p.x, p.y - 0.12)); float halo = exp(-r * r * 5.5) * 0.17 * (0.86 + 0.14 * sin(t * 9.0) * sin(t * 5.3));\n' +
-      ' gl_FragColor = vec4(c * f + vec3(1.0, 0.42, 0.12) * halo, 1.0); }' }));
+      ' gl_FragColor = vec4(c * f + vec3(1.0, 0.42, 0.12) * halo, 1.0); }' })));
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), mat); m.position.set(x, y + .30 * k, z); m.scale.setScalar(k); m.renderOrder = 4; m.frustumCulled = false; g.add(m);
 }
 
@@ -6373,7 +6599,7 @@ function buildFloats() {
   g.setAttribute('aSc', new THREE.InstancedBufferAttribute(sc, 1));
   g.instanceCount = N;
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { uT: WORLD.uT, uFog: { value: new THREE.Color(0x1b1836) } },
+    uniforms: { uT: WORLD.uT, uFog: { value: scene.fog.color }, uDay: WORLD.uDay },
     vertexShader:
       'uniform float uT;\nattribute vec2 aOff; attribute float aPh; attribute float aSc;\n' +
       SEA_GLSL + '\n' +
@@ -6387,7 +6613,7 @@ function buildFloats() {
       ' vD = -mv.z;\n' +
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
-      'uniform vec3 uFog; varying vec3 vN; varying vec3 vO; varying float vD;\n' +
+      'uniform vec3 uFog; uniform float uDay; varying vec3 vN; varying vec3 vO; varying float vD;\n' +
       'void main(){\n' +
       /* lit off the moon, which is up and to the right of everything here */
       ' float l = clamp(dot(normalize(vN), normalize(vec3(0.55, 0.72, 0.42))), 0.0, 1.0);\n' +
@@ -6398,7 +6624,7 @@ function buildFloats() {
       ' vec2 k = abs(fract(vec2(lo + la, lo - la)) - 0.5);\n' +
       ' float cord = smoothstep(0.40, 0.47, max(k.x, k.y)) * (1.0 - smoothstep(18.0, 34.0, vD) * 0.6);\n' +
       ' c = mix(c, vec3(0.115,0.092,0.066) * (0.35 + 0.65 * l), cord);\n' +
-      ' float f = 1.0 - exp(-pow(vD * 0.0090, 2.0));\n' +
+      ' c *= 1.0 + uDay * 3.2; float f = 1.0 - exp(-pow(vD * mix(0.0090, 0.0040, uDay), 2.0));\n' +
       ' gl_FragColor = vec4(mix(c, uFog, f), 1.0); }'
   }));
   m.frustumCulled = false;
@@ -6434,7 +6660,7 @@ function buildBirds() {
   g.setAttribute('aSp', new THREE.InstancedBufferAttribute(sp, 1));
   g.instanceCount = N;
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { uT: WORLD.uT, uTex: { value: tx(texBird()) } },
+    uniforms: { uT: WORLD.uT, uTex: { value: tx(texBird()) }, uCol: { value: hdr(.052, .055, .082) } },
     transparent: true, depthWrite: false,
     vertexShader:
       'uniform float uT;\n' +
@@ -6452,11 +6678,12 @@ function buildBirds() {
       ' vA = smoothstep(160.0, 60.0, -mv.z);\n' +
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
-      'uniform sampler2D uTex; varying vec2 vUv; varying float vA;\n' +
+      'uniform sampler2D uTex; uniform vec3 uCol; varying vec2 vUv; varying float vA;\n' +
       'void main(){ float a = texture2D(uTex, vUv).a;\n' +
       ' if (a < 0.4) discard;\n' +
-      ' gl_FragColor = vec4(vec3(0.052,0.055,0.082), a*vA*0.9); }'
+      ' gl_FragColor = vec4(uCol, a*vA*0.9); }'
   }));
+  dayTint(m.material.uniforms.uCol.value, .92, .92, .90);                  /* a gull is white */
   m.frustumCulled = false; m.renderOrder = 3;
   scene.add(m);
 }
@@ -6484,7 +6711,7 @@ function buildDrift() {
   g.setAttribute('aSc', new THREE.InstancedBufferAttribute(sc, 1));
   g.instanceCount = N;
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { uT: WORLD.uT, uTex: { value: tx(texPetal()) } },
+    uniforms: { uT: WORLD.uT, uTex: { value: tx(texPetal()) }, uCol: { value: hdr(.52, .32, .42) } },
     transparent: true, depthWrite: false,
     vertexShader:
       'uniform float uT;\nattribute vec2 aOff; attribute float aPh; attribute float aSc;\n' +
@@ -6501,12 +6728,13 @@ function buildDrift() {
       ' vA = smoothstep(-44.0, -34.0, z) * (1.0 - smoothstep(6.0, 11.0, z));\n' +
       ' gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
     fragmentShader:
-      'uniform sampler2D uTex; varying vec2 vUv; varying float vA;\n' +
+      'uniform sampler2D uTex; uniform vec3 uCol; varying vec2 vUv; varying float vA;\n' +
       'void main(){ vec4 t = texture2D(uTex, vUv);\n' +
       ' if (t.a < 0.35) discard;\n' +
       /* wet: darker than a falling petal, and it takes the water\'s violet */
-      ' gl_FragColor = vec4(vec3(0.52,0.32,0.42), t.a * vA * 0.72); }'
+      ' gl_FragColor = vec4(uCol, t.a * vA * 0.72); }'
   }));
+  dayTint(m.material.uniforms.uCol.value, .95, .70, .78);
   m.frustumCulled = false; m.renderOrder = 6;
   scene.add(m);
 }
@@ -6552,12 +6780,16 @@ function buildSakura(seed, x, z, scale, y) {
   }
   const trunk = new THREE.Mesh(mergeGeos(parts),
     new THREE.MeshStandardMaterial({ color: 0x241c1f, roughness: .95, side: THREE.DoubleSide }));
-  trunk.castShadow = true;
+  trunk.castShadow = true; dayTint(trunk.material.color, .24, .19, .17);
 
-  const petalMat = lib('blossomMat', () => new THREE.MeshStandardMaterial({
-    map: tx(texPetal()), color: 0xf6bcd4, alphaTest: .38, side: THREE.DoubleSide,
-    roughness: .84, emissive: 0xc4708f, emissiveIntensity: .30
-  }));
+  const petalMat = lib('blossomMat', () => {
+    const m = new THREE.MeshStandardMaterial({
+      map: tx(texPetal()), color: 0xf6bcd4, alphaTest: .38, side: THREE.DoubleSide,
+      roughness: .84, emissive: 0xc4708f, emissiveIntensity: .30
+    });
+    dayTint(m.color, .36, .24, .285); dayTint(m.emissive, .74, .50, .58);     /* daylight goes right through it */
+    return m;
+  });
   const per = LOW ? 6 : 11;
   const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(.30, .30), petalMat, tips.length * per);
   const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q2 = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -6680,7 +6912,7 @@ function buildWordmark() {
         depthWrite: false, side: THREE.DoubleSide, fog: true, opacity: 1 }));
     mesh.position.set(g.pen + (g.r - g.l) / 2, (g.asc - g.desc) / 2 + (PAD - PAD) , 0);
     mesh.position.y = (g.asc - g.desc) / 2;
-    mesh.renderOrder = 12;
+    mesh.renderOrder = 12; dayTint(mesh.material.color, 1.75, 1.75, 1.75);
     mesh.frustumCulled = false;
     mesh.userData.baseY = mesh.position.y;
     group.add(mesh);
@@ -6705,20 +6937,20 @@ function buildForeground() {
   const layers = [
     /* name        canvas                                                                   x     y     z    w     h    sway */
     ['blockFar',  texRockCutout(404, { blobs: [[.22, .80, .50, .38], [.56, .96, .48, .30], [.84, 1.08, .44, .28]] }),
-                  -9.5, 2.30, 2.4, 20, 10, .008],
+                  -9.5, 2.30, 2.4, 20, 10, .008, [4.0, 3.5, 2.7]],
     ['grassFar',  texGrassCutout(101, { crest: .32, peak: .44, wide: .42, blades: 11000, len: 30, warm: .34,
                     crest2: .46, crest3: .40, tintR: .84, tintG: .96, tintB: 1.12 }),
-                  -3.0, 3.55, 4.4, 16, 7, .048],
+                  -3.0, 3.55, 4.4, 16, 7, .048, [2.7, 2.5, 1.1]],
     /* the bough is the only piece that reaches into the frame, and it is held
        to the upper right corner where the reading column never goes */
-    ['bough',     texBoughCutout(505), 6.4, 5.90, 8.6, 12, 8.0, .042]
+    ['bough',     texBoughCutout(505), 6.4, 5.90, 8.6, 12, 8.0, .042, [1.5, 1.4, 1.35]]
   ];
   WORLD.fg = [];
   layers.forEach(L => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(L[5], L[6], 12, 12), cutoutMaterial(L[1], L[7]));
     m.position.set(L[2], L[3], L[4]);
     m.renderOrder = 20 + WORLD.fg.length;
-    m.name = L[0];
+    m.name = L[0]; dayTint(m.material.color, L[8][0], L[8][1], L[8][2]);
     m.frustumCulled = false;
     scene.add(m);
     WORLD.fg.push(m);
@@ -6747,7 +6979,7 @@ function buildAtmosphere() {
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(190,176,236,.58)', 'rgba(126,112,192,.20)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .20 }));
   bank.position.set(0, 2.2, -40); bank.renderOrder = 4; scene.add(bank);
-  WORLD.mistBank = bank;
+  WORLD.mistBank = bank; nightOnly(bank); WORLD.haze.forEach(nightOnly);
 
   /* the sparks the quay lamps throw, and whatever the water is doing with
      them — one system, rising, warm, and thickest over the two streets */
@@ -6784,7 +7016,7 @@ function buildAtmosphere() {
       ' gl_FragColor = vec4(t.rgb*vec3(1.5,0.86,0.50), t.a*vA*0.70); }'
   }));
   emb.frustumCulled = false; emb.renderOrder = 5;
-  scene.add(emb); WORLD.embers = emb;
+  scene.add(nightOnly(emb)); WORLD.embers = emb;
 
   /* rings where the tide runs against the piles */
   const ringC = cvs(256, 256), rx2 = ringC.getContext('2d');
@@ -6808,7 +7040,8 @@ function buildLights() {
   /* The sky's own contribution now comes from the radiance map, so the
      hemisphere is down to a floor that keeps the undersides off pure black
      rather than doing the ambient work itself. */
-  scene.add(new THREE.HemisphereLight(0x5a5aa8, 0x0a0b18, .085));
+  const hemi = new THREE.HemisphereLight(0x5a5aa8, 0x0a0b18, .085); scene.add(hemi);
+  dayTint(hemi.color, .52, .70, 1); dayTint(hemi.groundColor, .26, .24, .20); dayVal(hemi, 'intensity', .70);
 
   /* the moon is the key, and it comes across the water from where the disc
      actually is — a key that does not agree with the visible source is the
@@ -6829,6 +7062,12 @@ function buildLights() {
     key.shadow.bias = -0.0009; key.shadow.normalBias = .028; key.shadow.radius = 3.0;
   }
   scene.add(key); WORLD.key = key;
+  /* and by day it is the sun, low behind the walk, so the gate and the far
+     street face it and every roof throws its shadow down the harbour */
+  const kp = key.position.clone();
+  dayTint(key.color, 1, .79, .56); dayVal(key, 'intensity', 7.0);
+  atHour(d => { if (d) key.position.set(SUN.x * 78, 2 + SUN.y * 78, -14 + SUN.z * 78); else key.position.copy(kp); });
+  if (WANT_SHADOW) { dayVal(key.shadow.camera, 'bottom', -30); atHour(() => key.shadow.camera.updateProjectionMatrix()); }
 
   /* the violet the sky throws down the other side of everything — no shadow,
      no fill, purely a rim, without which the town is a flat cut-out */
@@ -6836,6 +7075,7 @@ function buildLights() {
   rim.position.set(-32, 26, 28);
   rim.target.position.set(0, 4, -18); scene.add(rim.target);
   scene.add(rim);
+  dayTint(rim.color, .50, .70, 1); dayVal(rim, 'intensity', .55); const rp = rim.position.clone(); atHour(d => { if (d) rim.position.set(38, 24, 20); else rim.position.copy(rp); });
 
   /* the gate carries its own lamp: the vermilion is the one saturated thing
      in the frame and at that distance the moon alone leaves it brown */
@@ -6844,10 +7084,10 @@ function buildLights() {
 
   /* the wharf, so the walk has something under it */
   const wharfL = new THREE.PointLight(0xffa552, 2.8, 30, 2);
-  wharfL.position.set(0, QUAY_Y + 4.0, QUAY_Z0 + 7); scene.add(wharfL); WORLD.wharfLight = wharfL;
+  wharfL.position.set(0, QUAY_Y + 4.0, QUAY_Z0 + 7); scene.add(wharfL); WORLD.wharfLight = wharfL; dayVal(wharfL, 'intensity', 0);
 
   const fill = new THREE.PointLight(0x7d92e0, 1.0, 46, 2);
-  fill.position.set(-4, 12.0, -20); scene.add(fill);
+  fill.position.set(-4, 12.0, -20); scene.add(fill); dayVal(fill, 'intensity', 0);
 }
 
 /* the wordmark stands in the water at the mouth of the wharf, so the reveal
@@ -6885,6 +7125,7 @@ function buildPetalFall() {
     spin: (rnd() - .5) * 2.6, roll: rnd() * TAU, rollSp: .5 + rnd() * 2.0,
     tilt: rnd() * TAU, s: .60 + rnd() * .85
   });
+  dayTint(mat.color, .27, .165, .20); dayTint(mat.emissive, 1.5, .98, 1.15);
   scene.add(inst);
   WORLD.petals = { mesh: inst, list: list };
 }
@@ -6989,7 +7230,7 @@ function buildWisps() {
   pts.frustumCulled = false; pts.renderOrder = 9;
   pts.layers.set(1);                    /* near the lens: never in the mirror */
   camera.add(pts);
-  WISP.mesh = pts;
+  WISP.mesh = nightOnly(pts);
   for (let i = 0; i < N; i++) WISP.list.push({ life: 0, max: 1, vx: 0, vy: 0, sz: 0, ph: 0 });
 }
 /* the pointer, in camera space, on the plane the trail hangs on */
@@ -6998,7 +7239,7 @@ function wispPoint(nx, ny) {
   return [nx * hh * camera.aspect, ny * hh];
 }
 function updateWisps(dt) {
-  if (!WISP.mesh) return;
+  if (!WISP.mesh || HOUR.day) return;
   const g = WISP.mesh.geometry;
   const P = g.attributes.position.array, A = g.attributes.aA.array;
   const S = g.attributes.aS.array;
@@ -7197,12 +7438,13 @@ function initPost() {
       uFocus: { value: 40 }, uRange: { value: 34 }, uDof: { value: WANT_DOF ? 1 : 0 },
       uCamN: { value: .35 }, uCamF: { value: 320 },
       uT: { value: 0 }, uBloom: { value: .50 }, uCA: { value: .32 }, uGrain: { value: .011 }, uAA: { value: 1 },
-      uVig: { value: .58 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 }
+      uVig: { value: .58 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 },
+      uShad: { value: new THREE.Vector3(.84, .82, 1.18) }, uHigh: { value: new THREE.Vector3(1.045, .988, .972) }, uPiv: { value: .30 }
     },
     vertexShader: QUAD_VS,
     fragmentShader:
       'uniform sampler2D tS; uniform sampler2D tB; uniform vec2 uRes;\n' +
-      'uniform float uT, uBloom, uCA, uGrain, uVig, uExp, uFade, uSat, uAA;\n' +
+      'uniform float uT, uBloom, uCA, uGrain, uVig, uExp, uFade, uSat, uAA, uPiv; uniform vec3 uShad, uHigh;\n' +
       (WANT_DOF ? 'uniform sampler2D tDof; uniform sampler2D tDepth;\n' +
                   'uniform float uFocus, uRange, uDof, uCamN, uCamF;\n' : '') +
       'varying vec2 vUv;\n' +
@@ -7261,8 +7503,8 @@ function initPost() {
       ' c = aces(c);\n' +
       ' float l = dot(c, vec3(0.2126,0.7152,0.0722));\n' +
       ' c = mix(vec3(l), c, uSat);\n' +
-      ' c = mix(c, c*vec3(0.84,0.82,1.18), smoothstep(0.55,0.0,l)*0.82);\n' +    /* violet shadows */
-      ' c = mix(c, c*vec3(1.045,0.988,0.972), smoothstep(0.50,1.0,l)*0.30);\n' + /* lamp-warm highs */
+      ' c = mix(c, c*uShad, smoothstep(0.55,0.0,l)*0.82);\n' +    /* violet shadows */
+      ' c = mix(c, c*uHigh, smoothstep(0.50,1.0,l)*0.30);\n' + /* lamp-warm highs */
       ' float v = smoothstep(1.22, 0.26, length(d*vec2(1.0,0.94))*1.42);\n' +
       ' c *= mix(1.0, v, uVig);\n' +
       ' c *= uFade;\n' +
@@ -7278,10 +7520,13 @@ function initPost() {
          in linear the same curve mostly crushes the shadows, and this frame is
          nearly all shadow. Pivoted low, at 0.30, so it deepens the night
          without pulling the lit paper of the street down with it. */
-      ' e = clamp((e - 0.30) * 1.07 + 0.30, 0.0, 1.0);\n' +
+      ' e = clamp((e - uPiv) * 1.07 + uPiv, 0.0, 1.0);\n' +
       ' gl_FragColor = vec4( e, 1.0 );\n' +
       '}'
   });
+  const G = POST.comp.uniforms;
+  [['uBloom', .16], ['uVig', .14], ['uExp', .80], ['uSat', 1.08], ['uPiv', .50]].forEach(q => dayVal(G[q[0]], 'value', q[1]));
+  atHour(d => { if (d) { G.uShad.value.set(.95, .98, 1.08); G.uHigh.value.set(1.02, 1.0, .97); } else { G.uShad.value.set(.84, .82, 1.18); G.uHigh.value.set(1.045, .988, .972); } });
 }
 function pass(mat, target, additive) {
   POST.quad.material = mat;
@@ -7883,6 +8128,49 @@ function wireMotion() {
   }));
 }
 
+/* -------------------------------------------------------------- day and night
+   The page and the harbour change together, inside one cross-fade. Night comes
+   first; whichever hour is picked is remembered, and the head of the document
+   puts the page's own colours up before the first paint. */
+function dressPage(day) {
+  document.documentElement.dataset.time = day ? 'day' : 'night';
+  $('meta[name="theme-color"]').content = day ? '#dfe9ee' : '#070912';
+  $('meta[name="color-scheme"]').content = day ? 'light' : 'dark';
+}
+function labelHour(day) {
+  $$('[data-time-toggle]').forEach(b => { b.setAttribute('aria-pressed', String(day)); b.toggleAttribute('aria-busy', HOUR.busy); });
+  $$('[data-time-label]').forEach(l => { l.textContent = HOUR.busy ? 'Painting the morning…' : (day ? 'Early morning' : 'Night'); });
+}
+function setDay(day, save) {
+  HOUR.want = !!day;
+  if (save) { try { localStorage.setItem('minato:time', day ? 'day' : 'night'); } catch (e) { /* private mode */ } }
+  labelHour(HOUR.want);
+  if (!running && !WORLD.sea) { dressPage(HOUR.want); return; }          /* no harbour to light, only a page */
+  const turn = () => {
+    if (HOUR.want === HOUR.day) return;
+    const go = () => { const d = HOUR.want; dressPage(d); applyHour(d); applyCamera(); updateWorld(0); render(0); };
+    if (!document.startViewTransition || REDUCE || document.hidden) { go(); return; }
+    /* pressed again before the last fade is done, the last one is dropped, and says so by rejecting */
+    const v = document.startViewTransition(go); [v.ready, v.finished].forEach(p => p.catch(() => {}));
+  };
+  if (HOUR.sets[HOUR.want ? 'day' : 'night']) return turn();
+  if (HOUR.busy) return;
+  HOUR.busy = true; labelHour(HOUR.want);
+  const k = HOUR.want ? 'day' : 'night', P = hourSteps(HOUR.want); let i = 0;
+  const work = () => {
+    const t0 = performance.now();
+    while (i < P.steps.length && performance.now() - t0 < 7) if (P.steps[i]() !== true) i++;
+    if (i < P.steps.length) { setTimeout(work, 4); return; }
+    HOUR.sets[k] = P.set; HOUR.busy = false; labelHour(HOUR.want); turn();
+  };
+  setTimeout(work, 30);
+}
+function wireHour() {
+  const day = document.documentElement.dataset.time === 'day';
+  HOUR.want = day; dressPage(day); labelHour(day);
+  $$('[data-time-toggle]').forEach(b => b.addEventListener('click', () => setDay(!HOUR.want, true)));
+}
+
 /* ------------------------------------------------------------ contact form
    No backend. With no endpoint set it composes the message in the visitor's
    own mail app; with a Formspree or Web3Forms endpoint on the form it posts
@@ -8172,6 +8460,7 @@ function resize() {
 
 function updateWorld(dt) {
   WORLD.uT.value = clock;
+  if (HOUR.day) WORLD.uSunV.value.set(SUN.x, SUN.y, SUN.z).transformDirection(camera.matrixWorldInverse);
 
   /* the hovered chapter warms the harbour: the lamps come up, the gate takes
      more of its own light, and the moon opens half a stop */
@@ -8198,12 +8487,12 @@ function updateWorld(dt) {
       (.84 + .18 * Math.sin(clock * (2.1 + i * .37) + i * 2.1) + .10 * pulse);
   });
   if (WORLD.quayLights) WORLD.quayLights.forEach((l, i) => {
-    l.intensity = (i < 2 ? 3.4 : 3.0) * (1 + f * .28) * (.88 + .16 * Math.sin(clock * (1.7 + i * .6) + i * 1.3));
+    l.intensity = WORLD.uLamp.value * (i < 2 ? 3.4 : 3.0) * (1 + f * .28) * (.88 + .16 * Math.sin(clock * (1.7 + i * .6) + i * 1.3));
   });
   if (WORLD.beaconHalo) WORLD.beaconHalo.material.opacity = .55 + f * .10 + Math.sin(clock * .8) * .07;
-  if (WORLD.beaconLight) WORLD.beaconLight.intensity = 6.0 * (1 + f * .20) * (.90 + .14 * Math.sin(clock * .9 + 1.1));
-  if (WORLD.beaconMat) WORLD.beaconMat.color.setRGB(3.4, 1.7 + .18 * Math.sin(clock * 2.7), .62);
-  if (WORLD.gateLight) WORLD.gateLight.intensity = 3.4 * (1 + f * .35) * (.94 + .08 * Math.sin(clock * .5));
+  if (WORLD.beaconLight) WORLD.beaconLight.intensity = WORLD.uLamp.value * 6.0 * (1 + f * .20) * (.90 + .14 * Math.sin(clock * .9 + 1.1));
+  if (WORLD.beaconMat && !HOUR.day) WORLD.beaconMat.color.setRGB(3.4, 1.7 + .18 * Math.sin(clock * 2.7), .62);
+  if (WORLD.gateLight) WORLD.gateLight.intensity = WORLD.uLamp.value * 3.4 * (1 + f * .35) * (.94 + .08 * Math.sin(clock * .5));
   /* the moon only breathes — the haze crossing it is what actually moves */
   if (WORLD.moonHalo) WORLD.moonHalo.material.opacity = .40 + f * .08 + Math.sin(clock * .31) * .045;
 
@@ -8270,7 +8559,7 @@ function updateWorld(dt) {
       const st = clamp((WORD.reveal - i * .062) / .62, 0, 1);
       const e = easeOut(st);
       g.position.y = g.userData.baseY - (1 - e) * (WORD.ink.asc * 1.15);
-      g.material.opacity = e * (1 - near * .96) * .68;
+      g.material.opacity = e * (1 - near * .96) * (HOUR.day ? .90 : .68);
       g.visible = g.material.opacity > .004;
     });
   }
@@ -8380,7 +8669,10 @@ function queue() { TIMER ? setTimeout(() => frame(performance.now()), 16) : requ
 const JOBS = [
   ['Reading the type', () => document.fonts && document.fonts.load('600 320px Wordmark')],
   ['Charting the harbour', () => { initGL(); WORLD.uT = { value: 0 }; WORLD.uNear = { value: new THREE.Vector2(3.5, 10) }; buildRig(); buildLights(); }],
-  ['Hanging the sky', () => { buildEnv(); buildMoon(); buildSky(); }],   /* the cloud is lit from the moon */
+  ['Hanging the sky', () => {
+    const P = hourSteps(HOUR.want); P.steps.forEach(f => { while (f() === true) { /* a row at a time */ } });
+    HOUR.sets[HOUR.want ? 'day' : 'night'] = P.set;
+    buildMoon(); buildSky(P.set); }],   /* the cloud is lit from the moon */
   ['Letting in the tide', () => buildSea()],
   ['Cutting the stone', () => buildQuay()],
   ['Setting the gate', () => buildTorii()],
@@ -8410,6 +8702,7 @@ const JOBS = [
       mats.forEach(m => {
         if (!m.isMeshStandardMaterial) return;
         m.envMapIntensity = m.userData.env === undefined ? .30 : m.userData.env;
+        dayVal(m, 'envMapIntensity', m === WORLD.sea.material ? .95 : m.envMapIntensity * 2.1);
         m.needsUpdate = true;
       });
     });
@@ -8421,13 +8714,14 @@ const JOBS = [
     layoutWord(); measure();
     /* nothing that casts a shadow ever moves, so bake it once */
     if (WANT_SHADOW && WORLD.key) { WORLD.key.shadow.autoUpdate = false; WORLD.key.shadow.needsUpdate = true; }
+    if (HOUR.want) applyHour(true);
   }]
 ];
 
 function boot() {
   makeGrain();
   wireReveals(); wireForegroundStages(); wireNav(); wireHeroExit(); wireFocus(); wireCursor();
-  wireMotion(); wireProjects(); wireCopyEmail(); wireContactForm();
+  wireMotion(); wireHour(); wireProjects(); wireCopyEmail(); wireContactForm();
   document.body.classList.add('is-locked');
   let i = 0;
   const step = () => {
@@ -8492,10 +8786,13 @@ function start() {
         setTimeout(() => e.classList.add('rv-in'), REDUCE ? 0 : 60 + i * 90));
     });
   }
+  /* a page that opens paused has stopped drawing before its live window has
+     finished fading in: draw it once more when it has */
+  setTimeout(() => { MOTION.dirty = true; }, 2600);
   running = true; tPrev = performance.now();
   INTRO.t0 = shot !== null ? 0 : (REDUCE ? performance.now() - 4000 : performance.now());
   queue();
-  window.__minato = { MOTION: MOTION, PERF: PERF, RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
+  window.__minato = { HOUR: HOUR, setDay: setDay, MOTION: MOTION, PERF: PERF, RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
 }
 
 if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 0);

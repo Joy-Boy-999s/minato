@@ -1,7 +1,7 @@
 # B. Neeraj Kumar — Portfolio
 
-A single-page portfolio for a full stack developer, set inside a live WebGL harbour at dusk. The résumé is the
-content; the port is the room it is read in.
+A single-page portfolio for a full stack developer, set inside a live WebGL harbour. It opens at night; a
+switch in the header turns it to early morning. The résumé is the content; the port is the room it is read in.
 
 **Sections:** About · Projects · Experience · Contact — driven by one continuous camera move down the harbour
 as the page scrolls.
@@ -111,18 +111,38 @@ is relative, so it also works from a repository subpath.
   - When the frame runs slow, the governor gives up multisampling before resolution and an edge filter (FXAA)
     takes over. It then resizes in one measured jump and waits for a sustained trend before changing again.
   - Bloom is capped per pixel, distant sea highlights are filtered, and grain is added after the gamma encode.
+- Turns from **night to early morning** at the press of a button, in the header or the menu:
+  - The sun comes up low behind the viewer, so the gate and the street are lit from the front and throw long
+    shadows. The lamps, fires, stars and moon go out, and lit windows are read as plain paper and lattice.
+  - The hills, their forests and the snow peak are painted a second time in daylight, with a few wild cherries
+    in them. That happens only when a visitor first picks morning, a few milliseconds at a time while the night
+    is still moving on the screen, so it adds nothing to the first load.
+  - The page changes with it: dark text, pale panels, and a soft patch of mist behind the reading.
+  - The choice is remembered, and is applied before the first paint. The change is one cross-fade over page and
+    harbour together where the browser supports view transitions, and immediate where it does not or where
+    `prefers-reduced-motion` is set.
 - Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
 - Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
 - Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.
 - Falls back to a **still harbour** when no hardware GPU is available (`failIfMajorPerformanceCaveat`), so software-rendered machines get a fast, readable page instead of a slideshow.
 - Layers editorial typography and alpha-preserving WebP foreground cut-outs over the 3D world, with section-specific fade and blur transitions.
-- Includes a full-screen menu (section jumps, résumé, links, copy email, motion switch) with `aria-expanded`, Escape to close, a focus trap and focus restore; a labelled section rail with tooltips; copy-email with a toast; a responsive mobile layout; and a custom cursor that only exists on precise pointers.
+- Includes a full-screen menu (section jumps, résumé, links, copy email, day and motion switches) with `aria-expanded`, Escape to close, a focus trap and focus restore; a labelled section rail with tooltips; copy-email with a toast; a responsive mobile layout; and a custom cursor that only exists on precise pointers.
+
+## Day and night in the code
+
+`HOUR` in `index.html` holds which of the two it is. Whatever differs between them is registered where it is made,
+with `atHour(day => …)` or one of its short forms: `nightOnly(mesh)`, `dayTint(color, r, g, b)` and
+`dayVal(object, key, value)`. The night value is always the one the object was built with, so changing the night
+never means touching the day. `applyHour()` runs the list. Lamps are set to nothing rather than removed, because
+changing the number of lights would recompile every shader in the scene.
+
+The page's colours are custom properties on `:root`, overridden in `html[data-time="day"]`.
 
 ## How it is made
 
 Minato is a deliberately small static site. `index.html` contains the document structure, CSS, procedural scene construction, scroll choreography, and interaction logic. A vendored Three.js r149 build provides WebGL rendering without a package manager or build step.
 
-Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, straw, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the hills and their forests, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
+Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, straw, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the sky at dusk and in the morning, the hills and their forests at both, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
 
 ## Run locally
 
@@ -143,6 +163,7 @@ Useful while working on the scene:
 | Parameter | Effect |
 | --- | --- |
 | `?shot=0…5` | Park the camera on one chapter's waypoint, fully revealed, for review. |
+| `?time=day`, `?time=night` | Open at that hour, whatever was last chosen. |
 | `?q=low` | Force the low-detail path (fewer particles and stars, smaller water mesh, no MSAA, no frame blending, no shadows). |
 | `?post=0` | Bypass the bloom/grade chain and render straight to the frame. |
 | `?shadow=0` | Turn off the shadow map. |
