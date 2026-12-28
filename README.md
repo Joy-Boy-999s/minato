@@ -42,35 +42,40 @@ is relative, so it also works from a repository subpath.
 ## What it does
 
 - Moves a live WebGL camera down a harbour as the page scrolls, from the head of the wharf out through the mouth and past the gate.
-- Builds the sea, the stone wharf and its two moles, the machiya street, the storehouses, the beacon tower, the jetties, the moored boats, two sailing ships standing in from sea, the strung chōchin, the cherries, the offshore torii, the moon and its glitter path procedurally, at runtime.
+- Builds the sea, the stone wharf and its two moles, the machiya street, the storehouses, the beacon tower, the jetties, the boats working and moored in it, two trading ships standing in from sea, the strung chōchin, the cherries, the offshore torii, the moon and its glitter path procedurally, at runtime.
 - Displaces the water in the vertex shader by a sum of four travelling waves, damped inside the moles where the
   harbour is sheltered, and mirrors that same sum in JS. Each moored hull reads the surface at her bow, stern
   and both sides, so she pitches along her keel and rolls across her beam, with damping, rather than along the
   world axes. The glints, light pools, moon path and ripples are displaced by the same sum in their own
   shaders, so they lie on the water instead of popping through it.
-- Paints the far shore as three island ranks that pale and cool with distance: moonlit slopes, forest along the
-  ridges and a pagoda on the near headland, with village and fishing-boat lights whose reflections shimmer on
-  the water.
+- Grows the far shore as terrain, in layers that pale and cool with distance: a snow peak framed by the gate,
+  hills under cedar, broadleaf and pine drawn tree by tree from back to front, and a near headland with farmhouses
+  and a pagoda. Two pine-topped rocks stand off it. Each lamp on the water belongs to a house with a lit window,
+  and the hills are mirrored in the strait by a shader that follows the line of sight off the moving surface.
 - Hangs the sky as it looks half an hour after sunset, facing away from the sun: night blue overhead, a dusty
   rose band, and the blue-grey shadow of the earth along the horizon. The **cloud** is a perspective deck, broad
   overhead and crowded toward the horizon, with moonlight marched through it so edges near the moon are lit and
   the undersides stay dark. Behind it are 2,600 stars, which fade toward the horizon and in the moon's glare.
 - Draws the **moon** pixel by pixel on a sphere: the near-side seas in their real places, bright rays from the
   young craters, and well over a thousand craters that crowd toward the limb, lit from one side so the far edge falls into shadow.
-- Stands a seventeen-metre **ōtorii** in the strait, shaded by a fragment shader that reads the tide off world
-  height: submerged and glossy at the foot, a weed belt where the water spends its day, a chalky barnacle
-  crust above that, and bleached lacquer at the top — with the bands wobbling on a wave read off world x and z,
-  because a tide line drawn straight is a painted stripe.
+- Stands a seventeen-metre **ōtorii** in the strait, built like the ones that stand in the sea. The pillars are
+  whole trunks, uneven and wider at the foot, bound with iron, each braced by two smaller posts tied through it.
+  Above them are a wedged tie beam, a curved double lintel under a cypress-bark roof, a name board, and a twisted
+  straw rope with tassels and paper folds. The lacquer is worn along the grain, and a shader reads the tide off
+  world height: wet at the foot, then weed, barnacles, and bare wood where the red has gone, with uneven edges.
 - Builds the **dock** the way one is built: coursed stone walls under hand-set coping, wet flagstones, round mole
   heads with boulders tipped against them, raking piles cut at different heights, and jetties laid a board at a
   time with rails, ladders, straw fenders and a lamp at the end. Anything standing in the sea carries the tide in
   its vertices: dark and wet at the foot, a belt of weed, then a pale line of salt.
 - Builds each **wasen** as the real boats were, edge-joined from a few wide planks: a flat bottom, a flared lower
   strake and a near-upright upper one, with beams through the sides, ribs, loose floorboards, a sedge-mat canopy
-  on bamboo hoops, a furled sail, a sculling oar and her own working gear. The six differ in fit-out and age. Each
+  on bamboo hoops, a furled sail, a sculling oar and her own working gear. The four differ in size, fit-out and age. Each
   rides at a light draught, and her mooring lines follow her as she moves.
 - Brings in a **bezaisen**, the coastal trader that carried rice and sake: high stern, raked stem, one mast, and
   one large sail sewn in strips. A second stands further out, seen through the gate.
+- Works the harbour with five more kinds of boat: a two-deck **state barge** with lit cabins at the quay, a
+  lantern-hung **pleasure boat** crossing in front of the gate, a cargo **lighter** loading at the mole, a
+  three-masted **sail trawler** in the strait, and **cormorant boats** fishing by the light of a fire basket.
 - Raises the street as **timber-framed machiya and plastered storehouses**, each a different width, height,
   front and state of repair. The shopfronts have sliding screens, koshi lattice, noren, benches, water butts
   and signboards; the upper floors have balconies and mushiko windows; the roofs are kawara tile with round
@@ -112,7 +117,7 @@ is relative, so it also works from a repository subpath.
 
 Minato is a deliberately small static site. `index.html` contains the document structure, CSS, procedural scene construction, scroll choreography, and interaction logic. A vendored Three.js r149 build provides WebGL rendering without a package manager or build step.
 
-Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the island ranks, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
+Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the hills and their forests, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
 
 ## Run locally
 

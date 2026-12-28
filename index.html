@@ -1952,17 +1952,20 @@ function fbmCanvas(W, H, seed, octaves, baseCells, contrast) {
   o.fillStyle = '#808080'; o.fillRect(0, 0, W, H);
   let cells = baseCells || 3, alpha = 1;
   for (let i = 0; i < (octaves || 5); i++) {
-    const n = cvs(cells, cells), nx = n.getContext('2d');
+    const n = cvs(cells, cells), nx = n.getContext('2d'), e = cvs(cells + 2, cells + 2), ex = e.getContext('2d');
     const im = nx.createImageData(cells, cells), d = im.data, r = mulberry32(seed + i * 977);
     for (let k = 0; k < cells * cells; k++) {
       const v = 128 + (r() - .5) * 255 * (contrast || 1);
       d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = clamp(v, 0, 255); d[k * 4 + 3] = 255;
     }
     nx.putImageData(im, 0, 0);
+    /* one cell of the far side laid round the outside, so the last cell blends
+       into the first: without it every repeat of the water ended on a hairline */
+    for (let q = 0; q < 9; q++) ex.drawImage(n, 1 + (q % 3 - 1) * cells, 1 + ((q / 3 | 0) - 1) * cells);
     o.globalAlpha = alpha;
     o.globalCompositeOperation = i === 0 ? 'source-over' : 'overlay';
     o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
-    o.drawImage(n, 0, 0, W, H);
+    o.drawImage(e, -W / cells, -H / cells, W + 2 * W / cells, H + 2 * H / cells);
     cells *= 2; alpha *= .62;
   }
   o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
@@ -1972,8 +1975,9 @@ function fbmCanvas(W, H, seed, octaves, baseCells, contrast) {
 /* height → tangent-space normal map (blur first, then Sobel) */
 function normalFromHeight(hc, strength) {
   const W = hc.width, H = hc.height;
-  const b = cvs(W, H), bx = b.getContext('2d');
-  bx.filter = 'blur(1.1px)'; bx.drawImage(hc, 0, 0); bx.filter = 'none';
+  const p = cvs(W + 16, H + 16), px = p.getContext('2d'), b = cvs(W, H), bx = b.getContext('2d');
+  for (let q = 0; q < 9; q++) px.drawImage(hc, 8 + (q % 3 - 1) * W, 8 + ((q / 3 | 0) - 1) * H);
+  bx.filter = 'blur(1.1px)'; bx.drawImage(p, -8, -8); bx.filter = 'none';
   const src = bx.getImageData(0, 0, W, H).data;
   const out = cvs(W, H), ox = out.getContext('2d');
   const im = ox.createImageData(W, H), d = im.data;
@@ -2496,210 +2500,161 @@ function texStone(seed, opt) {
   return { map: c, normal: normalFromHeight(h, o.relief || 3.2), rough: r };
 }
 
-function texLacquer() {
-  const W = 512, H = 512;
-  const wood = texWood(131, { base: [34, 22, 17], boards: 0 });
-  const c = cvs(W, H), x = c.getContext('2d');
-  const h = cvs(W, H), hx = h.getContext('2d');
-  const r = cvs(W, H), rx = r.getContext('2d');
-  const rnd = mulberry32(5);
-  x.drawImage(wood.map, 0, 0);
-  hx.fillStyle = '#808080'; hx.fillRect(0, 0, W, H);
-  rx.fillStyle = '#8c8c8c'; rx.fillRect(0, 0, W, H);   /* lacquer half-holds a sheen */
-
-  /* the coat */
-  x.globalAlpha = .80; x.fillStyle = '#7c1610'; x.fillRect(0, 0, W, H);
-  x.globalAlpha = 1;
-  /* pull the grain back through it */
-  x.globalCompositeOperation = 'multiply'; x.globalAlpha = .42;
-  x.drawImage(wood.map, 0, 0);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-  /* uneven pigment: the brush left it thicker in places */
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .5;
-  x.drawImage(fbmCanvas(W, H, 313, 5, 3, 1), 0, 0);
-  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-
-  /* craquelure — a wandering net of hairline cracks in the paint film */
-  for (let i = 0; i < 190; i++) {
-    let px = rnd() * W, py = rnd() * H, a = rnd() * TAU;
-    x.strokeStyle = 'rgba(24,8,6,' + (.28 + rnd() * .4) + ')';
-    hx.strokeStyle = 'rgba(0,0,0,.42)';
-    x.lineWidth = hx.lineWidth = .5 + rnd() * .7;
-    x.beginPath(); hx.beginPath(); x.moveTo(px, py); hx.moveTo(px, py);
-    for (let k = 0; k < 5 + rnd() * 9; k++) {
-      a += (rnd() - .5) * 1.5; px += Math.cos(a) * (5 + rnd() * 9); py += Math.sin(a) * (5 + rnd() * 9);
-      x.lineTo(px, py); hx.lineTo(px, py);
-    }
-    x.stroke(); hx.stroke();
-  }
-
-  /* flaking: islands where the coat has lifted, showing the burnt wood, each
-     with the pale shoulder of paint still standing at its edge */
-  for (let i = 0; i < 40; i++) {
-    const px = rnd() * W, py = rnd() * H, rad = 2 + rnd() * rnd() * 17;
-    const pts = [];
-    for (let k = 0; k < 9; k++) {
-      const a = k / 9 * TAU, rr = rad * (.55 + rnd() * .75);
-      pts.push([px + Math.cos(a) * rr, py + Math.sin(a) * rr]);
-    }
-    const path = d => {
-      d.beginPath(); d.moveTo(pts[0][0], pts[0][1]);
-      for (let k = 1; k < pts.length; k++) {
-        const p = pts[k], q = pts[(k + 1) % pts.length];
-        d.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
-      }
-      d.closePath();
-    };
-    x.save(); path(x); x.clip(); x.drawImage(wood.map, 0, 0);
-    x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, 0, W, H); x.restore();
-    path(x); x.strokeStyle = 'rgba(196,110,76,.30)'; x.lineWidth = 1.2; x.stroke();
-    path(hx); hx.fillStyle = 'rgba(0,0,0,.34)'; hx.fill();
-    hx.strokeStyle = 'rgba(255,255,255,.30)'; hx.lineWidth = 1.6; hx.stroke();
-    path(rx); rx.fillStyle = 'rgba(240,240,240,.75)'; rx.fill();   /* bare wood, matte */
-  }
-
-  /* rain running down the column */
-  for (let i = 0; i < 120; i++) {
-    const sx = rnd() * W, w = .6 + rnd() * 2.6, top = rnd() * H, len = H * (.2 + rnd() * .6);
-    const g = x.createLinearGradient(0, top, 0, top + len);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(.3, rnd() > .5 ? 'rgba(12,4,4,.24)' : 'rgba(210,150,120,.05)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = g; x.fillRect(sx, top, w, len);
-  }
-  rx.globalAlpha = .6; rx.globalCompositeOperation = 'multiply';
-  rx.drawImage(fbmCanvas(W, H, 401, 4, 6, 1.2), 0, 0);
-  rx.globalAlpha = 1; rx.globalCompositeOperation = 'source-over';
-  return { map: c, normal: normalFromHeight(h, 2.2), rough: r };
+/* Vermilion lacquer on camphor, a good many winters after it was last done.
+   Grain along u. The coat has thinned along the ridges of the grain first and
+   gone altogether in places, down to silvered wood; the wood under it has
+   opened in long checks, which run with the trunk and never across it. */
+function texVermilion() {
+  const f1 = noiseT(401, 6, 84), f2 = noiseT(402, 14, 230), big = noiseT(403, 5, 7), mid = noiseT(404, 13, 34), ck = noiseT(405, 4, 40), wob = noiseT(406, 4, 7), fl = noiseT(407, 30, 90);
+  return paintSurf(LOW ? 512 : 1024, 512, 2.3, (u, v, o) => {
+    const vv = v + (wob(u, v) - .5) * .035, g = f1(u, vv) * .55 + f2(u, vv) * .45, b = big(u, v), m = mid(u, v);
+    const split = smooth(.875, .935, ck(u, vv)), wear = smooth(.565, .77, b * .42 + m * .28 + fl(u, vv) * .30 + (g - .5) * .30 + split * .10);
+    const l = (.62 + g * .58) * (.80 + m * .38) * (1 - split * .66), old = sat(b * 1.3 - .25);
+    o[0] = lerp(lerp(158, 128, old), 104, wear * .82) * l;
+    o[1] = lerp(lerp(44, 52, old), 90, wear * .82) * l;
+    o[2] = lerp(lerp(27, 38, old), 82, wear * .82) * l;
+    o[3] = (1 - wear) * .55 + g * .46 - split * 1.15;
+    o[4] = lerp(.60 + m * .16, .93, Math.max(wear, split));
+  }, true);
 }
+/* One rank of the far shore, grown rather than drawn. The land is a height
+   field with spurs and gullies running down to the water, and it is walked
+   from the shore to the ridge a row at a time, nearest first: each row puts
+   down the ground it can see and then the trees standing on it, every one of
+   them a cedar, a broadleaf or a pine with its own light side. Whatever is
+   further off goes in behind what is already there, through that much more
+   air, with mist lying in the low ground. Nothing here moves by more than a
+   degree or two in the whole walk, so it is solved once and hung as a picture.
 
-/* One island in the strait, painted as a value map that its material tints.
-   The crest is cut against the sky; slopes that face the moon (up and to the
-   right) carry a cold rim of light just under the edge; the forest on the
-   ridge is drawn crown by crown, conifer and broadleaf, rather than as a saw
-   blade; and the body is mottled the way canopy reads from a few kilometres.
-   Shapes are laid out in metres, so a tree on a plane stretched twelve to one
-   still stands the right way up. Returns the crest line, for the shore lights. */
+   Heights are in metres from the foot of the sheet, which stands .7 m under.
+   Returns the crest line and the lit windows, for the shore lights. */
+const ISLE_K = .30;                                      /* the brightest thing it can hold */
 function texIsland(o) {
-  const W = o.W, H = o.H, c = cvs(W, H), x = c.getContext('2d');
-  const n = noise2D(o.seed), rnd = mulberry32(o.seed + 7);
-  const sx = W / o.wm, sy = H / o.hm;
-  const crest = new Float32Array(W + 1);
-  /* and both ends run down under the water — a rank that stops at the edge of
-     its plane is a cut-out, one that sinks into the sea is a coast */
-  const taper = m => smooth(0, o.wm * .07, m) * (1 - smooth(o.wm * .84, o.wm, m));
-  for (let i = 0; i <= W; i++) {
-    const m = i / sx, t = taper(m);
-    crest[i] = Math.min(o.hm * .97, o.prof(m, n) * t - (1 - t) * 1.2);
-  }
-  const Y = m => H - m * sy;
-  const v = k => 'rgb(' + k + ',' + k + ',' + k + ')';
-
-  const body = () => {
-    x.beginPath(); x.moveTo(0, H);
-    for (let i = 0; i <= W; i += 2) x.lineTo(i, Y(crest[i]));
-    x.lineTo(W, H); x.closePath();
+  const q = LOW ? 2 : 1, W = o.W / q | 0, H = o.H / q | 0, sx = W / o.wm, sy = H / o.hm, R = LOW ? o.rows * .6 | 0 : o.rows;
+  const n = noise2D(o.seed), n2 = noise2D(o.seed + 1), n3 = noise2D(o.seed + 2), rnd = mulberry32(o.seed + 7);
+  const C = new Float32Array(W * H * 3), A = new Float32Array(W * H), crest = new Float32Array(W + 1), lamps = [];
+  const D0 = 9 - o.z, eye = 5.9, dz = o.deep / R, end = o.end || .07;
+  const base = new Float32Array(W + 1), tp = new Float32Array(W + 1);
+  for (let i = 0; i <= W; i++) { const m = i / sx; tp[i] = smooth(0, o.wm * end, m) * (1 - smooth(o.wm * (1 - end * 2), o.wm, m)); base[i] = o.prof(m, n); }
+  const baseAt = m => base[clamp(Math.round(m * sx), 0, W)];
+  const rise = o.rise || (t => t < .7 ? Math.pow(Math.sin(t / .7 * Math.PI / 2), 1.15) : 1 - .45 * Math.pow((t - .7) / .3, 2));
+  const land = (i, t) => {
+    const m = i / sx, w = n2(m / (o.spur * 1.8), t * 1.7 + 3) * o.spur * .42;
+    let r = 1 - Math.abs(n3((m + w) / o.spur, t * o.run)); r *= r;
+    let h = baseAt(m + w * t) * rise(t) * lerp(1 - o.carve, 1, r) + o.rough * (n(m / 1.9 + 40, t * o.deep / 2.4) + .5 * n(m / .8, t * o.deep / 1.1 + 9)) * Math.sqrt(t);
+    let snow = 0;
+    if (o.peak) {
+      const p = o.peak, dx = m - p.m, dy = (t - p.t) * o.deep, d = Math.hypot(dx, dy), an = Math.atan2(dy, dx);
+      const g = 1 - Math.abs(n2(an * 4.2 + 5, d * .05)), g2 = 1 - Math.abs(n3(an * 11 + 2, d * .11));
+      const hc = Math.min(p.h * .92 + .30 * n(m * .55, 7), p.h * Math.exp(-d / p.w)) * (1 - .075 * g * g * smooth(2, 14, d) - .022 * g2 * g2 * smooth(1, 6, d));
+      if (hc > h) { h = hc; snow = smooth(.55, .66, hc / p.h + (g - .5) * .16 + (g2 - .5) * .12); }
+    }
+    return [h * tp[i] - (1 - tp[i]) * 1.4, r, snow];
   };
-  body();
-  /* darkest just under the crest, lifting toward the water, where the air
-     between the island and the eye is thickest */
-  const bg = x.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, v(o.top)); bg.addColorStop(1, v(o.base));
-  x.fillStyle = bg; x.fill();
-
-  x.save(); body(); x.clip();
-  /* canopy, read from a distance: a coarse mottle, stretched along the slope */
-  x.globalAlpha = o.mottle; x.globalCompositeOperation = 'overlay';
-  x.drawImage(fbmCanvas(W >> 2, H >> 2, o.seed + 31, 5, 6, 1.1), 0, 0, W, H);
-  x.globalCompositeOperation = 'source-over';
-  /* gullies: the dark lines water has cut down every slope */
-  x.globalAlpha = 1;
-  for (let i = 0; i < o.gullies; i++) {
-    const px = rnd() * W, top = Y(crest[px | 0]) + 2;
-    x.strokeStyle = 'rgba(0,0,0,' + (.05 + rnd() * .07).toFixed(3) + ')';
-    x.lineWidth = .8 + rnd() * 2.2;
-    x.beginPath(); x.moveTo(px, top);
-    x.quadraticCurveTo(px + (rnd() - .5) * 26, (top + H) / 2, px + (rnd() - .5) * 40, H);
-    x.stroke();
-  }
-  /* the moon's rim on every slope that turns toward it, strongest at the
-     edge and gone within a few metres — one gradient strip, stamped */
-  const rimPx = Math.max(4, o.rimM * sy);
-  const strip = cvs(1, 64), sxx = strip.getContext('2d');
-  const sg = sxx.createLinearGradient(0, 0, 0, 64);
-  sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.25, 'rgba(255,255,255,.45)');
-  sg.addColorStop(1, 'rgba(255,255,255,0)');
-  sxx.fillStyle = sg; sxx.fillRect(0, 0, 1, 64);
-  const k = Math.max(2, Math.round(3 * sx));
-  for (let i = 0; i <= W; i += 2) {
-    const a0 = crest[Math.max(0, i - k)], a1 = crest[Math.min(W, i + k)];
-    const slope = (a1 - a0) / (2 * k / sx);                /* metres per metre */
-    const lit = clamp(-slope * 2.4, 0, 1) * o.rim + o.rim * .05;
-    if (lit < .01) continue;
-    x.globalAlpha = lit;
-    x.drawImage(strip, i, Y(crest[i]) - 1, 2, rimPx);
-  }
-  x.globalAlpha = 1;
-  x.restore();
-
-  /* the forest on the crest, crown by crown */
-  if (o.trees) {
-    let px = rnd() * 4;
-    while (px < W) {
-      const ci = Math.min(W, px | 0), base = Y(crest[ci]) + 2;
-      if (crest[ci] < 1.4) { px += 3 + rnd() * 6; continue; }
-      const hm = o.treeH[0] + rnd() * (o.treeH[1] - o.treeH[0]);
-      const h = hm * sy, w = hm * sx;
-      const dark = v(o.top), lit = 'rgba(255,255,255,' + (o.rim * .55).toFixed(3) + ')';
-      if (rnd() < o.conifer) {
-        const hw = w * (.20 + rnd() * .08);
-        const cone = (dx, dy, s) => {
-          x.beginPath(); x.moveTo(px + dx, base - h * s + dy);
-          x.lineTo(px + hw * s + dx, base + dy); x.lineTo(px - hw * s + dx, base + dy); x.closePath(); x.fill();
-        };
-        x.fillStyle = lit; cone(1.2, 0, 1);
-        x.fillStyle = dark; cone(0, 0, 1);
-        cone(0, -h * .22, .74);                            /* the tiers a cedar is built of */
-      } else {
-        const r = w * (.22 + rnd() * .12), cy = base - h * .58;
-        const blob = (dx, dy, s) => {
-          for (let q = 0; q < 4; q++) {
-            const ox = (q - 1.5) * r * .55, oy = (q % 2) * r * .30;
-            x.beginPath(); x.arc(px + ox + dx, cy + oy + dy, r * (.78 + (q % 3) * .1) * s, 0, TAU); x.fill();
-          }
-          x.fillRect(px - r * .9 + dx, cy + dy, r * 1.8, base - cy);
-        };
-        x.fillStyle = lit; blob(r * .10, -r * .10, 1);
-        x.fillStyle = dark; blob(-r * .03, r * .04, .97);
+  const put = (k, r, g, b, a) => { const e = a * (1 - A[k]); if (e < .003) return; C[k * 3] += r * e; C[k * 3 + 1] += g * e; C[k * 3 + 2] += b * e; A[k] += e; };
+  const hz = o.haze, sh = o.shade, li = o.lit;
+  /* crowns, one at a time. t runs 0 at the tip to 1 at the foot */
+  const tree = (kind, cx, foot, hp, wp, li0, f, sd) => {
+    const y0 = Math.max(0, Math.floor(foot - hp)), y1 = Math.min(H - 1, Math.ceil(foot)), xm = clamp(Math.round(cx), 0, W - 1);
+    if (y1 <= y0 || (A[y0 * W + xm] > .97 && A[((y0 + y1) >> 1) * W + xm] > .97)) return;
+    const hw = wp / 2;
+    for (let y = y0; y <= y1; y++) {
+      const t = clamp((y + .5 - foot + hp) / hp, 0, 1); let half, off = 0, tone = 1;
+      if (kind === 0) { const s = (t * 5.5 + sd) % 1; half = hw * Math.pow(t, .82) * (.66 + .34 * s); tone = .62 + .46 * s; }
+      else if (kind === 1) { half = hw * Math.sqrt(Math.max(0, 1 - Math.pow((t - .46) / .54, 2))) * (1 + .20 * Math.sin(y * 1.1 + sd * 9) + .10 * Math.sin(y * 2.7 + sd * 23)); tone = 1.12 - .62 * t; off = hw * .16 * Math.sin(t * 5 + sd * 7); }
+      else {                                              /* a shore pine: a leaning stem and flat pads of needles on it */
+        const a = t < .20 ? [.10, .10, .42, -.10] : t < .46 ? [.33, .13, .95, .30] : t < .70 ? [.57, .12, .72, -.42] : [2, 1, 0, 0];
+        const e = 1 - Math.pow((t - a[0]) / a[1], 2); half = e > 0 ? hw * a[2] * Math.sqrt(e) * (.90 + .14 * Math.sin(y * .7 + sd * 11)) : 0;
+        off = hw * a[3] * (sd > .5 ? 1 : -1); tone = 1.15 - .8 * sat((t - a[0]) / a[1] * .5 + .5);
+        const st = cx + hw * .34 * Math.sin(t * 3.4 + sd * 6) * (1 - t); for (let x = Math.floor(st - .06 * hp * .5); x <= st + .06 * hp * .5; x++) if (x >= 0 && x < W && t > .08) put(y * W + x, lerp(sh[0] * .7, hz[0], f), lerp(sh[1] * .7, hz[1], f), lerp(sh[2] * .7, hz[2], f), .9);
       }
-      px += w * (o.spacing[0] + rnd() * (o.spacing[1] - o.spacing[0]));
+      if (half < .15) continue;
+      const c = cx + off;
+      for (let x = Math.max(0, Math.floor(c - half - .5)); x <= Math.min(W - 1, Math.ceil(c + half)); x++) {
+        const d = (x + .5 - c) / half, a = sat((1 - Math.abs(d)) * half + .5); if (a <= 0) continue;
+        const k = y * W + x; if (A[k] > .99) continue;
+        const e = (x * 73856093 ^ y * 19349663) >>> 0, j = .80 + .40 * ((e % 997) / 997);
+        const l = sat((.44 + .50 * d) * tone) * li0 * j;
+        put(k, lerp(lerp(sh[0], li[0], l), hz[0], f), lerp(lerp(sh[1], li[1], l), hz[1], f), lerp(lerp(sh[2], li[2], l), hz[2], f), a);
+      }
+    }
+  };
+  /* a farmhouse: deep thatch, a dark wall, and somebody still up */
+  const house = (m, foot, f, wm, lampOn) => {
+    const cx = m * sx, wp = wm * sx, wl = .30 * wm * sy, rf = .40 * wm * sy;
+    for (let y = Math.max(0, Math.floor(foot - wl - rf)); y <= Math.min(H - 1, foot); y++) {
+      const up = foot - y, roof = up > wl, t = roof ? 1 - (up - wl) / rf : 0, half = roof ? wp * lerp(.30, .64, t) : wp * .46;
+      for (let x = Math.max(0, Math.floor(cx - half)); x <= Math.min(W - 1, cx + half); x++) {
+        const d = (x + .5 - cx) / half, a = sat((1 - Math.abs(d)) * half + .5); let c = roof ? [.040 + .040 * sat(d), .037 + .040 * sat(d), .050 + .044 * sat(d)] : [.016, .014, .020];
+        if (!roof && lampOn && Math.abs(Math.abs(d) - .36) < .17 && up > wl * .22 && up < wl * .84) c = [.30, .150, .050];
+        put(y * W + x, lerp(c[0], hz[0], f * .7), lerp(c[1], hz[1], f * .7), lerp(c[2], hz[2], f * .7), a);
+      }
+    }
+    if (lampOn) lamps.push([m, (H - foot + wl * .5) / sy - .7]);
+  };
+  const homes = []; (o.villages || []).forEach(v => { for (let k = 0; k < v[1]; k++) homes.push({ m: v[0] + (rnd() - .5) * v[2], h: 1.32 + rnd() * rnd() * 1.5, w: .85 + rnd() * .55, on: rnd() < .72 }); });
+
+  const top = new Float32Array(W).fill(H), prev = new Float32Array(W + 1).fill(-1), cur = new Float32Array(W + 1), wet = new Float32Array(W), hold = [new Float32Array(W), new Float32Array(W), new Float32Array(W)];
+  for (let r = 0; r <= R; r++) {
+    const t = r / R, d = t * o.deep, per = D0 / (D0 + d), air = 1 - Math.exp(-d * o.thick), L = hold[0], F = hold[1], G = hold[2];
+    for (let i = 0; i <= W; i += 1) { const g = land(i, t); cur[i] = g[0]; if (i < W) { wet[i] = g[2]; G[i] = g[1]; } }
+    for (let i = 0; i < W; i++) {
+      const h = cur[i], i0 = Math.max(0, i - 2), i1 = Math.min(W, i + 2), gx = (cur[i1] - cur[i0]) / ((i1 - i0) / sx), gz = r ? (h - prev[i]) / dz : .5, len = Math.hypot(gx, 1, gz);
+      /* the moon, off to the right and rather above */
+      const l = sat((-gx * .66 + .50 + gz * .22) / len), f = 1 - (1 - air) * (1 - o.mist * Math.exp(-Math.max(0, h - .9) / o.mistH) * (.55 + .45 * n2(i / sx / 17, t * 3 + 11)) * smooth(.02, .22, t));
+      L[i] = l * (.62 + .38 * G[i]); F[i] = f;
+      const y = H - (eye + (h - eye) * per) * sy, y1 = top[i];
+      if (y < y1) {
+        const shore = 1 - smooth(1.0, 1.55, h), s = wet[i];
+        for (let j = Math.min(H - 1, Math.ceil(y1) - 1); j >= Math.max(0, Math.floor(y)); j--) {
+          const e = ((i * 73856093 ^ j * 19349663) >>> 0) % 997 / 997, a = j < y ? 1 - (y - j) : 1;
+          let v = Math.pow(L[i], 1.15) * (.82 + .36 * e), c0 = lerp(sh[0], li[0], v), c1 = lerp(sh[1], li[1], v), c2 = lerp(sh[2], li[2], v);
+          if (o.rock) { const b = .55 + .45 * Math.sin(h * 6.5 + 2.4 * n(i / sx * .8, h * .7) + i / sx * .5), w = (.35 + .65 * L[i]) * (.55 + .75 * b) * (.7 + .6 * e); c0 = .098 * w; c1 = .091 * w; c2 = .116 * w; }
+          if (shore > 0 && !o.peak) { const w = (.5 + .9 * e) * (.35 + .65 * smooth(.62, 1.05, h)); c0 = lerp(c0, .046 * w, shore); c1 = lerp(c1, .042 * w, shore); c2 = lerp(c2, .058 * w, shore); }
+          if (s > 0) { const w = .30 + 1.0 * v; c0 = lerp(c0, .205 * w, s); c1 = lerp(c1, .205 * w, s); c2 = lerp(c2, .275 * w, s); }
+          put(j * W + i, lerp(c0, hz[0], f), lerp(c1, hz[1], f), lerp(c2, hz[2], f), a);
+        }
+        top[i] = y; crest[i] = Math.max(crest[i], (H - y) / sy);
+      }
+      prev[i] = h;
+    }
+    homes.forEach(v => { const i = clamp(v.m * sx | 0, 0, W - 1); if (!v.done && cur[i] >= v.h) { v.done = 1; house(v.m, H - (eye + (cur[i] - eye) * per) * sy + 1, F[i], v.w * per, v.on); } });
+    if (o.trees && r > 0) for (let p = rnd() * 6; p < W;) {
+      const i = p | 0, m = i / sx, h = cur[i];
+      if (h < (o.pines ? 3.1 + n(m, 3) : 1.42) || n2(m / 7 + 60, t * 5) < -.62 || homes.some(v => Math.abs(v.m - m) < v.w * .7 && Math.abs(h - v.h) < .35)) { p += (.35 + rnd() * .5) * sx; continue; }
+      const g = n3(m / 11 + 31, t * 3.4) + (rnd() - .5) * .5, kind = o.pines ? 2 : (h < 2.4 && rnd() < .45 ? 2 : (g > .12 ? 0 : 1)), hm = lerp(o.treeH[0], o.treeH[1], rnd()) * (kind === 0 ? 1.18 : kind === 1 ? .80 : 1);
+      const wm = hm * (kind === 0 ? .36 : kind === 1 ? .92 : 1.05) * (.85 + rnd() * .35);
+      tree(kind, p, H - (eye + (h - eye) * per) * sy + 1.5, hm * per * sy, wm * per * sx, (.16 + 1.42 * L[i] * L[i] + .25 * L[i]) * (.70 + rnd() * .5), F[i], rnd());
+      p += wm * sx * (o.pines ? .9 + rnd() * 2.6 : .34 + rnd() * .42);
     }
   }
 
-  /* a pagoda on its knoll — five roofs, the eaves turned up at the tips, and
-     the finial with its rings. Dark against the sky like everything out there;
-     its one lit window is a light of its own (buildShoreLights) */
+  const c = cvs(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), e = im.data, enc = v => 255 * Math.pow(sat(v / ISLE_K), 1 / 2.2);
+  for (let k = 0; k < W * H; k++) { const a = A[k] || 1e-6; e[k * 4] = enc(C[k * 3] / a); e[k * 4 + 1] = enc(C[k * 3 + 1] / a); e[k * 4 + 2] = enc(C[k * 3 + 2] / a); e[k * 4 + 3] = 255 * Math.min(1, A[k]); }
+  x.putImageData(im, 0, 0);
+
+  /* the pagoda on its knoll: five roofs with the eaves turned up, the finial
+     and its rings, a cold edge down the side the moon is on */
   if (o.pagoda) {
-    const P = o.pagoda, cx = P.xm * sx, base = Y(crest[Math.round(cx)]) + 1;
-    const mx = sx * (P.s || 1), my = sy * (P.s || 1);
-    x.fillStyle = v(Math.max(0, o.top - 8));
-    x.fillRect(cx - 2.2 * mx, base - .9 * my, 4.4 * mx, .9 * my);
-    let y0 = base - .9 * my;
-    for (let t = 0; t < 5; t++) {
-      const bw = (1.55 - t * .16) * mx, rw = (2.5 - t * .26) * mx, sh = 1.05 * my, rh = .42 * my;
-      x.fillRect(cx - bw, y0 - sh, bw * 2, sh);
-      y0 -= sh;
-      x.beginPath();
-      x.moveTo(cx - rw - .35 * mx, y0 - rh * .9);
-      x.quadraticCurveTo(cx - rw * .55, y0 + rh * .1, cx, y0 - rh * .25);
-      x.quadraticCurveTo(cx + rw * .55, y0 + rh * .1, cx + rw + .35 * mx, y0 - rh * .9);
-      x.lineTo(cx + rw * .45, y0 - rh * 1.6); x.lineTo(cx - rw * .45, y0 - rh * 1.6); x.closePath(); x.fill();
-      y0 -= rh * 1.5;
-    }
-    x.fillRect(cx - .07 * mx, y0 - 3.2 * my, .14 * mx, 3.2 * my);
-    for (let r2 = 0; r2 < 6; r2++) x.fillRect(cx - .26 * mx, y0 - (.5 + r2 * .42) * my, .52 * mx, .10 * my);
+    const P = o.pagoda, cx = P.xm * sx, by = H - (crest[Math.round(cx)] - .15) * sy, mx = sx * P.s, my = sy * P.s;
+    const draw = (dx, col) => {
+      x.fillStyle = col; let y0 = by;
+      for (let t = 0; t < 5; t++) {
+        const bw = (1.55 - t * .16) * mx, rw = (2.5 - t * .26) * mx, sh2 = 1.05 * my, rh = .42 * my;
+        x.fillRect(cx - bw + dx, y0 - sh2, bw * 2, sh2); y0 -= sh2;
+        x.beginPath(); x.moveTo(cx - rw - .35 * mx + dx, y0 - rh * .9);
+        x.quadraticCurveTo(cx - rw * .55 + dx, y0 + rh * .1, cx + dx, y0 - rh * .25);
+        x.quadraticCurveTo(cx + rw * .55 + dx, y0 + rh * .1, cx + rw + .35 * mx + dx, y0 - rh * .9);
+        x.lineTo(cx + rw * .45 + dx, y0 - rh * 1.6); x.lineTo(cx - rw * .45 + dx, y0 - rh * 1.6); x.closePath(); x.fill();
+        y0 -= rh * 1.5;
+      }
+      x.fillRect(cx - .07 * mx + dx, y0 - 3.2 * my, .14 * mx, 3.2 * my);
+      for (let r2 = 0; r2 < 6; r2++) x.fillRect(cx - .26 * mx + dx, y0 - (.5 + r2 * .42) * my, .52 * mx, .10 * my);
+    };
+    draw(1.3, 'rgb(104,104,134)'); draw(0, 'rgb(58,54,78)');
+    x.fillStyle = 'rgb(255,190,110)'; x.fillRect(cx - .45 * mx, by - .80 * my, .30 * mx, .42 * my); x.fillRect(cx + .15 * mx, by - .80 * my, .30 * mx, .42 * my);
   }
-  return { c: c, crest: crest, sx: sx, sy: sy };
+  return { c: c, crest: crest, sx: sx, sy: sy, lamps: lamps };
 }
 
 /* A real cloud deck, not streaks. Every texel is taken out along its own line
@@ -3649,54 +3604,65 @@ function buildSky() {
      bluer and flatter in contrast than the one in front of it, because more
      air stands between it and the eye. They were all painted near-black and
      then tinted darker still, so the three came out as one black band.
-     fog off: the tint carries the distance, and real fog at a hundred and
-     fifty metres would lift every silhouette to one flat colour.
+     fog off: the air is painted into them, a row of hillside at a time, and
+     real fog at a hundred and fifty metres would lift the lot to one colour.
      The far range sits behind the moon and stays low wherever the disc is; the
      middle rank stands in front of it and takes a bite out of its lower limb,
      which is how a moon rises behind hills. */
   const ranks = [
-    { z: -128, x: -30, wm: 360, hm: 34, W: 2048, H: 256, seed: 1207,
-      tint: [.150, .092, .205], top: 150, base: 186, mottle: .10, gullies: 70, rim: .22, rimM: 3.2,
-      trees: false,
-      /* the peaks stand where the lens looks past the gate — one left of it,
-         one well right of the moon — and the range stays low under the disc
-         (m ≈ 235–280), which it must never be seen in front of */
-      prof: (m, n) => 6.5 + 3.5 * (fbm(n, m / 55, .5, 4, 2.1, .55) * .5 + .5)
-        + 14 * Math.exp(-Math.pow((m - 62) / 30, 2)) + 9 * Math.exp(-Math.pow((m - 118) / 26, 2))
-        + 13.5 * Math.exp(-Math.pow((m - 184) / 21, 2)) + 6 * Math.exp(-Math.pow((m - 210) / 12, 2))
-        + 11 * Math.exp(-Math.pow((m - 318) / 26, 2))
-        + 2.4 * fbm(n, m / 8, 2.2, 4, 2.2, .52) * (1 + Math.exp(-Math.pow((m - 184) / 30, 2))) },
-    { z: -96, x: 46, wm: 260, hm: 24, W: 2560, H: 256, seed: 1311,
-      tint: [.072, .056, .124], top: 142, base: 178, mottle: .16, gullies: 90, rim: .30, rimM: 2.4,
-      trees: true, conifer: .45, treeH: [.7, 1.7], spacing: [.30, .60],
-      prof: (m, n) => 4.5 + 6.0 * (fbm(n, m / 46, 1.3, 4, 2.0, .55) * .5 + .5)
-        + 4.8 * Math.exp(-Math.pow((m - 96) / 34, 2)) + 3.0 * Math.exp(-Math.pow((m - 200) / 28, 2))
-        + 1.1 * fbm(n, m / 6, 4.1, 3, 2.2, .5) },
-    { z: -82, x: -64, wm: 200, hm: 15, W: 3072, H: 256, seed: 1423,
-      tint: [.040, .034, .074], top: 134, base: 170, mottle: .20, gullies: 60, rim: .34, rimM: 1.3,
-      trees: true, conifer: .38, treeH: [.9, 2.2], spacing: [.26, .52],
-      pagoda: { xm: 70, s: .72 },
+    { z: -128, x: -30, wm: 360, hm: 34, W: 3072, H: 320, seed: 1207, rows: 100, deep: 62, thick: .009, mist: .74, mistH: 3.0,
+      shade: [.026, .024, .054], lit: [.112, .106, .165], haze: [.090, .064, .122], spur: 11, run: 2.6, carve: .42, rough: .42,
+      /* one mountain that is not like the others, standing where the gate
+         frames it: a cone the weather has fluted, with the first snow on it.
+         The range stays low under the moon, which it must never be seen in
+         front of */
+      peak: { m: 206, t: .56, h: 25.5, w: 25 },
+      prof: (m, n) => 6.5 + 3.0 * (fbm(n, m / 55, .5, 4, 2.1, .55) * .5 + .5)
+        + 13 * Math.exp(-Math.pow((m - 62) / 30, 2)) + 9 * Math.exp(-Math.pow((m - 118) / 26, 2))
+        + 5 * Math.exp(-Math.pow((m - 160) / 18, 2)) + 11 * Math.exp(-Math.pow((m - 318) / 26, 2))
+        + 2.0 * fbm(n, m / 8, 2.2, 4, 2.2, .52) },
+    { z: -96, x: 46, wm: 260, hm: 24, W: 2560, H: 256, seed: 1311, rows: 62, deep: 44, thick: .016, mist: .62, mistH: 1.9,
+      shade: [.0105, .0115, .0230], lit: [.066, .076, .096], haze: [.074, .055, .108], spur: 13, run: 2.2, carve: .46, rough: .20,
+      trees: true, treeH: [.8, 1.7],
+      prof: (m, n) => 5.4 + 7.2 * (fbm(n, m / 46, 1.3, 4, 2.0, .55) * .5 + .5)
+        + 5.4 * Math.exp(-Math.pow((m - 96) / 34, 2)) + 3.6 * Math.exp(-Math.pow((m - 200) / 28, 2)) },
+    { z: -82, x: -64, wm: 200, hm: 15, W: 3072, H: 256, seed: 1423, rows: 58, deep: 34, thick: .011, mist: .46, mistH: 1.0,
+      shade: [.0060, .0072, .0140], lit: [.044, .053, .064], haze: [.056, .044, .084], spur: 10, run: 2.0, carve: .44, rough: .16,
+      trees: true, treeH: [.9, 2.0], pagoda: { xm: 70, s: .72 },
+      villages: [[122, 9, 13], [146, 12, 14], [166, 8, 11], [181, 4, 7], [96, 4, 14]],
       prof: (m, n) => {
         /* a headland: high and wooded on the left, running down to a long
            low shore on the right where the village is — and a knoll at 70 m
            flattened for the pagoda */
-        const land = 6.4 * (1 - smooth(100, 182, m)) + 1.8;
-        const knoll = 1.6 * Math.exp(-Math.pow((m - 70) / 9, 2));
-        const roll = 1.9 * fbm(n, m / 22, .7, 4, 2.0, .55) * (1 - smooth(112, 176, m) * .7);
-        const flat = Math.exp(-Math.pow((m - 70) / 4, 2));
-        return lerp(land + roll + knoll, 8.2, flat * .85) + .35 * fbm(n, m / 3, 2.7, 2, 2, .5);
-      } }
+        const hill = 7.6 * (1 - smooth(100, 186, m)) + 2.5, roll = 2.3 * fbm(n, m / 22, .7, 4, 2.0, .55) * (1 - smooth(112, 176, m) * .7);
+        return lerp(hill + roll + 2.2 * Math.exp(-Math.pow((m - 70) / 9, 2)), 10.4, Math.exp(-Math.pow((m - 70) / 4, 2)) * .85);
+      } },
+    /* two rocks in the strait with pines on them, a good way in front of the
+       shore, so there is something out there to be nearer than something else */
+    { z: -77.5, x: 32, wm: 27, hm: 12, W: 768, H: 320, seed: 1531, rows: 40, deep: 9, thick: .010, mist: .30, mistH: .55, end: .10,
+      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], spur: 3.2, run: 1.6, carve: .34, rough: .34,
+      trees: true, pines: true, rock: true, treeH: [1.5, 2.7], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
+      prof: (m, n) => 1.4 + 4.3 * Math.exp(-Math.pow((m - 11) / 4.4, 2)) + 2.5 * Math.exp(-Math.pow((m - 18.5) / 2.6, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) },
+    { z: -72.5, x: -40, wm: 22, hm: 12, W: 640, H: 320, seed: 1537, rows: 40, deep: 8, thick: .010, mist: .30, mistH: .55, end: .10,
+      shade: [.0090, .0115, .0170], lit: [.074, .092, .092], haze: [.050, .040, .076], spur: 3.0, run: 1.6, carve: .34, rough: .34,
+      trees: true, pines: true, rock: true, treeH: [1.6, 2.8], rise: t => Math.pow(Math.min(1, t / .30), .55) * (1 - .3 * t),
+      prof: (m, n) => 1.3 + 3.6 * Math.exp(-Math.pow((m - 13) / 3.6, 2)) + 1.6 * Math.exp(-Math.pow((m - 6.5) / 2.2, 2)) + .8 * fbm(n, m / 2.4, 1, 3, 2, .5) }
   ];
   WORLD.islands = [];
   ranks.forEach((r, i) => {
-    const t = texIsland(r);
+    const t = texIsland(r), map = tx(t.c, { aniso: 4 });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r.wm, r.hm),
-      new THREE.MeshBasicMaterial({ map: tx(t.c, { aniso: 4 }), transparent: true,
-        color: new THREE.Color().setRGB(r.tint[0], r.tint[1], r.tint[2]), depthWrite: false, fog: false }));
+      new THREE.MeshBasicMaterial({ map: map, transparent: true, color: hdr(ISLE_K, ISLE_K, ISLE_K), depthWrite: false, fog: false }));
     /* the foot of each rank stands a little under the water, so the sea makes
        its shoreline rather than the edge of a plane */
-    m.position.set(r.x, r.hm / 2 - .7, r.z); m.renderOrder = 1; scene.add(m);
-    WORLD.islands.push(Object.assign({ mesh: m }, r, t));
+    m.position.set(r.x, r.hm / 2 - .7, r.z); scene.add(m);
+    /* in the order they stand, said outright: left to sort by their middles,
+       which are a hundred metres apart, the far range came out in front of
+       the near one whenever the walk looked off to the side */
+    m.renderOrder = 1.01 + i * .01;
+    if (r.rock) { m.material.depthWrite = true; m.material.alphaTest = .30; }
+    WORLD.islands.push(Object.assign({ mesh: m, map: map }, r, t));
+    if (r.rock) pool(r.x, r.z + 2.2, r.wm * .9, 9, .50);
   });
 
   buildStars();
@@ -3809,19 +3775,8 @@ function buildShoreLights(isl) {
   const L = [];                                         /* x, y, z, size, bright, bob, warm */
   const x0 = isl.x - isl.wm / 2, yb = isl.mesh.position.y - isl.hm / 2;
   const crestAt = m => isl.crest[Math.max(0, Math.min(isl.crest.length - 1, Math.round(m * isl.sx)))];
-  [[122, 7], [146, 9], [166, 6], [181, 4]].forEach(v => {
-    for (let k = 0; k < v[1]; k++) {
-      const m = v[0] + (rnd() - .5) * 11;
-      const top = crestAt(m);
-      /* clear of the crests: out here the swell runs at full height */
-      const hy = 1.95 + rnd() * Math.max(.3, Math.min(2.0, top * .55 - 1.6));
-      L.push([x0 + m, yb + hy, isl.z + .5, 2.0 + rnd() * 1.5, .70 + rnd() * .60, 0, rnd()]);
-    }
-  });
-  for (let k = 0; k < 7; k++) {                          /* houses up the slope */
-    const m = 30 + rnd() * 90, top = crestAt(m);
-    L.push([x0 + m, yb + 2.2 + rnd() * (top * .55), isl.z + .5, 1.3 + rnd() * .8, .30 + rnd() * .35, 0, rnd()]);
-  }
+  /* one to each house that has somebody in it, where the house was built */
+  isl.lamps.forEach(v => L.push([x0 + v[0], v[1], isl.z + .5, 1.7 + rnd() * 1.3, .55 + rnd() * .55, 0, rnd()]));
   if (isl.pagoda) L.push([x0 + isl.pagoda.xm, yb + crestAt(isl.pagoda.xm) + 1.6 * (isl.pagoda.s || 1), isl.z + .5, 1.7, .60, 0, .2]);
   [[-28, -104], [14, -118], [56, -92]].forEach(v =>      /* boats out in the strait */
     L.push([v[0], .95, v[1], 2.1, .85, 1, .1]));
@@ -3983,6 +3938,34 @@ function rideSea(mat) {
 /* enough rows for a decal to bend with a swell whose shortest wave is ~19 m */
 const seaSegs = (w, len) => [Math.max(1, Math.ceil(w / 2.5)), Math.max(1, Math.ceil(len / 2.5))];
 
+/* The far shore, upside down in the water in front of it. The sea shader only
+   knows the sky, so the hills stood on a strait as bright as if they were not
+   there. This lays a sheet over the water and, for each point of it, sends the
+   line of sight on off the surface to where it would meet each rank, reads
+   that, and spreads it with the chop: near the shore it is nearly a mirror,
+   and closer in it breaks into streaks. */
+function buildReflections() {
+  const I = WORLD.islands, a = I[2], b = I[1], sg = seaSegs(190, 46), v4 = i => new THREE.Vector4(i.x - i.wm / 2, -.7, i.wm, i.hm);
+  const U = { uT: WORLD.uT, uN: { value: WORLD.waterNrm }, uA: { value: a.map }, uB: { value: b.map }, uAr: { value: v4(a) }, uBr: { value: v4(b) }, uAz: { value: a.z }, uBz: { value: b.z }, uK: { value: ISLE_K } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(190, 46, sg[0], sg[1]), new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+    vertexShader: 'uniform float uT; varying vec3 vW;\n' + SEA_GLSL + '\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); w.y += wv(vec2(w.x, -w.z)); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader:
+      'uniform sampler2D uN, uA, uB; uniform vec4 uAr, uBr; uniform float uT, uAz, uBz, uK; varying vec3 vW;\n' +
+      'vec4 rank(sampler2D t, vec4 r, float z, vec3 d, vec2 n){\n' +
+      ' float k = (z - vW.z) / d.z; vec2 p = vec2(vW.x + d.x * k + n.x * k * 0.055, -d.y * k * (1.0 + n.y * 0.9) + 0.12);\n' +
+      ' vec2 u = (p - r.xy) / r.zw; vec2 in1 = step(vec2(0.002), u) * step(u, vec2(0.998));\n' +
+      ' return texture2D(t, u, 1.6) * in1.x * in1.y; }\n' +
+      'void main(){ vec3 d = normalize(vW - cameraPosition);\n' +
+      ' vec2 n = texture2D(uN, vW.xz * vec2(0.085, 0.030) + vec2(uT * 0.006, uT * 0.010)).xy - 0.5;\n' +
+      ' n += (texture2D(uN, vW.xz * vec2(0.021, 0.009) - vec2(uT * 0.003, 0.0)).xy - 0.5) * 1.2;\n' +
+      ' vec4 a = rank(uA, uAr, uAz, d, n), b = rank(uB, uBr, uBz, d, n);\n' +
+      ' vec3 c = mix(b.rgb * b.a, a.rgb, a.a); float al = a.a + b.a * (1.0 - a.a);\n' +
+      ' float f = pow(1.0 - abs(d.y), 5.0) * smoothstep(-37.0, -58.0, vW.z) * (1.0 - smoothstep(70.0, 95.0, abs(vW.x + 10.0)));\n' +
+      ' gl_FragColor = vec4(c / max(al, 1e-3) * uK * 0.92, al * f * 0.84); }'
+  }));
+  m.rotation.x = -Math.PI / 2; m.position.set(-8, .02, -59.2); m.renderOrder = 3; m.name = 'reflect'; scene.add(m);
+}
 function buildSea() {
   const nrm = tx(texWaterNrm(), { wrap: THREE.RepeatWrapping, repeat: [34, 34], srgb: false, aniso: 8 });
   WORLD.waterNrm = nrm;
@@ -4034,6 +4017,7 @@ function buildSea() {
         '  #endif\n' +
         '  roughnessFactor = min(1.0, roughnessFactor + length(fwidth(normal)) * 0.55 + seaFar * 0.10);\n');
   };
+  const wave = mat.onBeforeCompile; mat.onBeforeCompile = sh => { wave(sh); farAir(sh, '0.080, 0.062, 0.140'); };
   const SEG = LOW ? 110 : 190;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520, SEG, SEG), mat);
   sea.rotation.x = -Math.PI / 2;
@@ -4047,6 +4031,8 @@ function buildSea() {
     new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(196,150,190,.50)', 'rgba(122,96,180,.20)')),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .30 }));
   horizon.position.set(0, 3.5, -132); horizon.renderOrder = 2; scene.add(horizon);
+
+  buildReflections();
 
   buildMoonPath();
 }
@@ -4133,9 +4119,10 @@ function glint(x, z, w, len, inner, mid, opacity, y) {
    Normal blending, near-black, soft-edged. */
 function pool(x, z, w, len, opacity, y) {
   const wet = y === undefined || y < .5;
-  const sg = wet ? seaSegs(w, len) : [1, 1];
+  const sg = wet ? seaSegs(w, len) : [1, 1], far = wet && z < -40;
+  /* far out it is only made fainter: fogged, a shadow turns into a pale ring */
   const mat = new THREE.MeshBasicMaterial({ map: tx(texGlow('rgba(3,4,12,.92)', 'rgba(4,5,14,.55)')),
-    transparent: true, depthWrite: false, fog: true, opacity: opacity });
+    transparent: true, depthWrite: false, fog: !far, opacity: far ? opacity * .6 : opacity });
   if (wet) rideSea(mat);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len, sg[0], sg[1]), mat);
   m.rotation.x = -Math.PI / 2;
@@ -4335,180 +4322,150 @@ function box(T, x, y, z, w, a, rnd) {
     T.add(put(tbox('wood', w + .02, .05, .03, 0, h * (.5 + q * .40), d / 2 + .016)), t * .9); });
 }
 
+/* a beam of any section following a path along x: a face for every side of the
+   section, so its arrises stay hard, and the grain in metres along it */
+function tbeam(key, half, lift, prof, n, t) {
+  const M = UVM[key] || [1, 1], N = n || 24, P = (u, q) => { const a = u * 2 - 1; return [a * (half + q[1] * .16), lift(a) + q[1], q[0]]; }, out = [];
+  prof.forEach((a, i) => {
+    const b = prof[(i + 1) % prof.length], w = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    out.push(tskin(key, (u, v) => P(u, [lerp(a[0], b[0], v), lerp(a[1], b[1], v)]), N, 1, half * 2 / M[0], w / M[1], false));
+  });
+  [0, 1].forEach(e => {
+    const g = { key: key, pos: [], nor: [], uv: [], idx: [] };
+    prof.forEach(q => { const p = P(e, q); g.pos.push(p[0], p[1], p[2]); g.nor.push(e ? 1 : -1, 0, 0); g.uv.push(q[0] / M[0], q[1] / M[1]); });
+    for (let i = 1; i < prof.length - 1; i++) g.idx.push(0, i, i + 1);
+    out.push(faceOut(g));
+  });
+  return out;
+}
 /* ----------------------------------------------------------- the sea gate
-   A ryōbu torii: the two main columns carry four raking legs, which is what a
-   gate standing in moving water needs and what makes this silhouette read as
-   *offshore* rather than as the entrance to a shrine path.
+   A ryōbu torii, built the way the great one at Itsukushima is: two whole
+   camphor trunks, not turned, not quite straight, standing in the tide on
+   their own weight, each one stayed by a pair of squared posts fore and aft
+   and tied to them right through the wood. Over the trunks two curved beams,
+   and over those a real roof of cypress bark with a boxed ridge.
 
-   It is set in the seabed, so the group is dropped below the waterline and
-   the tide line is painted on rather than modelled — the lacquer is darker
-   and greener for the first two metres because it spends half its life
-   underwater. */
+   Nothing about it is a cylinder. The trunks swell at the foot and are lobed
+   all the way up, and the sea has had the lacquer off them for the first two
+   metres — that part is worked out per pixel, below, off height and noise,
+   because a tide line with a straight edge is a painted stripe. */
 function buildTorii() {
-  /* ---------------------------------------------------------- the lacquer
-     One material, and a shader that reads the tide off world height. A gate
-     set in the seabed is not one surface: the strait has divided it into four
-     of them, and the divisions are the whole reason it looks like it has
-     stood there rather than like it was placed there this morning.
-
-       0.0 – 0.6 m   submerged for most of the day. Nearly black, green, and
-                     glossy, because it is never dry.
-       0.6 – 1.6 m   the weed belt, which is where the water spends its time.
-       1.6 – 2.8 m   barnacle and salt crust: pale, chalky, and the roughest
-                     thing on the gate.
-       above         the lacquer proper, bleaching toward the top where the
-                     sun and the rain get at it hardest.
-
-     The bands wobble on a two-term wave read off world x and z, because a
-     tide line drawn straight is a painted stripe. The tint is applied to
-     albedo *and* roughness — wet lacquer is a mirror and dry crust is not,
-     and colour alone is what makes this kind of banding look like decals. */
-  const lac = surface(lib('lacquer', () => texLacquer()), [2, 3],
-    { color: hdr(1.86, 1.00, .90), roughness: .88, metalness: .06, normal: .95,
-      physical: true, clearcoat: .04, ccRough: .30 });
-  /* the coat was brushed on by hand and does not meet itself at the edges, so
-     it is turned over at each repeat instead of started again */
-  ['map', 'normalMap', 'roughnessMap'].forEach(k => { if (lac[k]) lac[k].wrapS = lac[k].wrapT = THREE.MirroredRepeatWrapping; });
-  lac.onBeforeCompile = sh => {
-    sh.vertexShader = 'varying float vWy;\nvarying vec3 vWp;\n' + sh.vertexShader
-      .replace('#include <project_vertex>',
-        '#include <project_vertex>\n' +
-        '  vec4 wpz = modelMatrix * vec4(transformed, 1.0);\n' +
-        '  vWy = wpz.y; vWp = wpz.xyz;\n');
-    const bands =
-      '  float wob = 0.17*sin(vWp.x*2.3 + vWp.z*1.9) + 0.09*sin(vWp.x*7.1 - vWp.z*5.3);\n' +
-      '  float sub   = 1.0 - smoothstep(0.10 + wob, 0.72 + wob, vWy);\n' +
-      '  float weed  = exp(-pow((vWy - 1.05 - wob)/0.62, 2.0));\n' +
-      '  float crust = exp(-pow((vWy - 2.25 - wob)/0.70, 2.0));\n' +
-      '  float sun   = smoothstep(6.0, 16.0, vWy);\n';
-    sh.fragmentShader = 'varying float vWy;\nvarying vec3 vWp;\n' + sh.fragmentShader
-      .replace('#include <map_fragment>',
-        '#include <map_fragment>\n' + bands +
-        '  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.20,0.29,0.25), sub*0.94);\n' +
-        '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.050,0.082,0.048), weed*0.60);\n' +
-        '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.400,0.385,0.350), crust*0.34);\n' +
-        /* the top of a sea gate is the part the weather never stops working on */
-        '  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.06,0.86,0.80), sun*0.55);\n')
-      .replace('#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\n' +
-        '  roughnessFactor = mix(roughnessFactor, 0.16, max(sub, weed*0.75));\n' +
-        '  roughnessFactor = mix(roughnessFactor, 1.00, crust*0.8);\n')
-      /* The film of water itself, as a clear coat rather than as a lower
-         roughness. They are not the same thing and the difference is visible:
-         roughness alone tightens the lacquer's own highlight, which reads as
-         polish; a coat adds a second, sharper lobe over the top of it with its
-         own fresnel, which is what a wet surface actually is — a smooth layer
-         sitting on a rough one. It rises with the tide bands and dies out in
-         the barnacle crust, which is dry and porous. */
-      .replace('#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\n' +
-        '  float film = clamp(max(sub, weed*0.85) - crust*0.6, 0.0, 1.0);\n' +
-        '  material.clearcoat = mix(0.04, 0.94, film);\n' +
-        '  material.clearcoatRoughness = mix(0.30, 0.045, film);\n');
-  };
-  const gold = new THREE.MeshStandardMaterial({ color: 0x6f5730, roughness: .48, metalness: .62 });
-  const g = new THREE.Group();
-
-  /* An ōtorii, not a shrine-path gate: seventeen metres to the top of the
-     kasagi, which is about what the real ones standing in water measure. The
-     whole harbour is proportioned against it, so everything below is written
-     off H and SPAN rather than in absolute numbers. */
-  const BASE = .0, H = 17.2, SPAN = 7.4;
-  const CR = .80;                                    /* the column at its neck */
+  const T = plot(0, 0, TORII_Z, 0, 'gate'), rnd = mulberry32(909), SPAN = 7.4, TOP = 15.6;
+  T.plain = true; T.tide = TIDE; T.tint.wood = [.52, .50, .54]; T.tint.thatch = [.40, .36, .34];
+  const BLACK = .13, tone = (x, y, z) => .90 + .10 * Math.sin(x * 1.3 + y * .37) * Math.sin(y * .53 + z * 1.1) - .16 * smooth(12, 17, y) - .20 * Math.exp(-Math.pow((y - 15.2) / .7, 2)) - .16 * Math.exp(-Math.pow((y - 11.1) / .5, 2));
 
   [-1, 1].forEach(s => {
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(CR, CR * 1.30, H, 30), lac);
-    col.position.set(s * SPAN, BASE + H / 2, 0); col.castShadow = true; g.add(col);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(CR * 1.14, CR * 1.14, .42, 30), gold);
-    collar.position.set(s * SPAN, BASE + H - 2.9, 0); g.add(collar);
-    const br = new THREE.Mesh(new THREE.BoxGeometry(1.72, .52, 1.72), gold);
-    br.position.set(s * SPAN, BASE + H - 1.42, 0); g.add(br);
-    const br2 = new THREE.Mesh(new THREE.BoxGeometry(1.22, .88, 1.22), gold);
-    br2.position.set(s * SPAN, BASE + H - .64, 0); g.add(br2);
-    /* the four raking legs, fore and aft of each column — a ryōbu torii, and
-       the reason this one can stand in moving water at all */
+    const ph = s > 0 ? 1.7 : 4.4, cx = s * SPAN;
+    /* the trunk: seam to the back, where nobody stands */
+    const Y0 = -1.4, HT = TOP - Y0, R = (h, a) => {
+      const y = Y0 + h * HT, lobe = Math.sin(a * 3 + ph + y * .10) * .5 + Math.sin(a * 5 - y * .16 + ph * 2.3) * .3 + Math.sin(a * 2 + y * .31 + ph) * .35;
+      const foot = Math.exp(-(y + 1.4) / 1.9), knot = Math.exp(-(Math.pow((y - 5.6 - s) / .55, 2) + Math.pow(Math.sin((a - 1.9 - s * .5) / 2) * 2 / .5, 2)));
+      return lerp(1.02, .74, Math.pow(h, .85)) + foot * (.46 + lobe * .34) + lobe * .078 + knot * .11;
+    };
+    const lean = h => [cx - s * .22 * h + .15 * Math.sin(h * 4.1 + ph), .10 * Math.sin(h * 3.3 + ph * 2)];
+    T.add(tskin('gatep', (u, v) => { const a = v * TAU - Math.PI / 2, r = R(u, a), c = lean(u); return [c[0] + Math.cos(a) * r, Y0 + u * HT, c[1] + Math.sin(a) * r]; }, 34, 26, HT / 4.4, 3, false), tone);
+    const at = y => { const h = (y - Y0) / HT, c = lean(h); return [c[0], y, c[1], R(h, 1)]; };
+
+    /* the foot was cut out and renewed once; iron holds the splice */
+    [2.75, 3.55].forEach(y => { const p = at(y); const ring = (a, dy, d) => { const r = R((y + dy - Y0) / HT, a) + d; return [p[0] + Math.cos(a) * r, y + dy, p[2] + Math.sin(a) * r]; };
+      T.add(tskin('wood', (u, v) => ring(v * TAU - Math.PI / 2, lerp(-.085, .085, u), .030), 1, 30, .2, 3, false), BLACK);
+      [-1, 1].forEach(e => T.add(tskin('wood', (u, v) => ring(v * TAU - Math.PI / 2, e * .085, .030 - u * .06), 1, 30, .1, 3, e < 0), .09));
+      for (let q = 0; q < 12; q++) { const c = ring(q / 12 * TAU, 0, .035); T.add(tgeo('wood', new THREE.SphereGeometry(.035, 5, 4).translate(c[0], c[1], c[2])), .20); } });
+    /* the capital: two black-lacquered discs with a line of gilt between */
+    { const p = at(TOP - .3), c = (r, h, y, k, t) => T.add(tgeo(k, new THREE.CylinderGeometry(r, r * .96, h, 26).translate(p[0], y, p[2]), 3, .3), t);
+      c(1.02, .20, TOP - .32, 'wood', BLACK); c(.95, .07, TOP - .19, 'gilt', .8); c(1.14, .24, TOP - .03, 'wood', BLACK); }
+
+    /* the four stays: squared, chamfered, leaning in, each under its own cap,
+       and tied through — beam into trunk, beam into post, wedge in each */
+    const foot = d => [s * 10.05, -1.3, d * 3.35], head = d => [s * 9.35, 8.35, d * 2.80], on = (d, y) => { const a = foot(d), b = head(d), k = (y - a[1]) / (b[1] - a[1]); return [lerp(a[0], b[0], k), y, lerp(a[2], b[2], k)]; };
     [-1, 1].forEach(d => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(.36, .50, 9.6, 18), lac);
-      leg.position.set(s * (SPAN + 2.05), BASE + 4.5, d * 3.25);
-      leg.rotation.z = -s * .22; leg.rotation.x = -d * .32;
-      leg.castShadow = true; g.add(leg);
-      /* the tie between leg and column */
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(4.0, .30, .30), lac);
-      tie.position.set(s * (SPAN + 1.02), BASE + 8.4, d * 1.90);
-      tie.rotation.y = -d * s * .42; g.add(tie);
-      const tie2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, .26, .26), lac);
-      tie2.position.set(s * (SPAN + .92), BASE + 4.6, d * 1.70);
-      tie2.rotation.y = -d * s * .42; g.add(tie2);
+      const f = foot(d), h = head(d), w = .33, c = .09;
+      const sec = [[-w, -w + c], [-w + c, -w], [w - c, -w], [w, -w + c], [w, w - c], [w - c, w], [-w + c, w], [-w, w - c]];
+      const post = (u, q) => { const k = lerp(1.14, 1, u), sw = 1 + .20 * Math.exp(-u * 9); return [lerp(f[0], h[0], u) + q[0] * k * sw, lerp(f[1], h[1], u), lerp(f[2], h[2], u) + q[1] * k * sw]; };
+      sec.forEach((a, i) => { const b = sec[(i + 1) % 8]; T.add(tskin('gatep', (u, v) => post(u, [lerp(b[0], a[0], v), lerp(b[1], a[1], v)]), 18, 1, 9.7 / 4.4, Math.hypot(a[0] - b[0], a[1] - b[1]) / 1.9, true), tone); });
+      T.add(tbox('wood', .98, .11, .98, h[0], h[1] + .05, h[2]), BLACK);
+      T.add(tgeo('thatch', new THREE.CylinderGeometry(.10, .80, .40, 4).rotateY(Math.PI / 4).translate(h[0], h[1] + .30, h[2]), 2, .6), .9);
+      T.add(tgeo('gilt', new THREE.SphereGeometry(.12, 8, 6).translate(h[0], h[1] + .55, h[2])), .8);
+      [3.95, 7.25].forEach((y, i) => {
+        const a = at(y), b = on(d, y), dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz), e = .72;
+        T.add(tbar('gatep', [[a[0] + dx * .12, y, a[2] + dz * .12], [b[0] + dx / l * e, y, b[2] + dz / l * e]], .20, .46), tone);
+        T.add(tstick('wood', [b[0] + dx / l * .39, y + .27, b[2] + dz / l * .39], [b[0] + dx / l * .47, y + .36, b[2] + dz / l * .47], .30, .12), .8);
+        T.add(tstick('wood', [b[0] + dx / l * (e - .02), y, b[2] + dz / l * (e - .02)], [b[0] + dx / l * (e + .03), y, b[2] + dz / l * (e + .03)], .24, .50), BLACK);
+      });
     });
+    /* and post to post, passing outside the trunk */
+    [4.42, 6.78].forEach(y => { const a = on(-1, y), b = on(1, y); T.add(tbar('gatep', [[a[0], y, a[2] - .72], [b[0], y, b[2] + .72]], .18, .40), tone);
+      [-1, 1].forEach(d => { const p = on(d, y); T.add(tbox('wood', .23, .45, .06, p[0], y, p[2] + d * .74), BLACK); }); });
+
+    /* stone tipped round the foot, most of it under */
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + rnd(), r = 1.75 + rnd() * .9, z = .42 + rnd() * .42; T.add(tgeo('stone', boulder(z, rnd).rotateY(rnd() * TAU).translate(cx + Math.cos(a) * r, -.30 + rnd() * .22, Math.sin(a) * r), z * 2, z), .62 + rnd() * .3); }
   });
 
-  /* nuki — the straight beam that pierces the columns, with the wedges that
-     lock it through them */
-  const nuki = new THREE.Mesh(new THREE.BoxGeometry(19.0, 1.00, .90), lac);
-  nuki.position.set(0, BASE + H - 4.4, 0); nuki.castShadow = true; g.add(nuki);
+  /* nuki: the straight tie through both trunks, wedged on either side of each */
+  const NY = 11.95;
+  tbeam('gatep', 9.75, () => NY, [[-.38, -.54], [.38, -.54], [.38, .54], [-.38, .54]], 10).forEach(g => T.add(g, tone));
   [-1, 1].forEach(s => {
-    const kusabi = new THREE.Mesh(new THREE.BoxGeometry(.34, 1.40, 1.06), lac);
-    kusabi.position.set(s * (SPAN + 1.05), BASE + H - 4.4, 0); g.add(kusabi);
-  });
-  /* gakuzuka — the strut at the centre, and the plaque it carries */
-  const gak = new THREE.Mesh(new THREE.BoxGeometry(.92, 3.20, .78), lac);
-  gak.position.set(0, BASE + H - 2.30, 0); g.add(gak);
-  const plq = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.60, .22), gold);
-  plq.position.set(0, BASE + H - 3.0, .58); g.add(plq);
-  const plqIn = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.22, .24), lac);
-  plqIn.position.set(0, BASE + H - 3.0, .60); g.add(plqIn);
-
-  function beamPath(half, rise, power) {
-    const p = [];
-    for (let i = 0; i <= 30; i++) {
-      const u = i / 30 * 2 - 1;
-      p.push(new THREE.Vector3(u * half, Math.pow(Math.abs(u), power) * rise, 0));
-    }
-    return p;
-  }
-  const shimaki = new THREE.Mesh(sweepPoly(beamPath(10.4, .82, 2.6),
-    [[-.60, -.38], [.60, -.38], [.64, .12], [.55, .42], [-.55, .42], [-.64, .12]]), lac);
-  shimaki.position.set(0, BASE + H - .30, 0); shimaki.castShadow = true; g.add(shimaki);
-  const kasagi = new THREE.Mesh(sweepPoly(beamPath(12.1, 1.26, 2.4),
-    [[-.84, -.48], [.84, -.48], [.92, .08], [.60, .56], [-.60, .56], [-.92, .08]]), lac);
-  kasagi.position.set(0, BASE + H + .78, 0); kasagi.castShadow = true; g.add(kasagi);
-  const cap = new THREE.Mesh(sweepPoly(beamPath(12.25, 1.26, 2.4),
-    [[-.96, .44], [.96, .44], [.96, .68], [-.96, .68]]),
-    new THREE.MeshStandardMaterial({ color: 0x140d10, roughness: .40, metalness: .16 }));
-  cap.position.set(0, BASE + H + .78, 0); g.add(cap);
-
-  /* the shimenawa: a rope slung under the nuki, and the paper folds on it */
-  const rprof = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    rprof.push(new THREE.Vector2(.25 * Math.pow(Math.sin(Math.PI * t), .55) + .030, t * 13.0 - 6.5));
-  }
-  const rope = new THREE.Mesh(new THREE.LatheGeometry(rprof, 12),
-    new THREE.MeshStandardMaterial({ map: tx(texMat(), { wrap: THREE.RepeatWrapping, repeat: [10, 2] }),
-      color: 0x6d6450, roughness: .99 }));
-  rope.rotation.z = Math.PI / 2; rope.position.set(0, BASE + H - 5.6, .16); g.add(rope);
-  /* the shide hang in fives, not in a row of equal tabs — evenly spaced and
-     equally sized they stop reading as folded paper and start reading as a
-     balustrade slung under the beam */
-  [-3.9, -1.95, 0, 1.95, 3.9].forEach((x, i) => {
-    const h = i === 2 ? 1.30 : (i % 2 ? .94 : 1.08);
-    const shide = new THREE.Mesh(new THREE.PlaneGeometry(.46, h * 1.45),
-      new THREE.MeshBasicMaterial({ map: tx(texShide()), transparent: true, alphaTest: .35,
-        color: hdr(.70, .69, .76), side: THREE.DoubleSide, fog: true, toneMapped: false }));
-    shide.position.set(x, BASE + H - 5.6 - .22 - h * 1.45 / 2, .24); g.add(shide);
+    [-.98, .98].forEach(d => { T.add(tbar('gatep', [[s * SPAN + d - s * .17, NY + .50, 0], [s * SPAN + d * 1.12 - s * .17, NY + .84, 0]], .94, .30), .78); T.add(tbox('gatep', .20, .34, .92, s * SPAN + d - s * .17, NY - .70, 0), .66); });
+    T.add(tbox('wood', .26, 1.20, .88, s * 9.72, NY, 0), BLACK); T.add(tbox('gilt', .04, .80, .52, s * 9.87, NY, 0), .8);
   });
 
-  /* The gate stands a little proud of the waterline with the tide running
-     through its feet. Dropping the group is what buries the plinths, and the
-     shader above is what makes the buried part look buried. */
-  g.position.set(0, -.85, TORII_Z);
-  scene.add(g); WORLD.torii = g;
+  /* the two beams over the trunks, rising to their ends, and the roof on them */
+  const sori = (r, p) => a => r * Math.pow(Math.abs(a), p);
+  const sh = sori(.72, 2.6), ks = sori(1.16, 2.4);
+  tbeam('gatep', 10.3, a => 15.98 + sh(a), [[-.52, -.36], [.52, -.36], [.58, .36], [-.58, .36]], 26).forEach(g => T.add(g, tone));
+  tbeam('gatep', 11.7, a => 16.86 + ks(a), [[-.70, -.44], [.70, -.44], [.82, .44], [-.82, .44]], 26).forEach(g => T.add(g, tone));
+  tbeam('wood', 11.95, a => 17.34 + ks(a), [[-1.02, -.05], [1.02, -.05], [1.02, .05], [-1.02, .05]], 26).forEach(g => T.add(g, .30));
+  [-1, 1].forEach(s => { T.add(tbox('wood', .10, .82, 1.62, s * 11.80, 16.86 + 1.16, 0), BLACK);   /* the ends are cased, with a gilt disc in each: sun one side, moon the other */
+    T.add(tgeo('gilt', new THREE.CylinderGeometry(.27, .27, .05, 18).rotateZ(Math.PI / 2).translate(s * 11.88, 16.88 + 1.16, 0)), .9); });
+  /* cypress bark, laid a hand thick and trimmed square at the eave */
+  const bark = [[-1.42, .02], [1.42, .02], [1.46, .22], [.86, .58], [.24, .84], [-.24, .84], [-.86, .58], [-1.46, .22]];
+  tbeam('thatch', 12.35, a => 17.36 + ks(a) * 1.04, bark, 40).forEach((g, i) => {
+    if (i < 8 && i !== 0) for (let q = 0; q < g.uv.length; q += 2) { const u = g.uv[q]; g.uv[q] = g.uv[q + 1]; g.uv[q + 1] = u; }       /* the stems run down the slope */
+    T.add(g, i === 0 ? .35 : (i === 1 || i === 7 ? .95 : (x, y, z) => .78 + .16 * Math.sin(x * 2.3) * Math.sin(x * .7 + z) + .10 * Math.sin(x * 7.1)));
+  });
+  tbeam('wood', 12.10, a => 18.40 + ks(a) * 1.04, [[-.27, -.22], [.27, -.22], [.27, .20], [-.27, .20]], 26).forEach(g => T.add(g, .34));
+  tbeam('wood', 12.30, a => 18.65 + ks(a) * 1.04, [[-.38, -.05], [.38, -.05], [.38, .05], [-.38, .05]], 26).forEach(g => T.add(g, .22));
+  [-.84, -.5, 0, .5, .84].forEach(a => [-1, 1].forEach(d => T.add(tgeo('gilt', new THREE.CylinderGeometry(.13, .13, .04, 14).rotateX(Math.PI / 2).translate(a * 12.1, 18.40 + ks(a) * 1.04, d * .285)), .85)));
 
-  /* what it leaves on the water: the columns' own shade first, then the
+  /* gakuzuka, and the name the harbour goes by, hung leaning out from it */
+  T.add(tbox('gatep', .74, 3.10, .60, 0, 14.05, 0), .82);
+  settle(T);
+  { const F = plot(0, 13.95, TORII_Z + .62, 0, 'gate'), W = 1.62, H = 2.46; F.plain = true; F.tint.wood = T.tint.wood;
+    F.add(tbox('wood', W, H, .10, 0, 0, 0), .16);
+    [[.20, 'wood', .16, .16], [.07, 'gilt', .22, .85]].forEach(q => { const w = W / 2 - (q[1] === 'gilt' ? .16 : 0), h = H / 2 - (q[1] === 'gilt' ? .16 : 0);
+      [-1, 1].forEach(d => { F.add(tbox(q[1], w * 2 + q[0], q[0], q[2], 0, d * h, .03), q[3]); F.add(tbox(q[1], q[0], h * 2 + q[0], q[2], d * w, 0, .03), q[3]); }); });
+    F.items.forEach(g => { const c = Math.cos(.13), s = Math.sin(.13); [g.pos, g.nor].forEach(p => { for (let i = 0; i < p.length; i += 3) { const y = p[i + 1], z = p[i + 2]; p[i + 1] = y * c - z * s; p[i + 2] = y * s + z * c; } }); });
+    settle(F); }
+
+  /* the shimenawa: three strands of rice straw laid up together, thickest in
+     the middle, with straw tassels and folded paper between them */
+  const S = plot(0, 0, TORII_Z + .10, 0, 'gate'), Yr = a => 10.86 - .92 * (1 - a * a), Rr = a => .10 + .27 * Math.pow(1 - a * a, .75);
+  S.plain = true; S.tint.rope = [1.10, 1.02, .82]; S.tint.thatch = [1.15, 1.06, .84];
+  S.add(tskin('rope', (u, v) => { const a = u * 2 - 1, th = v * TAU, r = Rr(a) * (.70 + .34 * Math.pow(Math.abs(Math.sin(1.5 * th + u * 46)), .7)); return [a * 6.62, Yr(a) + Math.cos(th) * r, -Math.sin(th) * r]; }, 110, 14, 26, 2, false),
+    (x, y, z) => .78 + .30 * Math.abs(Math.sin(1.5 * Math.atan2(-z, y - Yr(x / 6.62)) + (x / 13.24 + .5) * 46)));
+  [-.62, 0, .62].forEach(a => { const y = Yr(a) - Rr(a) * .8, L = 1.15 + (a ? 0 : .25);
+    S.add(tgeo('thatch', new THREE.CylinderGeometry(.075, .235, L, 14, 3, true).translate(a * 6.62, y - L / 2, 0), 2, 1), (px, py) => .72 + .35 * smooth(y - L, y, py));
+    S.add(tgeo('thatch', new THREE.CircleGeometry(.235, 12).rotateX(Math.PI / 2).translate(a * 6.62, y - L, 0)), .4);
+    [.14, .24].forEach(d => S.add(tring(a * 6.62, y - d, 0, .085 + d * .10, .022), .8)); });
+  settle(S);
+  const g = new THREE.Group(); raiseSide('gate', g); scene.add(g); WORLD.torii = g;
+
+  [-.82, -.36, .36, .82].forEach(a => {
+    const h = 1.62, shide = new THREE.Mesh(new THREE.PlaneGeometry(.50, h), lib('shideM', () => new THREE.MeshBasicMaterial({ map: tx(texShide()), transparent: true, alphaTest: .35,
+      color: hdr(.60, .59, .66), side: THREE.DoubleSide, fog: true, toneMapped: false })));
+    shide.position.set(a * 6.62, Yr(a) - Rr(a) - h / 2 + .06, TORII_Z + .16); shide.rotation.y = a * .5; g.add(shide);
+  });
+  /* 港の灯, brushed in gold. Painted once now and again when the face is in */
+  { const c = cvs(160, 256), x = c.getContext('2d'), t = tx(c), ink = () => { x.fillStyle = '#0c0a0c'; x.fillRect(0, 0, 160, 256); x.fillStyle = '#d2a24c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = "400 74px NotoJP, 'Noto Serif CJK JP', serif";
+      ['港', 'の', '灯'].forEach((k, i) => x.fillText(k, 80, 50 + i * 78)); t.needsUpdate = true; };
+    ink(); if (document.fonts && document.fonts.load) document.fonts.load('400 74px NotoJP', '港の灯').then(ink, () => {});
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 2.06), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .10, roughness: .6, metalness: .2 }));
+    m.position.set(0, 13.95, TORII_Z + .62); m.rotation.x = .13; m.translateZ(.062); g.add(m); }
+
+  /* what it leaves on the water: the trunks' own shade first, then the
      lacquer they throw back */
-  [-1, 1].forEach(s => pool(s * SPAN, TORII_Z + 4, 7.0, 15, .34));
-  [-1, 1].forEach(s => glint(s * SPAN, TORII_Z + 16, 4.4, 38,
-    'rgba(226,84,56,.62)', 'rgba(150,40,28,.22)', .36));
+  [-1, 1].forEach(s => { pool(s * SPAN, TORII_Z + 4, 7.4, 15, .38); pool(s * 9.8, TORII_Z + 5, 4.0, 13, .22); });
+  [-1, 1].forEach(s => glint(s * SPAN, TORII_Z + 16, 4.0, 36, 'rgba(214,84,56,.52)', 'rgba(140,40,28,.18)', .28));
 }
 
 /* -------------------------------------------------------------- the town
@@ -4529,7 +4486,8 @@ function buildTorii() {
              a pass over the whole harbour to do worse. */
 const TOWN = {};
 const UVM = { wood: [2.2, 1.1], boards: [2.4, 2.4], plaster: [3.0, 3.0], tile: [2.16, 1.92], stone: [2.4, 2.4], namako: [1.7, 1.7],
-  ashlar: [4.8, 2.4], paving: [4.8, 4.8], thatch: [.95, .95], rope: [1, 1], sail: [1, 1] };
+  ashlar: [4.8, 2.4], paving: [4.8, 4.8], thatch: [.95, .95], rope: [1, 1], sail: [1, 1],
+  gatep: [4.4, 1.9], lacq: [4.4, 1.9], gilt: [1, 1] };
 
 /* a box in metres: uvs run in metres too, with the grain down its long side */
 function tbox(key, w, h, d, cx, cy, cz, o) {
@@ -4717,7 +4675,7 @@ function settle(T) {
     const base = B.pos.length / 3, tn = T.tint[g.key] || [1, 1, 1], t = g.t === undefined ? 1 : g.t;
     const wall = !T.plain && (g.key === 'boards' || g.key === 'plaster' || g.key === 'wood' || g.key === 'namako' || g.key === 'cloth');
     for (let i = 0; i < g.pos.length; i += 3) {
-      const x = g.pos[i], y = g.pos[i + 1], z = g.pos[i + 2], nx = g.nor[i], ny = g.nor[i + 1], nz = g.nor[i + 2];
+      const x = g.pos[i], y = g.pos[i + 1], z = g.pos[i + 2], nx = g.nor[i], ny = g.nor[i + 1] || (g.nor[i] || g.nor[i + 2] ? 0 : 1), nz = g.nor[i + 2];     /* never of no length */
       let k = typeof t === 'function' ? t(x, y, z) : t, cr = tn[0], cg = tn[1], cb = tn[2];
       if (T.tide !== undefined) {
         /* what the tide does to anything left standing in it */
@@ -4745,6 +4703,15 @@ function settle(T) {
     for (let i = 0; i < g.idx.length; i++) B.idx.push(g.idx[i] + base);
   });
 }
+/* The fog is tuned for the length of the street, and it is a bright violet:
+   left to itself past the gate it lights a ship up paler than the hill behind
+   her. Beyond the moles it settles to the colour of the air the far shore is
+   painted in, and never quite closes. */
+function farAir(sh, c) {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>',
+    '#ifdef USE_FOG\n  float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth), fa = smoothstep(36.0, 84.0, vFogDepth);\n' +
+    '  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, vec3(' + c + '), fa), fogFactor * (1.0 - fa * 0.24));\n#endif');
+}
 function townMat(key) {
   if (key === 'pane') return lib('tmPane', () => new THREE.MeshBasicMaterial({ map: tx(texOpenings(), { aniso: 16 }), color: hdr(1.30, 1.10, .92), fog: true, toneMapped: false }));
   if (key === 'spill') return lib('tmSpill', () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -4757,7 +4724,8 @@ function townMat(key) {
           eave:    () => lib('eaveT', texEave),     namako: () => lib('namakoT', texNamako),
           stone:   () => lib('granite', () => texStone(17, { base: [50, 54, 62] })),
           ashlar:  () => lib('ashlarT', texAshlar),   paving: () => lib('pavingT', texPaving),
-          rope:    () => lib('ropeT', texRope),       thatch: () => lib('thatchT', texThatch), sail: () => lib('sailT', texSail)
+          rope:    () => lib('ropeT', texRope),       thatch: () => lib('thatchT', texThatch), sail: () => lib('sailT', texSail),
+          gatep:   () => lib('vermilT', texVermilion), lacq: () => lib('vermilT', texVermilion), gilt: () => lib('limeT', texLime)
         }[key](), [1, 1], {
           wood: { color: 0x9a9a9a, normal: .8, roughness: .88 }, boards: { color: 0x9a9a9a, normal: .9, roughness: .92 },
           plaster: { color: 0x909090, normal: .30, roughness: .97 }, tile: { color: 0x3f444d, normal: 1.0, roughness: .84 },
@@ -4765,7 +4733,9 @@ function townMat(key) {
           stone: { color: 0x9aa2b2, normal: 1.1, roughness: .94 },
           ashlar: { color: 0x8d9098, normal: 1.2, roughness: .90 }, paving: { color: 0x676d7b, normal: .9, roughness: 1 },
           rope: { color: 0x7a7268, normal: .8, roughness: .98 }, thatch: { color: 0x8c8678, normal: 1.0, roughness: .97 },
-          sail: { color: 0xb0aca4, normal: .5, roughness: .95 }
+          sail: { color: 0xb0aca4, normal: .5, roughness: .95 },
+          gatep: { color: 0xc4bcba, normal: 1.1, roughness: 1 }, lacq: { color: 0xa89c9a, normal: .7, roughness: .92 },
+          gilt: { color: 0x8a6428, normal: .25, roughness: .50, metalness: .55 }
         }[key]);
     if (key === 'paving') m.userData.env = .55;                /* there is rain standing in it */
     /* cloth lets light through: the far side of a sail with the moon behind it
@@ -4778,9 +4748,34 @@ function townMat(key) {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGlow = aGlow;');
       sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vGlow * vec3(3.4, 1.75, .74);');
+      if (key === 'gatep') tideWorn(sh);
+      farAir(sh, '0.064, 0.051, 0.103');
     };
     return m;
   });
+}
+/* What two metres of tide does to a red gate. The lacquer goes first, eaten
+   back unevenly to the wood; barnacles take the belt that is dry half the
+   day; weed takes the part that seldom is; and the foot is simply wet. */
+function tideWorn(sh) {
+  sh.vertexShader = 'varying vec3 vTw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTw = (modelMatrix * vec4(position, 1.0)).xyz;');
+  sh.fragmentShader = 'varying vec3 vTw;\nfloat th(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n' +
+    'float tn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(th(i), th(i + vec2(1.0, 0.0)), f.x), mix(th(i + vec2(0.0, 1.0)), th(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+    sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' +
+      /* only as high as the sea has ever reached: above that all of it comes to nothing */
+      '  float bare = 0.0, crust = 0.0, wetb = 0.0; if (vTw.y < 3.3) {\n' +
+      '  vec2 tq = vUv * vec2(4.4, 1.9); float far = smoothstep(16.0, 46.0, length(vViewPosition));\n' +
+      '  float t1 = tn(tq * vec2(0.9, 2.1)); mat2 tr = mat2(0.80, 0.60, -0.60, 0.80); vec2 tw = tr * tq + vec2(t1, -t1) * 0.35;\n' +
+      '  float t2 = tn(tw * 5.2) * 0.62 + tn(tr * tw * 11.7) * 0.38, t3 = mix(tn(tr * tw * 24.0) * 0.6 + tn(tw * 53.0) * 0.4, 0.5, far);\n' +
+      '  float te = vTw.y + (t1 - 0.5) * 1.5 + (t2 - 0.5) * 0.55;\n' +
+      '  bare = 1.0 - smoothstep(1.35, 2.25, te); crust = smoothstep(0.20, 0.55, te) * (1.0 - smoothstep(0.95, 1.55, te)) * smoothstep(0.36, 0.72, t3 * 0.45 + t2 * 0.55);\n' +
+      '  float weed = 1.0 - smoothstep(0.12, 0.72, te); wetb = 1.0 - smoothstep(0.30, 1.05, te);\n' +
+      '  float grain = clamp(diffuseColor.r * 2.6, 0.25, 1.4);\n' +
+      '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.118, 0.098, 0.086) * grain, bare * 0.93);\n' +
+      '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.255, 0.240, 0.205) * (0.55 + 0.7 * t3), crust * 0.80);\n' +
+      '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.020, 0.032, 0.016) * (0.6 + 0.9 * t2), weed * 0.90);\n' +
+      '  diffuseColor.rgb *= 1.0 - wetb * 0.42; }\n')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.95, max(bare * 0.8, crust)), 0.30, wetb * (1.0 - crust));\n');
 }
 function raiseSide(side, parent) {
   const made = [];
@@ -5537,13 +5532,14 @@ const BOATS = [];
    every line carried along with her and the shore's end left where it is */
 const LINES = { items: [], attr: null, base: null };
 
+const lampMat = () => lib('boatLamp', () => new THREE.MeshBasicMaterial({ map: tx(texChochin(11)), color: hdr(1.55, 1.02, .55), fog: true, toneMapped: false }));
+const lampGeo = () => lib('boatLampGeo', () => {
+  const pr = [];
+  for (let i = 0; i <= 11; i++) { const t = i / 11; pr.push(new THREE.Vector2(.155 * Math.sin(Math.PI * (.10 + t * .82)) + .028, -t * .36)); }
+  return new THREE.LatheGeometry(pr, 14);
+});
 function chochinLamp(g, x, y, z, k, seed) {
-  const mat = lib('boatLamp', () => new THREE.MeshBasicMaterial({ map: tx(texChochin(11)), color: hdr(1.55, 1.02, .55), fog: true, toneMapped: false }));
-  const geo = lib('boatLampGeo', () => {
-    const pr = [];
-    for (let i = 0; i <= 11; i++) { const t = i / 11; pr.push(new THREE.Vector2(.155 * Math.sin(Math.PI * (.10 + t * .82)) + .028, -t * .36)); }
-    return new THREE.LatheGeometry(pr, 14);
-  });
+  const mat = lampMat(), geo = lampGeo();
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = seed || 0; m.scale.setScalar(k); g.add(m);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * k, 2.1 * k), lib('boatHalo', () => new THREE.MeshBasicMaterial({
     map: tx(texGlow('rgba(255,184,104,.80)', 'rgba(255,140,62,.20)')), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .22 })));
@@ -5619,7 +5615,7 @@ function buildBoat(x, z, head, scale, seed, o) {
       return [A[0] + X.x * w + Y.x * a + Z.x * b, A[1] + X.y * w + Y.y * a + Z.y * b, A[2] + X.z * w + Y.z * a + Z.z * b];
     }, 44, 10, .30, .20, true), .56);
     ties.forEach(q => { const w = lerp(.03, .97, q) * len, cx = A[0] + X.x * w, cy = A[1] + X.y * w - .06, cz = A[2] + X.z * w;
-      const g = new THREE.TorusGeometry(.098, .012, 4, 12); g.applyMatrix4(new THREE.Matrix4().makeBasis(Z, Y, X).setPosition(cx, cy, cz)); T.add(tgeo('rope', g, 6, 1), .8); });
+      const g = new THREE.TorusGeometry(.098, .012, 4, 12); g.applyMatrix4(new THREE.Matrix4().makeBasis(Z, Y, X).setPosition(cx, cy, cz)); T.add(faceOut(tgeo('rope', g, 6, 1)), .8); });
     const top = [0, head2 - .06, zm - .10], bowT = at(.965), y1 = bowT.yg + .22;
     T.add(trope([top, [0, y1, F.zAt(.985, y1)]], .013, 4), .75);
     [-1, 1].forEach(s => { const q = at(.13); T.add(trope([top, [s * q.wg, q.yg + .05, F.zAt(.13, q.yg)]], .013, 4), .75); });
@@ -5766,20 +5762,280 @@ function buildShip(x, z, head, scale) {
   return g;
 }
 
+/* ------------------------------------------------------------- the fleet
+   The other trades that keep a harbour. Each is drawn on the same four-curve
+   hull as the small boats and rigged out of the same kit, but none of them is
+   another one made larger: a barge for people of rank, a pleasure boat with
+   the lamps lit, a lighter down to her rail in sake, a trawler under three
+   sails, and the men who fish at night by fire. */
+
+/* a boat's roof: cambered or gabled across, its ends lifting a little */
+function boatRoof(T, o) {
+  const Y = (v, u) => o.y + o.rise * (1 - Math.pow(Math.abs(v), o.p || 2)) + (o.flip || .06) * Math.pow(Math.abs(v), 6) + (o.sori || .08) * Math.pow(Math.abs(u * 2 - 1), 3), th = o.th || .07;
+  const P = d => (u, v) => [(v * 2 - 1) * o.w, Y(v * 2 - 1, u) + d, lerp(o.z0, o.z1, u)], L = o.z1 - o.z0, M = UVM[o.key];
+  const top = tskin(o.key, P(th), o.n || 8, 12, L / M[0], o.w * 2 / M[1], false);
+  if (o.key === 'thatch') for (let q = 0; q < top.uv.length; q += 2) { const a = top.uv[q]; top.uv[q] = top.uv[q + 1]; top.uv[q + 1] = a; }
+  T.add(top, o.t === undefined ? .9 : o.t);
+  T.add(tskin('boards', P(0), o.n || 8, 8, L / 2.4, o.w * 2 / 2.4, true), .46);
+  [0, 1].forEach(e => { const p = []; for (let i = 0; i <= 12; i++) { const q = P(th * .4)(e, i / 12); p.push(q); } T.add(tbar(o.trim || 'wood', p, .07, th + .09, { side: [0, 0, 1] }), o.tt || .7); });
+  [0, 1].forEach(e => { const p = []; for (let i = 0; i <= 8; i++) p.push(P(th * .4)(i / 8, e)); T.add(tbar(o.trim || 'wood', p, .07, th + .07), o.tt || .7); });
+  if (o.batten) for (let z = o.z0 + .3; z < o.z1 - .1; z += o.batten) { const p = [], u = (z - o.z0) / L; for (let i = 0; i <= 8; i++) p.push(P(th + .02)(u, i / 8)); T.add(tbar('wood', p, .05, .04, { side: [0, 0, 1] }), .62); }
+  if (o.ridge) { const p = []; for (let i = 0; i <= 8; i++) { const q = P(th + o.ridge * .4)(i / 8, .5); if (i === 0) q[2] -= .08; if (i === 8) q[2] += .08; p.push(q); } T.add(tbar('wood', p, o.ridge, o.ridge), .34); }
+  return Y;
+}
+/* paper lanterns in a row, all one mesh: k is their size */
+function lampRow(g, pts, k) {
+  const src = lampGeo(), geos = pts.map((p, i) => src.clone().rotateY(i * 2.1).scale(k, k, k).translate(p[0], p[1], p[2]));
+  g.add(new THREE.Mesh(mergeGeos(geos), lampMat()));
+}
+/* somebody aboard: straw cape, broad hat, a pair of legs */
+function figure(T, x, y, z, a, o) {
+  o = o || {}; const put = (g, t) => { turnGeo(g, a); for (let i = 0; i < g.pos.length; i += 3) { g.pos[i] += x; g.pos[i + 1] += y; g.pos[i + 2] += z; } T.add(g, t); };
+  const lathe = (key, pr, n) => tgeo(key, new THREE.LatheGeometry(pr.map(p => new THREE.Vector2(p[0], p[1])), n || 9), 2, 1);
+  const lean = o.lean || 0, tilt = g => { for (let i = 0; i < g.pos.length; i += 3) g.pos[i + 2] += lean * Math.pow(Math.max(0, g.pos[i + 1]), 1.3) * .5; return g; };
+  [-1, 1].forEach(s => put(tpole('wood', [s * .10, 0, s * .06], [s * .08, .62, 0], .055, .075, 1, 6), .30));
+  put(tilt(lathe('thatch', [[.27, .48], [.235, .80], [.19, 1.12], [.15, 1.28], [.06, 1.36]])), o.t || .55);
+  put(tilt(tgeo('plaster', new THREE.SphereGeometry(.098, 8, 6).translate(0, 1.44, .01))), .42);
+  put(tilt(lathe('thatch', [[.285, 1.475], [.16, 1.56], [.02, 1.66], [.001, 1.665]], 12)), .95);
+  if (o.arm) [-1, 1].forEach(s => put(tpole('thatch', [s * .16, 1.20 + 0, lean * .55], [o.arm[0] + s * .05, o.arm[1] + s * .10, o.arm[2]], .055, .040, 1, 6), .5));
+}
+/* rice brandy in its straw jacket, lashed, and a pile of them */
+function cask(T, x, y, z, t) {
+  T.add(tpole('thatch', [x, y, z], [x, y + .60, z], .30, .325, 2, 12), t);
+  T.add(tgeo('thatch', new THREE.CircleGeometry(.325, 12).rotateX(-Math.PI / 2).translate(x, y + .60, z)), t * .8);
+  [.16, .44].forEach(h => T.add(tring(x, y + h, z, .318, .020), .6));
+}
+
+/* fire in an iron basket. The flame is one card with its shape worked out in
+   the shader, turned to the eye there too, so it costs a quad */
+function brazier(T, g, x, y, z, k) {
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, c = Math.cos(a), s = Math.sin(a); T.add(tbar('wood', [[x + c * .10 * k, y, z + s * .10 * k], [x + c * .20 * k, y + .14 * k, z + s * .20 * k], [x + c * .25 * k, y + .36 * k, z + s * .25 * k]], .022, .022), .12); }
+  [[.14, .20], [.36, .25]].forEach(q => T.add(tring(x, y + q[0] * k, z, q[1] * k, .015), .12));
+  for (let i = 0; i < 5; i++) { const a = i * 1.3; T.add(tpole('wood', [x + Math.cos(a) * .16 * k, y + .10 * k, z + Math.sin(a) * .16 * k], [x - Math.cos(a) * .12 * k, y + .34 * k, z - Math.sin(a) * .12 * k], .035 * k, .03 * k, 1, 6), .35); }
+  T.lights.push({ x: x, y: y + .5 * k, z: z, nx: 0, nz: 0, A: .50 * k, k: 3.2, omni: 1 });
+  const mat = lib('flameM', () => new THREE.ShaderMaterial({ uniforms: { uT: WORLD.uT }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 vQ; varying float vS;\nvoid main(){ vQ = position.xy; vec4 o = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vS = o.x * 1.7 + o.z; float k = length(modelMatrix[1].xyz);\n' +
+      ' vec4 v = viewMatrix * o; v.xy += position.xy * k; gl_Position = projectionMatrix * v; }',
+    fragmentShader: 'uniform float uT; varying vec2 vQ; varying float vS;\n' +
+      'float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n' +
+      'float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+      'void main(){ float t = uT + vS; vec2 p = vQ; float y = p.y + 0.30;\n' +
+      ' float n = vn(vec2(p.x * 6.5, p.y * 3.0 - t * 3.2)) * 0.62 + vn(vec2(p.x * 14.0 + 4.0, p.y * 6.0 - t * 5.2)) * 0.38;\n' +
+      ' float w = 0.30 * smoothstep(-0.10, 0.14, y) * max(0.0, 1.0 - y / (0.42 + 0.62 * n)) * (0.70 + 0.60 * n);\n' +
+      ' float f = 1.0 - smoothstep(w * 0.30, w + 0.015, abs(p.x + (vn(vec2(2.0, p.y * 2.2 - t * 1.6)) - 0.5) * 0.22 * y)); f *= smoothstep(0.0, 0.05, w);\n' +
+      ' float hot = f * (1.0 - smoothstep(0.05, 0.75, y)); vec3 c = mix(vec3(2.6, 0.52, 0.06), vec3(4.6, 2.5, 0.75), hot);\n' +
+      ' float r = length(vec2(p.x, p.y - 0.12)); float halo = exp(-r * r * 5.5) * 0.17 * (0.86 + 0.14 * sin(t * 9.0) * sin(t * 5.3));\n' +
+      ' gl_FragColor = vec4(c * f + vec3(1.0, 0.42, 0.12) * halo, 1.0); }' }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), mat); m.position.set(x, y + .30 * k, z); m.scale.setScalar(k); m.renderOrder = 4; m.frustumCulled = false; g.add(m);
+}
+
+/* put a hull in the water and give it to the swell */
+function launch(T, id, x, z, head, k, o) {
+  settle(T); const g = o.g || new THREE.Group(); raiseSide(id, g);
+  g.rotation.order = 'YXZ'; g.rotation.y = head; g.scale.setScalar(k); g.position.set(x, o.free || 0, z); scene.add(g); g.updateMatrixWorld(true);
+  const B = { g: g, x: x, z: z, head: head, free: o.free || 0, roll: o.roll, ph: o.ph, hl: o.L * .42 * k, hb: o.B * .5 * k, y: null, p: 0, r: 0 };
+  BOATS.push(B); pool(x, z, Math.abs(Math.cos(head)) * o.B * k * 1.7 + Math.abs(Math.sin(head)) * o.L * k * 1.05 + 1, Math.abs(Math.sin(head)) * o.B * k * 1.7 + Math.abs(Math.cos(head)) * o.L * k * 1.05 + 1, .40);
+  return B;
+}
+/* and make her fast: [t, side, dz] at the hull, a post on the mole */
+function moor(B, F, list) {
+  const side = B.x >= 0 ? 1 : -1, cs = Math.cos(B.head) >= 0 ? 1 : -1;
+  list.forEach(q => { const a = F.at(q[0]), l = new THREE.Vector3(side * cs * a.wg * .9, a.yg + .08, F.zAt(q[0], a.yg)), w = l.clone().applyMatrix4(B.g.matrixWorld), P = [side * (MOLE_X + .50), MOLE_Y + .34, w.z + q[1]];
+    LINES.items.push({ b: B, l: l, rest: w, pts: hang([w.x, w.y, w.z], P, .08 + .03 * Math.abs(P[0] - w.x), 12), post: P }); });
+}
+
+/* the state barge: two storeys of black and vermilion, an oar gallery hung
+   outside the hull, and banners at the stern to say whose she is */
+const GOZA = { L: 13.2, m: .46, wg: [1.72, 2.05, .18], wc: [1.30, 1.85, .14], wb: [.80, 1.20, .10], pw: [2.4, 2.3], pc: [2.0, 2.1],
+  yg: [2.05, 1.22, 2.25], yc: [.62, .12, .95], yb: [-.70, -1.00, -.50], py: [2.2, 2.4], rake: .72, tuck: .20 };
+function buildGoza(x, z, head) {
+  const F = hullForm(GOZA), at = F.at, T = plot(0, 0, 0, 0, 'goza'), rnd = mulberry32(2203), g = new THREE.Group(), DK = .98;
+  T.plain = true; T.tide = .02; T.tideK = 1.0; T.tint.boards = [.74, .66, .62]; T.tint.wood = [.86, .76, .70]; T.tint.thatch = [.46, .43, .42]; T.tint.lacq = [.92, .92, .92];
+  planked(T, F, { th: .065, v1: .70, v2: .55, rail: .13, stem: 1.05, sw: .26, n: 30, rub: [1.34, 1.74], beams: [.14, .30, .46, .62, .78], up: .92, dn: .50, tt: .05 });
+  T.add(tskin('boards', (u, v) => { const t = lerp(.06, .94, v), y = Math.max(DK, at(t).yg - .42), h = F.half(t, Math.min(y, at(t).yg - .02)) - .06; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 3, 22, 1.7, 5, true), .85);
+
+  /* the gallery, and her oars: run out on the side of the channel, and stood
+     on end on the side that lies against the wall */
+  const Z0 = -3.5, Z1 = 3.0, GX = 2.52, GY = 1.34;
+  [-1, 1].forEach(s => {
+    T.add(tbox('boards', .66, .07, Z1 - Z0, s * (GX - .20), GY, (Z0 + Z1) / 2), .88);
+    T.add(tbox('lacq', .09, .17, Z1 - Z0 + .1, s * (GX + .14), GY + .02, (Z0 + Z1) / 2), .95);
+    for (let i = 0; i <= 8; i++) { const zz = lerp(Z0 + .05, Z1 - .05, i / 8); T.add(tstick('wood', [s * 1.86, .62, zz], [s * (GX + .06), GY - .06, zz], .09, .10), .6);
+      T.add(tbox('lacq', .07, .66, .07, s * (GX + .13), GY + .38, zz), .9); }
+    [.40, .72].forEach(h => T.add(tbox('lacq', .06, .06, Z1 - Z0 + .06, s * (GX + .13), GY + h, (Z0 + Z1) / 2), .95));
+    for (let i = 0; i < 8; i++) { const zz = lerp(Z0 + .45, Z1 - .45, i / 7), j = (rnd() - .5) * .08;
+      if (s > 0) { T.add(tpole('wood', [1.80, GY + .92, zz + .1], [4.10, .18 + j, zz - .50], .040, .036, 1, 6), 1.05); T.add(tstick('wood', [4.06, .20 + j, zz - .49], [4.95, -.32 + j, zz - .74], .16, .035), .95); }
+      else { T.add(tpole('wood', [-2.40, GY + .04, zz], [-2.12 + j, GY + 2.35, zz + j], .036, .036, 1, 6), 1.05); T.add(tstick('wood', [-2.13 + j, GY + 2.30, zz + j], [-2.04 + j, GY + 3.05, zz + j * 1.3], .15, .035), .95); } }
+  });
+
+  /* the lower house: posts, black boarding to the sill, screens above it */
+  const hall = (y0, h, w, z0, z1, bay, sill, cellOf) => {
+    const n = Math.round((z1 - z0) / bay), b = (z1 - z0) / n;
+    T.add(tbox('boards', w * 2 - .06, h, z1 - z0 - .06, 0, y0 + h / 2, (z0 + z1) / 2, { lay: 'h' }), .20);
+    [-1, 1].forEach(s => {
+      for (let i = 0; i <= n; i++) T.add(tbox('lacq', .11, h, .11, s * w, y0 + h / 2, z0 + i * b), 1);
+      [[.05, .10], [sill, .08], [h - .05, .12]].forEach(q => T.add(tbox('lacq', .08, q[1], z1 - z0, s * (w + .012), y0 + q[0], (z0 + z1) / 2), .9));
+      for (let i = 0; i < n; i++) T.pane(cellOf(i, s), b - .14, h - sill - .20, s * (w + .004), y0 + (sill + h) / 2 - .02, z0 + (i + .5) * b, s * Math.PI / 2);
+      const e = s > 0 ? z1 : z0, m = Math.round(w * 2 / bay), bw = w * 2 / m;
+      for (let i = 0; i <= m; i++) T.add(tbox('lacq', .11, h, .11, -w + i * bw, y0 + h / 2, e), 1);
+      [[.05, .10], [sill, .08], [h - .05, .12]].forEach(q => T.add(tbox('lacq', w * 2, q[1], .08, 0, y0 + q[0], e + s * .012), .9));
+      for (let i = 0; i < m; i++) T.pane(s > 0 && i === 1 ? 2 : 1, bw - .14, h - sill - .20, -w + (i + .5) * bw, y0 + (sill + h) / 2 - .02, e + s * .004, s > 0 ? 0 : Math.PI);
+    });
+  };
+  hall(DK, 1.86, 1.44, -4.35, 2.35, .96, .62, i => i % 3 === 1 ? 1 : 0);
+  boatRoof(T, { key: 'thatch', y: DK + 1.90, rise: .30, w: 2.02, z0: -4.95, z1: 2.95, th: .10, trim: 'lacq', tt: .8, p: 1.5, n: 10, t: (x, y, z) => .86 + .14 * Math.sin(z * 2.1) });
+  const U0 = DK + 2.20, up = [-3.20, 1.05];
+  /* the balcony round the upper one, its corners crossed and tipped with gilt */
+  [-1, 1].forEach(s => { [.16, .34, .50].forEach((h, i) => { T.add(tbox('lacq', .05, i > 1 ? .07 : .045, up[1] - up[0] + 1.0, s * 1.52, U0 + h, (up[0] + up[1]) / 2), 1); T.add(tbox('lacq', 3.3, i > 1 ? .07 : .045, .05, 0, U0 + h, s > 0 ? up[1] + .40 : up[0] - .40), 1); });
+    for (let i = 0; i <= 6; i++) T.add(tbox('lacq', .06, .52, .06, s * 1.52, U0 + .26, lerp(up[0] - .40, up[1] + .40, i / 6)), 1);
+    [up[0] - .52, up[1] + .52].forEach(zz => T.add(tbox('gilt', .07, .09, .05, s * 1.52, U0 + .50, zz), .9)); });
+  hall(U0, 1.50, 1.06, up[0], up[1], .85, .46, i => i % 2);
+  const Y = boatRoof(T, { key: 'thatch', y: U0 + 1.54, rise: .82, w: 1.66, z0: up[0] - .62, z1: up[1] + .62, th: .13, trim: 'wood', tt: .22, p: 1.25, flip: .13, sori: .14, n: 10, ridge: .22, t: (x, y, z) => .82 + .16 * Math.sin(z * 2.3 + 1) });
+  [-1, 1].forEach(s => { const zz = s > 0 ? up[1] + .60 : up[0] - .60;                                   /* gable ends, and the gilt pendant in each */
+    T.add(tskin('boards', (u, v) => { const a = u * 2 - 1; return [a * 1.5, lerp(U0 + 1.56, Y(a * 1.5 / 1.66, s > 0 ? 1 : 0), v), zz - s * .16]; }, 10, 1, 1.2, .3, s < 0), .30);
+    T.add(tgeo('gilt', new THREE.SphereGeometry(.13, 8, 6).scale(1, 1.3, .4).translate(0, U0 + 1.54 + .70, zz + s * .02)), .9); });
+
+  /* banners in a row down the quarter, and the drum the stroke is given on */
+  for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, zz = -5.0 - (i >> 1) * .62, y0 = 1.7, bx = s * (1.30 - (i >> 1) * .12);
+    T.add(tpole('wood', [bx, y0 - .6, zz], [bx, y0 + 3.6, zz], .032, .024, 2, 6), .5); T.add(tpole('wood', [bx, y0 + 3.45, zz], [bx - s * .02, y0 + 3.45, zz - .60], .016, .016, 1, 5), .5);
+    T.add(tskin('sail', (u, v) => [bx + .07 * Math.sin(v * 5 + i * 2 + u * 2) * u, y0 + 3.42 - v * 2.35, zz - .03 - u * .56], 5, 12, 1, -1, false), i % 2 ? .95 : 1.05); }
+  T.add(tgeo('lacq', new THREE.CylinderGeometry(.36, .36, .55, 16, 3, true).rotateX(Math.PI / 2).translate(0, DK + .95, 3.55), 2, 1), .9);
+  [-1, 1].forEach(s => { const c = new THREE.CircleGeometry(.36, 16); if (s < 0) c.rotateY(Math.PI); T.add(tgeo('plaster', c.translate(0, DK + .95, 3.55 + s * .275), .3, .3), .95); T.add(tstick('wood', [s * .42, DK, 3.55], [s * .22, DK + .72, 3.55], .07, .07), .5); });
+  coiled(T, .55, DK + .30, 4.65, .80, rnd); tub(T, -.62, DK + .22, 4.45, .55, rnd);
+  figure(T, .35, DK + .02, -4.98, 2.7, {}); figure(T, -.55, DK + .04, 3.35, .4, { t: .45 });
+
+  /* a lamp at every other post, under the lower eave, and two at the bow */
+  const lp = []; [-1, 1].forEach(s => { for (let i = 0; i < 5; i++) lp.push([s * 1.86, DK + 1.84, lerp(-3.9, 1.9, i / 4)]); lp.push([s * .62, DK + 1.62, 4.95]); T.add(tpole('wood', [s * .62, DK + .3, 5.0], [s * .62, DK + 1.72, 4.95], .03, .025, 1, 6), .3); });
+  lampRow(g, lp, .92);
+  [-1, 1].forEach(s => T.lights.push({ x: s * 2.0, y: DK + 1.55, z: -1.0, nx: 0, nz: 0, A: .55, k: 1.6, omni: 1 }));
+  const B = launch(T, 'goza', x, z, head, 1, { g: g, L: GOZA.L, B: 4.4, roll: .38, ph: 2.6 });
+  moor(B, F, [[.90, 1.1], [.12, -.9], [.60, -.5]]);
+  glint(x + 4.2, z + 1.5, 5.0, 12, 'rgba(255,184,104,.50)', 'rgba(214,112,40,.16)', .20);
+}
+
+/* the pleasure boat: low, long and mostly window, lanterns the whole way
+   round her eaves, out where the breeze is */
+const YAKATA = { L: 12.6, m: .46, wg: [1.16, 1.62, .26], wc: [1.02, 1.50, .22], wb: [.72, 1.16, .15], pw: [2.4, 2.8], pc: [2.1, 2.3],
+  yg: [.86, .54, 1.12], yc: [.20, -.02, .42], yb: [-.52, -.64, -.28], py: [2.1, 2.3], rake: .92, tuck: .22 };
+function buildYakata(x, z, head, k) {
+  const F = hullForm(YAKATA), at = F.at, T = plot(0, 0, 0, 0, 'yakata'), g = new THREE.Group(), rnd = mulberry32(2311), FL = .34, Z0 = -3.95, Z1 = 3.05, W = 1.24, EV = 2.34;
+  T.plain = true; T.tide = 0; T.tideK = .7; T.tint.boards = [.96, .86, .76]; T.tint.wood = [.92, .80, .70]; T.tint.lacq = [.95, .95, .95];
+  planked(T, F, { th: .048, v1: .34, v2: .30, rail: .095, stem: .42, sw: .17, n: 30, beams: [.12, .84], up: .95, dn: .52 });
+  T.add(tskin('boards', (u, v) => { const t = lerp(.05, .95, v), y = Math.max(FL, at(t).yg - .20), h = F.half(t, Math.min(y, at(t).yg - .02)) - .05; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 3, 18, 1.2, 5, true), .95);
+  const n = 7, b = (Z1 - Z0) / n;
+  [-1, 1].forEach(s => {
+    T.add(tbox('boards', .05, .50, Z1 - Z0, s * W, FL + .34, (Z0 + Z1) / 2, { lay: 'h' }), .80);
+    T.add(tbox('boards', .04, .16, Z1 - Z0, s * W, EV - .10, (Z0 + Z1) / 2, { lay: 'h' }), .70);
+    for (let i = 0; i <= n; i++) T.add(tbox('wood', .085, EV - FL, .085, s * W, (EV + FL) / 2, Z0 + i * b), .95);
+    [FL + .60, EV - .20].forEach(y => T.add(tbox('wood', .10, .06, Z1 - Z0 + .1, s * W, y, (Z0 + Z1) / 2), 1));
+    for (let i = 0; i < n; i++) T.pane([0, 1, 0, 0, 1, 0, 0][i], b - .10, EV - FL - .84, s * (W + .006), (FL + .63 + EV - .23) / 2, Z0 + (i + .5) * b, s * Math.PI / 2);
+    const e = s > 0 ? Z1 : Z0; [-.42, .42].forEach(q => T.pane(q < 0 ? 0 : 1, .80, EV - FL - .32, q, (EV + FL) / 2 + .02, e + s * .01, s > 0 ? 0 : Math.PI));
+    [-W, -.84, 0, .84, W].forEach(q => T.add(tbox('wood', .08, EV - FL, .08, q, (EV + FL) / 2, e), .95)); T.add(tbox('wood', W * 2, .12, .09, 0, EV - .06, e), .95);
+    /* a low rail along the walk outside, for the man with the pole */
+    T.add(tbox('lacq', .05, .05, Z1 - Z0 + 1.2, s * 1.50, FL + .72, (Z0 + Z1) / 2), .9); for (let i = 0; i <= 8; i++) T.add(tbox('lacq', .045, .40, .045, s * 1.50, FL + .52, lerp(Z0 - .6, Z1 + .6, i / 8)), .9);
+  });
+  T.add(tbox('boards', W * 2 - .1, EV - FL - .02, Z1 - Z0 - .1, 0, (EV + FL) / 2, (Z0 + Z1) / 2), .20);
+  boatRoof(T, { key: 'boards', y: EV, rise: .42, w: 1.66, z0: Z0 - .72, z1: Z1 + .85, th: .06, p: 2.1, flip: .10, sori: .12, n: 10, batten: .52, t: .74, tt: .85 });
+  const lp = [], ye = EV - .02; [-1, 1].forEach(s => { for (let i = 0; i < 9; i++) lp.push([s * 1.58, ye, lerp(Z0 - .50, Z1 + .60, i / 8)]); });
+  [-.80, 0, .80].forEach(q => lp.push([q, EV + .10, Z1 + .80])); lampRow(g, lp, .92);
+  [-1, 1].forEach(s => [-2.6, .2, 2.6].forEach(q => T.lights.push({ x: s * 1.9, y: ye - .15, z: q, nx: 0, nz: 0, A: .34, k: 1.9, omni: 1 })));
+  figure(T, .18, at(.07).yg - .20, -5.35, 2.5, { lean: .22, arm: [-.24, 1.05, .42] });
+  T.add(tpole('wood', [.46, 2.02, -4.95], [-.30, .62, -6.15], .038, .042, 1, 8), .95); T.add(tbar('wood', [[-.28, .66, -6.10], [-.48, .02, -6.85], [-.70, -.55, -7.7]], .17, .036), .80);
+  coiled(T, 0, at(.88).yg - .16, F.zAt(.86, .9), .50, rnd); tub(T, .45, FL + .30, 4.05, .40, rnd);
+  launch(T, 'yakata', x, z, head, k, { g: g, L: YAKATA.L, B: 3.3, roll: .55, ph: .7, free: .02 });
+  /* what all that paper does to the water */
+  glint(x - 1.2, z + 6.5, 9.5, 15, 'rgba(255,190,112,.62)', 'rgba(220,120,46,.20)', .34);
+}
+
+/* the sail trawler: three narrow sails set one behind another to drag her
+   sideways over the grounds with the net out — here only coming home */
+const UTASE = { L: 12.8, m: .44, wg: [1.0, 1.38, .10], wc: [.82, 1.20, .08], wb: [.50, .80, .06], pw: [2.1, 2.3], pc: [1.9, 2.0],
+  yg: [1.02, .56, 1.35], yc: [.22, -.06, .56], yb: [-.62, -.82, -.40], py: [2.0, 2.4], rake: .95, tuck: .24 };
+function buildUtase(x, z, head, k) {
+  const F = hullForm(UTASE), at = F.at, T = plot(0, 0, 0, 0, 'utase'), g = new THREE.Group(), rnd = mulberry32(2417);
+  T.plain = true; T.tide = 0; T.tideK = .7; T.tint.boards = [.84, .82, .82]; T.tint.wood = [.86, .82, .80]; T.tint.sail = [.66, .63, .60];
+  planked(T, F, { th: .045, v1: .42, v2: .32, rail: .09, stem: .62, sw: .17, n: 26, beams: [.18, .38, .58, .78], up: .95, dn: .52 });
+  T.add(tskin('boards', (u, v) => { const t = lerp(.06, .94, v), y = at(t).yg - .24, h = F.half(t, y) - .05; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 3, 16, 1.1, 5, true), .8);
+  [[-3.4, 7.4, 1.35], [.1, 8.9, 1.55], [3.5, 7.6, 1.30]].forEach((m, i) => {
+    const zz = m[0], h = m[1], w = m[2], top = [0, h, zz - .30], first = T.items.length, yd = h - .50, foot = 1.55;
+    T.add(tpole('wood', [0, .1, zz], top, .10, .055, 4, 9), .9);
+    [[yd, .24], [foot, .16]].forEach(q => T.add(tpole('wood', [-w - .15, q[0], zz + q[1]], [w + .15, q[0] + .05, zz + q[1]], .042, .042, 2, 7), .85));
+    const cloth = (u, v) => { const a = u * 2 - 1, f = Math.sin((v * .86 + .08) * Math.PI) * (1 - Math.pow(Math.abs(a), 2.4) * .6); return [a * w, lerp(yd - .05, foot + .05, v), zz + .26 + f * .62 + .03 * Math.sin(a * 13 + i) * Math.sin(v * Math.PI)]; };
+    /* the plain end of the sailcloth: no mark on a fishing boat */
+    const s = tskin('sail', cloth, 14, 18, .30, -.9, false); T.add(s, (px, py) => { const a = px / w, v = (yd - py) / (yd - foot); return (.54 + .56 * smooth(-1, .8, a)) * lerp(.66, 1, smooth(0, .2, v)) * lerp(1, .74, smooth(.75, 1, v)) * (.94 + .09 * Math.sin(v * 34)); });
+    for (let q = 1; q < 8; q++) { const c = [0, 1].map(u => cloth(u, q / 8)), mid = cloth(.5, q / 8); T.add(trope([[c[0][0], c[0][1], c[0][2] + .015], [mid[0] - w * .5, mid[1], (mid[2] * .72 + c[0][2] * .28) + .02], [mid[0], mid[1], mid[2] + .02], [mid[0] + w * .5, mid[1], (mid[2] * .72 + c[1][2] * .28) + .02], [c[1][0], c[1][1], c[1][2] + .015]], .013, 3), .55); }
+    /* braced hard round, so each of them draws clear of the next */
+    T.items.slice(first + 1).forEach(e => { for (let j = 2; j < e.pos.length; j += 3) e.pos[j] -= zz; turnGeo(e, -1.02); for (let j = 2; j < e.pos.length; j += 3) e.pos[j] += zz; });
+    const q = at(clamp(zz / UTASE.L + .5 - .12, .08, .9)); [-1, 1].forEach(s2 => T.add(trope([top, [s2 * q.wg, q.yg + .05, F.zAt(clamp(zz / UTASE.L + .38, .08, .9), q.yg)]], .016, 3), .65));
+  });
+  T.add(trope(hang([0, 7.3, -3.7], [0, 8.8, -.2], .12, 5), .014, 3), .65); T.add(trope(hang([0, 8.8, -.2], [0, 7.5, 3.2], .12, 5), .014, 3), .65); T.add(trope([[0, 7.5, 3.2], [0, at(1).yg + .4, F.zAt(1, 1.6)]], .016, 3), .65);
+  /* the net, hung up amidships to drain, and what came in with it */
+  T.add(tskin('rope', (u, v) => [lerp(-.95, .95, u), 1.15 - v * .85 - .20 * Math.sin(u * Math.PI), -1.6 + .10 * Math.sin(u * 9) * v + .22 * v], 14, 6, 8, 4, false), .45); T.add(tskin('rope', (u, v) => [lerp(-.95, .95, u), 1.15 - v * .85 - .20 * Math.sin(u * Math.PI), -1.61 + .10 * Math.sin(u * 9) * v + .22 * v], 14, 6, 8, 4, true), .45);
+  T.add(tpole('wood', [-1.05, 1.2, -1.6], [1.05, 1.2, -1.6], .035, .035, 1, 6), .8);
+  tub(T, .40, .38, 1.55, .46, rnd); tub(T, -.38, .38, 1.80, .40, rnd); box(T, .1, .38, 2.35, .52, .2, rnd); coiled(T, -.30, .42, -2.6, .60, rnd);
+  figure(T, .1, .62, -5.0, 0, {}); figure(T, .35, .34, 2.75, 2.2, { lean: .35, t: .48 });
+  T.lights.push({ x: 0, y: 1.5, z: -4.6, nx: 0, nz: 0, A: .3, k: 1.6, omni: 1 });
+  lampRow(g, [[.42, 2.05, -4.75]], 1.25); T.add(tpole('wood', [.42, .5, -4.75], [.42, 2.12, -4.75], .03, .025, 1, 6), .4);
+  launch(T, 'utase', x, z, head, k, { g: g, L: UTASE.L, B: 2.8, roll: .75, ph: 3.3 });
+}
+
+/* the lighter: a floating floor, loaded to the marks */
+const LIGHTER = { L: 9.4, m: .50, wg: [1.22, 1.52, .62], wc: [1.12, 1.44, .54], wb: [.86, 1.18, .42], pw: [3.0, 3.0], pc: [2.8, 2.8],
+  yg: [.70, .42, .86], yc: [.05, -.14, .28], yb: [-.52, -.60, -.30], py: [2.4, 2.4], rake: 1.05, tuck: .5 };
+function buildLighter(x, z, head) {
+  const F = hullForm(LIGHTER), at = F.at, T = plot(0, 0, 0, 0, 'lighter'), rnd = mulberry32(2521), g = new THREE.Group(), FL = .16;
+  T.plain = true; T.tide = 0; T.tideK = .6; T.tint.boards = [.80, .80, .82]; T.tint.wood = [.80, .79, .80];
+  planked(T, F, { th: .05, v1: .34, v2: .26, rail: .10, stem: .22, sw: .20, n: 24, beams: [.14, .50, .86], up: .9, dn: .5 });
+  T.add(tskin('boards', (u, v) => { const t = lerp(.05, .95, v), y = Math.max(FL, at(t).yg - .22), h = F.half(t, Math.min(y, at(t).yg - .02)) - .05; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 3, 16, 1.2, 4, true), .85);
+  /* sake forward, two high and then one, and rice behind it */
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) for (let j = 0; j < 3 - (r > 1 ? 1 : 0); j++) cask(T, (j - (r > 1 ? .5 : 1)) * .70 + (rnd() - .5) * .03, FL + .02 + r * .61, .55 + (i + r * .5) * .70 + (rnd() - .5) * .03, .78 + rnd() * .30);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) for (let j = 0; j < 2; j++) { const y = FL + .22 + r * .36, zz = -2.35 + (i + r * .5) * .45, bx = -.56 + j * 1.12; T.add(tpole('thatch', [bx - .50, y, zz], [bx + .50, y + .01, zz], .215, .215, 2, 9), .74 + rnd() * .34); }
+  T.add(trope([[-1.42, .52, 1.6], [-1.02, 1.42, 1.62], [0, 2.02, 1.63], [1.02, 1.42, 1.62], [1.42, .52, 1.6]], .022, 5), .8);
+  figure(T, -.35, at(.10).yg - .16, -3.75, .3, { arm: [.36, 1.12, .20] }); T.add(tpole('wood', [.02, -.2, -4.6], [.10, 3.3, -3.35], .030, .026, 3, 7), 1.0);
+  T.add(tpole('wood', [.75, .2, 3.95], [.75, 1.75, 3.95], .03, .025, 1, 6), .4); lampRow(g, [[.75, 1.70, 3.95]], .95); T.lights.push({ x: .75, y: 1.4, z: 3.95, nx: 0, nz: 0, A: .20, k: 1.8, omni: 1 });
+  coiled(T, -.35, at(.86).yg - .20, F.zAt(.85, .6), .56, rnd);
+  const B = launch(T, 'lighter', x, z, head, 1, { g: g, L: LIGHTER.L, B: 3.1, roll: .50, ph: 5.1 });
+  moor(B, F, [[.90, .8], [.10, -.8]]);
+}
+
+/* the cormorant men's boat: long, thin and low, with her fire out ahead */
+const UBUNE = { L: 9.2, m: .46, wg: [.52, .74, .06], wc: [.44, .64, .05], wb: [.30, .44, .04], pw: [2.0, 2.2], pc: [1.9, 2.0],
+  yg: [.62, .34, .92], yc: [.16, .0, .42], yb: [-.30, -.40, -.10], py: [2.1, 2.5], rake: .95, tuck: .24 };
+function buildUbune(x, z, head, k, id) {
+  const F = hullForm(UBUNE), at = F.at, T = plot(0, 0, 0, 0, id), rnd = mulberry32(2609 + id.length * 7 + (x | 0)), g = new THREE.Group();
+  T.plain = true; T.tide = 0; T.tideK = .5; T.tint.boards = [.92, .86, .80]; T.tint.wood = [.90, .82, .74];
+  planked(T, F, { th: .03, v1: .22, v2: .18, rail: .06, stem: .30, sw: .11, n: 22, beams: [.22, .44, .66], up: 1, dn: .6 });
+  T.add(tskin('boards', (u, v) => { const t = lerp(.06, .92, v), y = at(t).yg - .30, h = F.half(t, y) - .04; return [(u * 2 - 1) * h, y, F.zAt(t, y)]; }, 2, 14, .6, 3.6, true), .9);
+  const zb = F.zAt(.93, .9); T.add(tpole('wood', [.0, .55, zb - 1.0], [.20, 1.62, zb + .75], .045, .035, 2, 7), .7); T.add(trope([[.20, 1.60, zb + .73], [.20, 1.22, zb + .75]], .012, 4), .3);
+  brazier(T, g, .20, .82, zb + .75, 1.05);
+  figure(T, .02, .08, 2.35, 0, { lean: .20, arm: [.10, .92, .55] }); figure(T, .05, .16, -3.35, .2, { lean: .1, arm: [.30, 1.10, .15] });
+  T.add(tpole('wood', [.34, 2.35, -3.0], [.62, -.45, -4.1], .026, .026, 2, 6), 1);
+  [[-.16, .95], [.18, .45], [-.12, -.10]].forEach(q => { tub(T, q[0], .06, q[1], .38, rnd); });
+  /* the birds, on the rail, waiting to be let go */
+  for (let i = 0; i < 5; i++) { const t = .52 + i * .055, a = at(t), s = i % 2 ? 1 : -1; T.add(tgeo('wood', new THREE.SphereGeometry(.075, 6, 5).scale(.8, 1.7, 1).translate(s * a.wg, a.yg + .16, F.zAt(t, a.yg))), .10); T.add(tpole('wood', [s * a.wg, a.yg + .25, F.zAt(t, a.yg)], [s * (a.wg + .02), a.yg + .42, F.zAt(t, a.yg) + .07], .028, .018, 1, 5), .10); }
+  launch(T, id, x, z, head, k, { g: g, L: UBUNE.L, B: 1.5, roll: .85, ph: rnd() * TAU });
+  const fx = x + Math.sin(head) * 5.2 * k, fz = z + Math.cos(head) * 5.2 * k;
+  glint(fx, fz + 5.5, 3.4, 15, 'rgba(255,150,64,.85)', 'rgba(226,88,24,.28)', .55);
+}
+
 /* Moored clear of the walk, and clear of the jetties: everything lies along
    one of the moles, in the open water between two of them. */
 function buildBoats() {
-  buildBoat(MOLE_X - 1.75, -13.2, .05, 1.00, 401, { gear: [3, 0, 1] });
+  buildBoat(MOLE_X - 1.95, -13.6, .05, 1.18, 401, { gear: [3, 0, 1] });
   buildBoat(MOLE_X - 4.35, -16.8, -.10, .88, 402, { mast: false, gear: [2, 1, 0] });
-  buildBoat(-(MOLE_X - 5.6), -9.2, 3.26, 1.04, 403, { gear: [3, 0, 2], age: .35 });
-  buildBoat(-(MOLE_X - 1.9), -22.8, 3.10, .94, 404, { cabin: false, gear: [2, 0, 1] });
-  buildBoat(MOLE_X - 2.0, -31.6, .10, .95, 405, { mast: false, gear: [1, 2, 0] });
+  buildBoat(-(MOLE_X - 5.6), -8.9, 3.26, 1.22, 403, { gear: [3, 0, 2], age: .35 });
   buildBoat(-(MOLE_X - 1.7), -4.0, 3.17, .84, 406, { mast: false, cabin: false, gear: [3, 1, 2], age: .8 });
-  const ship = buildShip(-18.4, -66, .62, 1.0);
+  buildGoza(-(MOLE_X - 3.05), -24.9, .03);
+  buildLighter(MOLE_X - 1.95, -33.4, .06);
+  buildYakata(2.4, -43.0, 1.16, 1.0);
+  buildUbune(-5.2, -60.0, .70, 1.0, 'ubuneA');
+  buildUbune(14.5, -69.0, -.55, 1.0, 'ubuneB');
+  buildUtase(20.5, -64.5, 1.18, 1.12);
+  const ship = buildShip(-20.8, -66, .62, 1.26);
   /* and her sister, still a long way out, seen through the gate */
-  const far = ship.clone(); far.position.set(6.2, 0, -76.5); far.rotation.set(0, -.95, 0); far.scale.setScalar(.58); scene.add(far);
+  const far = ship.clone(); far.position.set(6.2, 0, -76.5); far.rotation.set(0, -.95, 0); far.scale.setScalar(.70); scene.add(far);
   far.traverse(o => { if (/thatch/.test(o.name)) o.visible = false; });          /* nobody can count her cargo from here */
-  BOATS.push({ g: far, x: 6.2, z: -76.5, head: -.95, free: 0, roll: .5, ph: 4.2, hl: 3.0, hb: 1.1, y: null, p: 0, r: 0 });
+  BOATS.push({ g: far, x: 6.2, z: -76.5, head: -.95, free: 0, roll: .5, ph: 4.2, hl: 3.6, hb: 1.3, y: null, p: 0, r: 0 });
 
   /* what they are all tied to, and the lines themselves */
   const T = plot(0, 0, 0, 0, 'moor'), geos = [];
@@ -6403,7 +6659,7 @@ function buildLights() {
 
   /* the gate carries its own lamp: the vermilion is the one saturated thing
      in the frame and at that distance the moon alone leaves it brown */
-  const gateL = new THREE.PointLight(0xff6a3c, 3.4, 40, 2);
+  const gateL = new THREE.PointLight(0xffa07a, 2.1, 40, 2);
   gateL.position.set(0, 6.5, TORII_Z + 9); scene.add(gateL); WORLD.gateLight = gateL;
 
   /* the wharf, so the walk has something under it */
