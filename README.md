@@ -33,7 +33,7 @@ The `_gotcha` field is a honeypot and stays hidden.
 
 ## Deploying
 
-It is a static folder — `index.html`, `minato-assets/`, and the root files `resume.pdf`, `og-image.png`,
+It is a static folder — `index.html`, `minato-assets/`, and the root files `resume.pdf`, `og-image.jpg`,
 `favicon.svg` and `apple-touch-icon.png`. Any static host works. The canonical URL and the Open Graph and
 Twitter images point at `https://www.neerajkumar.dev/`; change those `<head>` tags if the site moves. For GitHub Pages, push the
 folder contents to the repo (`.nojekyll` is already there so the asset directory is served as-is); every path
@@ -187,7 +187,7 @@ Useful while working on the scene:
 minato/
 ├── index.html
 ├── resume.pdf            ← downloaded as B-Neeraj-Kumar-Resume.pdf
-├── og-image.png          ← 1200×630 social card
+├── og-image.jpg          ← 1200×630 social card: the ship logo over the harbour at night
 ├── favicon.svg           ← a ship whose sails and masts spell BNK
 ├── apple-touch-icon.png  ← 180×180, the same ship under the moon
 ├── PROMPT.md
