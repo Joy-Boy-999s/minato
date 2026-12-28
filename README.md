@@ -59,10 +59,15 @@ is relative, so it also works from a repository subpath.
 - Draws the **moon** pixel by pixel on a sphere: the near-side seas in their real places, bright rays from the
   young craters, and well over a thousand craters that crowd toward the limb, lit from one side so the far edge falls into shadow.
 - Stands a seventeen-metre **ōtorii** in the strait, built like the ones that stand in the sea. The pillars are
-  whole trunks, uneven and wider at the foot, bound with iron, each braced by two smaller posts tied through it.
-  Above them are a wedged tie beam, a curved double lintel under a cypress-bark roof, a name board, and a twisted
-  straw rope with tassels and paper folds. The lacquer is worn along the grain, and a shader reads the tide off
-  world height: wet at the foot, then weed, barnacles, and bare wood where the red has gone, with uneven edges.
+  whole trunks, uneven and wider at the foot, each braced by two smaller posts tied through it. The feet are
+  spliced and bound with iron, sound wood is let in where the trunk had rotted, and the long beams are scarfed
+  and pegged, with metal-cased ends. Above them, rafters carry a roof of layered cypress bark with barge boards
+  and a boxed ridge. The name board hangs in a carved frame, and gulls sit on top.
+- Hangs a **straw rope** of three twisted strands between the pillars, tied off round both, with cut-straw
+  tassels and folded papers that stir in the wind.
+- Weathers the gate per pixel. Rain streaks run down from under each beam and the red has bleached in patches.
+  The tide is read off world height: wet at the foot, then weed, barnacles, and bare wood where the lacquer has
+  gone, with uneven edges and a torn ring of foam on the water.
 - Builds the **dock** the way one is built: coursed stone walls under hand-set coping, wet flagstones, round mole
   heads with boulders tipped against them, raking piles cut at different heights, and jetties laid a board at a
   time with rails, ladders, straw fenders and a lamp at the end. Anything standing in the sea carries the tide in
@@ -117,7 +122,7 @@ is relative, so it also works from a repository subpath.
 
 Minato is a deliberately small static site. `index.html` contains the document structure, CSS, procedural scene construction, scroll choreography, and interaction logic. A vendored Three.js r149 build provides WebGL rendering without a package manager or build step.
 
-Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the hills and their forests, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
+Every surface in the harbour is generated into a `<canvas>` at load and uploaded as a texture — granite, coursed walls and flagstones, weathered boards and beams, rope, straw, thatch, sailcloth, vermilion lacquer, kawara tile, lime plaster, namako tile-work, shoji and lattice windows, washi lantern paper, dyed noren, the moon's own disc, the dusk sky, the hills and their forests, the cloud deck, and the near-plane cut-outs of grass, stone and blossom. The only bitmaps shipped are the foreground plates the page hangs over the reading.
 
 ## Run locally
 
