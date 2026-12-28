@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#070912"/>
-  <path d="M8 18h48M14 25h36" stroke="#e2402c" stroke-width="4" stroke-linecap="round"/>
-  <path d="M20 19v29M44 19v29" stroke="#e2402c" stroke-width="4" stroke-linecap="round"/>
-  <path d="M8 52h48" stroke="#8f7bf0" stroke-width="3" stroke-linecap="round" stroke-opacity=".9"/>
+  <title>BNK</title>
+  <!-- a ship under sail: the sails on the first mast are the B, mast, stay and mast the N, the headsails the K -->
+  <rect width="64" height="64" rx="15" fill="#0a0e20"/>
+  <g transform="translate(2.75 2.75) scale(.9)">
+    <path d="M14.5 9.2c12.6-1.9 21.8 1.1 21.8 8.7 0 4.4-2.9 7.3-7.7 8.4H14.5zM14.5 27.8h15c6.8 1 10.6 4.3 10.6 9 0 6.7-8.6 9.3-25.6 8zM42 25.3C48.6 20.9 52 15.6 53.1 8.4h7.3c-.7 7.6-4.1 13.2-10.2 17.3 5.5 4 8.9 9.6 9.9 16.9l-7.2 1.7C51.7 36.7 48.5 31.5 42 27.6z" fill="#f6efe1"/>
+    <path d="M10.5 5.5h5L38.7 36.6V5.5h4.9V50h-4.3L15.4 18.1V50h-4.9zM2.5 44.7c7.5 3.3 16.5 4.6 28.5 4.6 13.5 0 23.5-1.9 31.5-6.3-1.6 10.3-8.4 16.5-18.7 16.5H19.5c-9.3 0-15.4-5.4-17-14.8z" fill="#ea4a31"/>
+  </g>
 </svg>

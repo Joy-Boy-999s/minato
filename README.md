@@ -112,29 +112,36 @@ is relative, so it also works from a repository subpath.
     takes over. It then resizes in one measured jump and waits for a sustained trend before changing again.
   - Bloom is capped per pixel, distant sea highlights are filtered, and grain is added after the gamma encode.
 - Turns from **night to early morning** at the press of a button, in the header or the menu:
-  - The sun comes up low behind the viewer, so the gate and the street are lit from the front and throw long
-    shadows. The lamps, fires, stars and moon go out, and lit windows are read as plain paper and lattice.
+  - The sun stands low in the sky just right of the gate. Shadows come down the harbour toward the viewer, sails
+    and lantern paper glow with the light behind them, and the air is gold toward the sun and blue away from it.
+    The sky is worked out per direction in a shader, so clouds, roofs and the gate really do pass in front of the disc.
+  - The sea carries the sun's glitter from the horizon to the eye, and the gate's reflection, broken by the chop.
+  - The lamps, fires, stars and moon go out, and lit windows are read as plain paper and lattice.
   - The hills, their forests and the snow peak are painted a second time in daylight, with a few wild cherries
     in them. That happens only when a visitor first picks morning, a few milliseconds at a time while the night
     is still moving on the screen, so it adds nothing to the first load.
-  - The page changes with it: dark text, pale panels, and a soft patch of mist behind the reading.
+  - The page changes with it: dark text, warm paper panels, and a thin patch of mist behind the reading and nowhere else.
   - The choice is remembered, and is applied before the first paint. The change is one cross-fade over page and
     harbour together where the browser supports view transitions, and immediate where it does not or where
     `prefers-reduced-motion` is set.
+- Shows **only the scenery** on request, from the header or the menu. The page, the header and the wordmark in the water
+  all go; scrolling still walks the harbour, the view turns a little toward the mouse, and a small bar with day or
+  night, pause and the way back hides itself after a few seconds. Escape leaves, and focus returns to the button.
 - Renders the hero's **framed view** as a live viewport: a hole punched in the layout, with the harbour drawn into it through its own camera and a scissored viewport.
 - Lets the reader **pause the harbour** from the header, the menu or the framed view. Pausing stops the scene's clock and every decorative CSS loop, and stops redrawing while the page is at rest; the camera still follows the scroll. Readers with `prefers-reduced-motion` start paused, and the choice is remembered.
 - Draws the **projects as system diagrams**, not screenshots, and opens each into a focus-trapped detail drawer.
 - Falls back to a **still harbour** when no hardware GPU is available (`failIfMajorPerformanceCaveat`), so software-rendered machines get a fast, readable page instead of a slideshow.
 - Layers editorial typography and alpha-preserving WebP foreground cut-outs over the 3D world, with section-specific fade and blur transitions.
-- Includes a full-screen menu (section jumps, résumé, links, copy email, day and motion switches) with `aria-expanded`, Escape to close, a focus trap and focus restore; a labelled section rail with tooltips; copy-email with a toast; a responsive mobile layout; and a custom cursor that only exists on precise pointers.
+- Includes a full-screen menu (section jumps, résumé, links, copy email, day, motion and scenery controls) with `aria-expanded`, Escape to close, a focus trap and focus restore; a labelled section rail with tooltips; copy-email with a toast; a responsive mobile layout; and a custom cursor that only exists on precise pointers.
 
 ## Day and night in the code
 
 `HOUR` in `index.html` holds which of the two it is. Whatever differs between them is registered where it is made,
-with `atHour(day => …)` or one of its short forms: `nightOnly(mesh)`, `dayTint(color, r, g, b)` and
-`dayVal(object, key, value)`. The night value is always the one the object was built with, so changing the night
+with `atHour(day => …)` or one of its short forms: `nightOnly(mesh)`, `dayOnly(mesh)`, `dayTint(color, r, g, b)`
+and `dayVal(object, key, value)`. The night value is always the one the object was built with, so changing the night
 never means touching the day. `applyHour()` runs the list. Lamps are set to nothing rather than removed, because
-changing the number of lights would recompile every shader in the scene.
+changing the number of lights would recompile every shader in the scene. `SUN` holds where the disc is seen and,
+a little higher and wider, where the light on things comes from.
 
 The page's colours are custom properties on `:root`, overridden in `html[data-time="day"]`.
 
@@ -181,8 +188,8 @@ minato/
 ├── index.html
 ├── resume.pdf            ← downloaded as B-Neeraj-Kumar-Resume.pdf
 ├── og-image.png          ← 1200×630 social card
-├── favicon.svg
-├── apple-touch-icon.png  ← 180×180
+├── favicon.svg           ← a ship whose sails and masts spell BNK
+├── apple-touch-icon.png  ← 180×180, the same ship under the moon
 ├── PROMPT.md
 ├── README.md
 └── minato-assets/
